@@ -78,22 +78,21 @@ php artisan test
 
 Do not accept privileged, confidential or restricted client documents through this public form.
 
-## Admin API
+## Staff authentication and protected API
 
-Obtain a short-lived token:
+Human staff use the Filament administration panel at `/admin`. Filament requires authenticator-app TOTP MFA with recovery codes before staff can access the CRM. There is intentionally no password-only staff API token login route, so a Bearer token cannot bypass the Admin panel's MFA requirement.
 
-POST /api/v1/admin/session
+Protected API routes use Sanctum and the active-staff middleware. They are reserved for separately provisioned internal service identities and approved integrations. Do not issue personal tokens to staff until an MFA-bound API authentication flow is designed and reviewed.
 
-Then send Authorization: Bearer <token> for /api/v1/admin/*. Tokens expire after the configured TTL (default: 8 hours). Revoke with DELETE /api/v1/admin/session.
-
-Current API routes:
+Current protected API routes:
 - GET /api/v1/admin/me
 - GET /api/v1/admin/enquiries
 - GET /api/v1/admin/enquiries/{id}
 - PATCH /api/v1/admin/enquiries/{id}/status
 - PATCH /api/v1/admin/enquiries/{id}/assignment
+- DELETE /api/v1/admin/session (revoke the current Sanctum token)
 
-The Filament staff interface uses Laravel session authentication at /admin. Access is allowed only to active staff roles.
+Production must use a shared Redis cache for Filament TOTP challenge/replay protection across all application instances. Do not use the session cache store.
 
 ## Production cautions
 
