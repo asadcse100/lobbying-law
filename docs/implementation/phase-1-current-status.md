@@ -22,7 +22,8 @@
 - PostgreSQL schema for users, enquiries, audit events, status histories and Sanctum tokens.
 - Public enquiry creation endpoint with validation, consent version, duplicate suppression, IP/email/message HMAC hashes and IP throttling.
 - Staff CRM list, detail, assignment and status endpoints.
-- Filament enquiry inbox with staff role checks, editable priority/status/assignment and audit history.
+- Filament enquiry inbox with explicit CRM viewing roles, editable priority/status/assignment and audit history.
+- Role-based CRM read restrictions: Content Editor and Research Analyst cannot view client enquiries; Director, Compliance, Legal Review, Client Management and Operations roles have the access defined in the role matrix.
 - Interactive first-administrator command; no default credentials are seeded.
 - Mandatory TOTP MFA with recovery codes for Filament staff panel.
 - Password-only staff API token login route deliberately removed so it cannot bypass the Admin panel MFA boundary.
@@ -44,9 +45,10 @@
 ## Validation status
 
 The most recent confirmed green runs at the point this status file was prepared:
-- Frontend build: GitHub Actions run #157 passed after the locale-provider correction.
-- Laravel API tests: run #48 passed, including the check that password-only staff API login is not exposed.
+- Frontend build: GitHub Actions run #170 passed after the current CRM and locale changes.
+- Laravel API tests: run #60 passed after the CRM role restrictions and no-password-only-login security checks.
 - Private AI service tests: run #3 passed.
+- Local PostgreSQL/Redis Compose services were added with loopback-only port bindings.
 
 Subsequent commits after those run IDs may trigger another validation cycle. Check the latest workflow run for the current branch before merging.
 
