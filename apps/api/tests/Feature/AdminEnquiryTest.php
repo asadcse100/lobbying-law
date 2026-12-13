@@ -32,6 +32,15 @@ class AdminEnquiryTest extends TestCase
             ->assertJsonPath('total', 1);
     }
 
+    public function test_content_editor_staff_cannot_view_client_enquiries(): void
+    {
+        $contentEditor = User::factory()->staff('content_editor')->create();
+
+        Sanctum::actingAs($contentEditor, ['enquiries:read']);
+
+        $this->getJson('/api/v1/admin/enquiries')->assertForbidden();
+    }
+
     public function test_non_staff_cannot_access_the_crm(): void
     {
         $client = User::factory()->create();
