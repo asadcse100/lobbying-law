@@ -1,0 +1,50 @@
+name: API Quality
+
+on:
+  push:
+    branches:
+      - "**"
+    paths:
+      - "apps/api/**"
+      - ".github/workflows/api-quality.yml"
+  pull_request:
+    paths:
+      - "apps/api/**"
+      - ".github/workflows/api-quality.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-quality-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Composer validation and Laravel tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: apps/api
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, pdo_pgsql, pdo_sqlite, intl, bcmath, curl, dom, fileinfo, xml, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Validate Composer manifest
+        run: composer validate --no-check-publish
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Run application tests
+        run: php artisan test
