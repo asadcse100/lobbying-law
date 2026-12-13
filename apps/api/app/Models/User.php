@@ -33,6 +33,15 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         'operations_manager',
     ];
 
+    public const CRM_VIEW_ROLES = [
+        'super_admin',
+        'director',
+        'compliance_officer',
+        'legal_reviewer',
+        'client_manager',
+        'operations_manager',
+    ];
+
     public const ENQUIRY_MANAGEMENT_ROLES = [
         'super_admin',
         'director',
