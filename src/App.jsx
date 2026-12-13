@@ -238,7 +238,7 @@ function HomePage() {
         website: String(form.get('website') || ''),
       };
 
-      const response = await fetch(\`\${apiBaseUrl}/api/v1/public/enquiries\`, {
+      const response = await fetch(apiBaseUrl + '/api/v1/public/enquiries', {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -394,7 +394,7 @@ function HomePage() {
             <label className="form-consent"><input required type="checkbox" name="privacy_consent" /> <span>I agree that my information may be used to respond to this enquiry. I will not submit privileged or confidential documents through this public form.</span></label>
             <label className="form-honeypot" aria-hidden="true">Leave this field empty<input name="website" tabIndex="-1" autoComplete="off" /></label>
             <button className="button button-dark form-button" type="submit" disabled={submitting}>{submitting ? 'Submitting…' : 'Submit enquiry'} <span>↗</span></button>
-            {sent && <p className="form-note" role="status">Your enquiry has been received. {enquiryReference ? \`Reference: \${enquiryReference}\` : ''}</p>}
+            {sent && <p className="form-note" role="status">Your enquiry has been received. {enquiryReference ? 'Reference: ' + enquiryReference : ''}</p>}
             {submitError && <p className="form-error" role="alert">{submitError} You may also email {EMAIL}.</p>}
           </form>
         </div>
