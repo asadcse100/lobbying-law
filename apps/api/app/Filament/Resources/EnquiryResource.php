@@ -32,7 +32,7 @@ class EnquiryResource extends Resource
 
     public static function canViewAny(): bool
     {
-        return auth()->user()?->is_staff === true;
+        return in_array(auth()->user()?->role, User::CRM_VIEW_ROLES, true);
     }
 
     public static function canView(Model $record): bool
