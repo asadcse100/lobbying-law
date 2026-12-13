@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: lobbying_law
+      POSTGRES_USER: lobbying_app
+      POSTGRES_PASSWORD: local-dev-only-change-me
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - lobbying_postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lobbying_app -d lobbying_law"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "local-redis-dev-only"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - lobbying_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "local-redis-dev-only", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  lobbying_postgres_data:
+  lobbying_redis_data:
