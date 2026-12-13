@@ -82,7 +82,7 @@ Every agent run must include: task ID, requester/service identity, data classifi
 
 Suggested roles: Super Admin, Director, Compliance Officer, Legal Reviewer, Research Analyst, Client Manager, Content Editor, Operations Manager and Client.
 
-Use least privilege, MFA for all staff accounts, matter-level permissions for client records, and separate service identities for each agent. Client users can access only their own approved matter/document records.
+Use least privilege, mandatory authenticator-app TOTP MFA with recovery codes for the Filament staff panel, matter-level permissions for client records, and separate service identities for each agent. The password-only Sanctum staff login route is intentionally not exposed; a future API token flow must be explicitly MFA-bound. Client users can access only their own approved matter/document records.
 
 ## 8. Deployment environments
 
