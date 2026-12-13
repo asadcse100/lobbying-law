@@ -37,7 +37,7 @@ class EnquiryResource extends Resource
 
     public static function canView(Model $record): bool
     {
-        return auth()->user()?->is_staff === true;
+        return in_array(auth()->user()?->role, User::CRM_VIEW_ROLES, true);
     }
 
     public static function canEdit(Model $record): bool
@@ -87,6 +87,7 @@ class EnquiryResource extends Resource
                     name: 'assignee',
                     titleAttribute: 'name',
                     modifyQueryUsing: fn (Builder $query): Builder => $query
+                        ->whereIn('role', User::CRM_VIEW_ROLES)
                         ->where('is_staff', true)
                         ->where('is_active', true),
                 )
