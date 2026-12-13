@@ -22,7 +22,7 @@ class EnquiryResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-inbox';
 
-    protected static ?string $navigationGroup = 'CRM';
+    protected static \UnitEnum|string|null $navigationGroup = 'CRM';
 
     protected static ?string $modelLabel = 'Enquiry';
 
