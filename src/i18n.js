@@ -39,7 +39,7 @@ export function LocaleProvider({ children }) {
     t: (english, bangla) => locale === 'bn' ? bangla : english,
   }), [locale]);
 
-  return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
+  return React.createElement(LocaleContext.Provider, { value }, children);
 }
 
 export function useLocale() {
