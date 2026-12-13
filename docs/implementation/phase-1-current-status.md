@@ -44,8 +44,8 @@
 ## Validation status
 
 The most recent confirmed green runs at the point this status file was prepared:
-- Frontend build: GitHub Actions run #144 passed after the locale-provider module was corrected.
-- Laravel API tests: run #36 passed with the CRM and mandatory MFA schema/provider integration.
+- Frontend build: GitHub Actions run #157 passed after the locale-provider correction.
+- Laravel API tests: run #48 passed, including the check that password-only staff API login is not exposed.
 - Private AI service tests: run #3 passed.
 
 Subsequent commits after those run IDs may trigger another validation cycle. Check the latest workflow run for the current branch before merging.
