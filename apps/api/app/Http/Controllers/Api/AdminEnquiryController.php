@@ -16,6 +16,8 @@ class AdminEnquiryController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+        abort_unless(in_array($request->user()->role, User::CRM_VIEW_ROLES, true), 403, 'You do not have permission to view CRM enquiries.');
+
         $query = Enquiry::query()->with('assignee:id,name,email');
 
         if ($request->filled('status') && array_key_exists($request->string('status')->toString(), Enquiry::STATUSES)) {
@@ -46,6 +48,8 @@ class AdminEnquiryController extends Controller
 
     public function show(Request $request, Enquiry $enquiry): JsonResponse
     {
+        abort_unless(in_array($request->user()->role, User::CRM_VIEW_ROLES, true), 403, 'You do not have permission to view CRM enquiries.');
+
         $enquiry->load([
             'assignee:id,name,email',
             'statusHistory.actor:id,name,email',
