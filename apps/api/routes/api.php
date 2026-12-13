@@ -9,9 +9,6 @@ Route::prefix('v1')->group(function (): void {
     Route::post('/public/enquiries', [PublicEnquiryController::class, 'store'])
         ->middleware('throttle:public-enquiries');
 
-    Route::post('/admin/session', [AdminSessionController::class, 'store'])
-        ->middleware('throttle:admin-login');
-
     Route::middleware(['auth:sanctum', 'staff'])->prefix('admin')->group(function (): void {
         Route::delete('/session', [AdminSessionController::class, 'destroy']);
 
