@@ -203,16 +203,68 @@ function TeamImage({ filename, name, index }) {
 
 function HomePage() {
   const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [enquiryReference, setEnquiryReference] = useState('');
   useEffect(() => { document.title = 'Lobbying and The Law | Influence with Integrity'; }, []);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const subject = encodeURIComponent(`Website enquiry from ${form.get('name') || 'a website visitor'}`);
-    const body = encodeURIComponent(`Name: ${form.get('name') || ''}\nEmail: ${form.get('email') || ''}\nPhone: ${form.get('phone') || ''}\n\n${form.get('message') || ''}`);
-    window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
-    setSent(true);
-    event.currentTarget.reset();
+
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
+    const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+
+    setSent(false);
+    setSubmitError('');
+    setSubmitting(true);
+
+    try {
+      if (!apiBaseUrl) {
+        throw new Error('The online enquiry service is not connected yet. Please contact our team by email or phone.');
+      }
+
+      const payload = {
+        name: String(form.get('name') || '').trim(),
+        email: String(form.get('email') || '').trim(),
+        phone: String(form.get('phone') || '').trim() || null,
+        organization: String(form.get('organization') || '').trim() || null,
+        country: String(form.get('country') || '').trim() || null,
+        service_category: String(form.get('service_category') || 'other'),
+        message: String(form.get('message') || '').trim(),
+        preferred_language: String(form.get('preferred_language') || 'en'),
+        privacy_consent: form.get('privacy_consent') === 'on',
+        source_path: window.location.pathname,
+        website: String(form.get('website') || ''),
+      };
+
+      const response = await fetch(\`\${apiBaseUrl}/api/v1/public/enquiries\`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        const firstValidationError = result.errors
+          ? Object.values(result.errors).flat()[0]
+          : null;
+
+        throw new Error(firstValidationError || result.message || 'We could not submit your enquiry. Please try again.');
+      }
+
+      setEnquiryReference(result.reference || '');
+      setSent(true);
+      formElement.reset();
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'An unexpected error occurred. Please contact our team directly.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -309,7 +361,42 @@ function HomePage() {
       <section id="contact" className="contact section-pad" data-reveal="up">
         <div className="contact-card">
           <div className="contact-copy" data-reveal="left"><div className="section-kicker">05 / START A CONVERSATION</div><h2>Bring the hard<br /><span>matter.</span></h2><p>Tell us what needs moving. Our team will route your enquiry to the right legal, policy, ADR or government-affairs desk.</p><a className="whatsapp" href={`https://wa.me/${WHATSAPP}?text=Hello%20Lobbying%20and%20The%20Law`} target="_blank" rel="noreferrer"><span className="whatsapp-icon">◔</span> Contact via WhatsApp <span>↗</span></a><div className="locations">{officeLocations.map(([region, address]) => <div key={region}><span>{region}</span><strong>{address}</strong></div>)}</div><div className="direct-contact"><a href="tel:+8809699800155">{PHONE}</a><a href={`mailto:${EMAIL}`}>{EMAIL}</a></div></div>
-          <form className="contact-form" data-reveal="right" onSubmit={handleSubmit}><label>Your Name<input required name="name" placeholder="Full name" /></label><div className="form-row"><label>Email<input required type="email" name="email" placeholder="you@company.com" /></label><label>Phone number<input name="phone" placeholder="+880 ..." /></label></div><label>Your message<textarea required name="message" rows="6" placeholder="What can we help you navigate?" /></label><button className="button button-dark form-button" type="submit">Get in touch <span>↗</span></button>{sent && <p className="form-note">Your email app should open with the enquiry pre-filled.</p>}</form>
+          <form className="contact-form" data-reveal="right" onSubmit={handleSubmit}>
+            <label>Your Name<input required name="name" autoComplete="name" maxLength="160" placeholder="Full name" /></label>
+            <div className="form-row">
+              <label>Work Email<input required type="email" name="email" autoComplete="email" maxLength="254" placeholder="you@company.com" /></label>
+              <label>Phone number<input name="phone" autoComplete="tel" maxLength="40" placeholder="+880 ..." /></label>
+            </div>
+            <div className="form-row">
+              <label>Organization<input name="organization" autoComplete="organization" maxLength="180" placeholder="Company / institution" /></label>
+              <label>Country<input name="country" maxLength="100" placeholder="Country" /></label>
+            </div>
+            <div className="form-row">
+              <label>Service required
+                <select required name="service_category" defaultValue="government_relations">
+                  <option value="government_relations">Government Relations & Public Affairs</option>
+                  <option value="legal_advisory">Legal Advisory</option>
+                  <option value="adr_dispute_resolution">ADR & Dispute Resolution</option>
+                  <option value="corporate_restructuring">Corporate Restructuring</option>
+                  <option value="investment_trade">Investment & International Trade</option>
+                  <option value="procurement_regulatory">Procurement & Regulatory Advisory</option>
+                  <option value="other">Other</option>
+                </select>
+              </label>
+              <label>Preferred language
+                <select name="preferred_language" defaultValue="en">
+                  <option value="en">English</option>
+                  <option value="bn">বাংলা</option>
+                </select>
+              </label>
+            </div>
+            <label>Your message<textarea required name="message" minLength="15" maxLength="3000" rows="6" placeholder="Briefly describe how we may assist." /></label>
+            <label className="form-consent"><input required type="checkbox" name="privacy_consent" /> <span>I agree that my information may be used to respond to this enquiry. I will not submit privileged or confidential documents through this public form.</span></label>
+            <label className="form-honeypot" aria-hidden="true">Leave this field empty<input name="website" tabIndex="-1" autoComplete="off" /></label>
+            <button className="button button-dark form-button" type="submit" disabled={submitting}>{submitting ? 'Submitting…' : 'Submit enquiry'} <span>↗</span></button>
+            {sent && <p className="form-note" role="status">Your enquiry has been received. {enquiryReference ? \`Reference: \${enquiryReference}\` : ''}</p>}
+            {submitError && <p className="form-error" role="alert">{submitError} You may also email {EMAIL}.</p>}
+          </form>
         </div>
       </section>
     </PageShell>
