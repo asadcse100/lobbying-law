@@ -27,6 +27,12 @@ class StorePublicEnquiryRequest extends FormRequest
 
     public function rules(): array
     {
+        // A filled honeypot is allowed through validation so the controller can
+        // return a generic acknowledgement without creating a CRM record.
+        if ($this->filled('website')) {
+            return ['website' => ['nullable', 'string', 'max:500']];
+        }
+
         return [
             'name' => ['required', 'string', 'min:2', 'max:160'],
             'email' => ['required', 'string', 'email:rfc', 'max:254'],
@@ -50,6 +56,7 @@ class StorePublicEnquiryRequest extends FormRequest
             'preferred_language' => ['required', Rule::in(['en', 'bn'])],
             'privacy_consent' => ['required', 'accepted'],
             'source_path' => ['nullable', 'string', 'max:500'],
+            'website' => ['nullable', 'string', 'max:500'],
         ];
     }
 
