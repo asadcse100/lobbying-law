@@ -10,7 +10,9 @@
     "ext-pdo": "*",
     "laravel/framework": "^13.17",
     "laravel/sanctum": "^4.2",
-    "filament/filament": "^5.0"
+    "filament/filament": "^5.0",
+    "ext-pdo_pgsql": "*",
+    "ext-mbstring": "*"
   },
   "require-dev": {
     "fakerphp/faker": "^1.23",
