@@ -12,6 +12,14 @@ class AdminEnquiryTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_password_only_admin_api_login_is_not_exposed(): void
+    {
+        $this->postJson('/api/v1/admin/session', [
+            'email' => 'staff@example.com',
+            'password' => 'password',
+        ])->assertNotFound();
+    }
+
     public function test_staff_can_list_enquiries(): void
     {
         $staff = User::factory()->staff()->create();
