@@ -18,6 +18,7 @@ Use Node.js 24 LTS (or another supported LTS validated against the lockfile and 
 - PHP 8.3+ and required Laravel extensions.
 - Composer 2.x.
 - Laravel 13.
+- Filament 5.12.x for the internal management panel (confirm plugin compatibility before installing optional extensions).
 - PostgreSQL 18.x.
 - Redis-compatible queue/cache service.
 - Python 3.12 for the private AI service.
@@ -55,6 +56,9 @@ pnpm run build
 
 # Laravel API (requires PHP >= 8.3 and Composer 2.x)
 composer create-project laravel/laravel apps/api "^13.0"
+cd apps/api
+composer require filament/filament:"^5.0"
+php artisan filament:install --panels
 
 # Private AI service (requires Python 3.12)
 python -m venv apps/ai-service/.venv
