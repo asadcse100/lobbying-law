@@ -17,7 +17,7 @@ class AdminEnquiryTest extends TestCase
         $this->postJson('/api/v1/admin/session', [
             'email' => 'staff@example.com',
             'password' => 'password',
-        ])->assertNotFound();
+        ])->assertMethodNotAllowed();
     }
 
     public function test_staff_can_list_enquiries(): void
