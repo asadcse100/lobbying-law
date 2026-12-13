@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Gallery from './Gallery';
+import { useLocale } from './i18n.js';
 
 const SITE_ORIGIN = 'https://lobbyingandlaw.com';
 const WHATSAPP = '8809699800155';
@@ -85,6 +86,7 @@ function LogoBrand({ href = '/', onClick }) {
 }
 
 function SiteHeader({ active = '' }) {
+  const { locale, setLocale, t } = useLocale();
   const [menuOpen, setMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const closeMenu = () => { setMenuOpen(false); setServicesOpen(false); };
@@ -104,11 +106,11 @@ function SiteHeader({ active = '' }) {
         <span /><span /><span />
       </button>
       <nav id="main-nav" className={`nav ${menuOpen ? 'open' : ''}`} aria-label="Main navigation">
-        <a className={active === 'home' ? 'nav-active' : ''} href="/#home" onClick={closeMenu}>Home</a>
-        <a className={active === 'about' ? 'nav-active' : ''} href="/about" onClick={closeMenu}>About</a>
+        <a className={active === 'home' ? 'nav-active' : ''} href="/#home" onClick={closeMenu}>{t('Home', 'হোম')}</a>
+        <a className={active === 'about' ? 'nav-active' : ''} href="/about" onClick={closeMenu}>{t('About', 'পরিচিতি')}</a>
         <div className={`nav-dropdown ${servicesOpen ? 'open' : ''}`}>
           <button className={active === 'services' ? 'nav-drop-trigger nav-active' : 'nav-drop-trigger'} type="button" onClick={() => setServicesOpen((v) => !v)} aria-expanded={servicesOpen}>
-            Services <span className="dropdown-caret">⌄</span>
+            {t('Services', 'সেবাসমূহ')} <span className="dropdown-caret">⌄</span>
           </button>
           <div className="nav-dropdown-menu">
             <a href="/llca" onClick={closeMenu}><span>01</span>LLCA</a>
@@ -116,10 +118,11 @@ function SiteHeader({ active = '' }) {
             <a href="/lobbying" onClick={closeMenu}><span>03</span>Lobbying</a>
           </div>
         </div>
-        <a href="/#team" onClick={closeMenu}>Team</a>
-        <a className={active === 'gallery' ? 'nav-active' : ''} href="/gallery" onClick={closeMenu}>Gallery</a>
-        <a href="/#contact" onClick={closeMenu}>Contact</a>
-        <a className="nav-cta" href="/#contact" onClick={closeMenu}>Get in touch <span>↗</span></a>
+        <a href="/#team" onClick={closeMenu}>{t('Team', 'আমাদের টিম')}</a>
+        <a className={active === 'gallery' ? 'nav-active' : ''} href="/gallery" onClick={closeMenu}>{t('Gallery', 'গ্যালারি')}</a>
+        <a href="/#contact" onClick={closeMenu}>{t('Contact', 'যোগাযোগ')}</a>
+        <a className="nav-cta" href="/#contact" onClick={closeMenu}>{t('Get in touch', 'যোগাযোগ করুন')} <span>↗</span></a>
+        <button className="language-toggle" type="button" onClick={() => setLocale(locale === 'en' ? 'bn' : 'en')} aria-label={locale === 'en' ? 'Switch to Bangla' : 'Switch to English'}>{locale === 'en' ? 'বাংলা' : 'English'}</button>
       </nav>
     </header>
   );
@@ -202,6 +205,7 @@ function TeamImage({ filename, name, index }) {
 }
 
 function HomePage() {
+  const { locale, t } = useLocale();
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -271,17 +275,17 @@ function HomePage() {
     <PageShell active="home">
       <section id="home" className="hero section-pad">
         <div className="hero-copy" data-reveal="left">
-          <div className="eyebrow"><span /> PUBLIC AFFAIRS • LEGAL ADVISORY • BANGLADESH</div>
-          <h1>Influence with <span>Integrity,</span><br />Reform with <span>Purpose.</span></h1>
-          <p>Lobbying and The Law combines legal mastery, strategic advocacy, government relations and research to help clients navigate consequential matters with clarity and confidence.</p>
+          <div className="eyebrow"><span /> {t('PUBLIC AFFAIRS • LEGAL ADVISORY • BANGLADESH', 'জনসম্পর্ক • আইনগত পরামর্শ • বাংলাদেশ')}</div>
+          <h1>{t('Influence with', 'সততার সঙ্গে')} <span>{t('Integrity,', 'বিশ্বাসযোগ্যতা,')}</span><br />{t('Reform with', 'উদ্দেশ্য নিয়ে')} <span>{t('Purpose.', 'সংস্কার।')}</span></h1>
+          <p>{t('Lobbying and The Law combines legal mastery, strategic advocacy, government relations and research to help clients navigate consequential matters with clarity and confidence.', 'Lobbying and The Law আইনগত দক্ষতা, কৌশলগত অ্যাডভোকেসি, সরকারি সম্পর্ক এবং গবেষণাকে একত্র করে জটিল ব্যবসায়িক ও প্রাতিষ্ঠানিক বিষয়ে ক্লায়েন্টদের সুস্পষ্ট দিকনির্দেশনা দেয়।')}</p>
           <div className="hero-actions">
-            <a className="button button-dark" href="#contact">Start a conversation <span>↗</span></a>
-            <a className="text-link" href="/about">Discover the company <span>→</span></a>
+            <a className="button button-dark" href="#contact">{t('Start a conversation', 'আলোচনা শুরু করুন')} <span>↗</span></a>
+            <a className="text-link" href="/about">{t('Discover the company', 'প্রতিষ্ঠান সম্পর্কে জানুন')} <span>→</span></a>
           </div>
           <div className="hero-statline">
-            <div><strong><AnimatedCounter value="2001" /></strong><span>Established</span></div>
-            <div><strong>20+</strong><span>Years of experience</span></div>
-            <div><strong>360°</strong><span>Integrated support</span></div>
+            <div><strong><AnimatedCounter value="2001" /></strong><span>{t('Established', 'প্রতিষ্ঠিত')}</span></div>
+            <div><strong>20+</strong><span>{t('Years of experience', 'বছরের অভিজ্ঞতা')}</span></div>
+            <div><strong>360°</strong><span>{t('Integrated support', 'সমন্বিত সহায়তা')}</span></div>
           </div>
         </div>
         <div className="hero-visual" data-reveal="scale">
@@ -360,41 +364,41 @@ function HomePage() {
 
       <section id="contact" className="contact section-pad" data-reveal="up">
         <div className="contact-card">
-          <div className="contact-copy" data-reveal="left"><div className="section-kicker">05 / START A CONVERSATION</div><h2>Bring the hard<br /><span>matter.</span></h2><p>Tell us what needs moving. Our team will route your enquiry to the right legal, policy, ADR or government-affairs desk.</p><a className="whatsapp" href={`https://wa.me/${WHATSAPP}?text=Hello%20Lobbying%20and%20The%20Law`} target="_blank" rel="noreferrer"><span className="whatsapp-icon">◔</span> Contact via WhatsApp <span>↗</span></a><div className="locations">{officeLocations.map(([region, address]) => <div key={region}><span>{region}</span><strong>{address}</strong></div>)}</div><div className="direct-contact"><a href="tel:+8809699800155">{PHONE}</a><a href={`mailto:${EMAIL}`}>{EMAIL}</a></div></div>
+          <div className="contact-copy" data-reveal="left"><div className="section-kicker">05 / {t('START A CONVERSATION', 'আলোচনা শুরু করুন')}</div><h2>{t('Bring the hard', 'জটিল বিষয়টি')}<br /><span>{t('matter.', 'আমাদের জানান।')}</span></h2><p>{t('Tell us what needs moving. Our team will route your enquiry to the right legal, policy, ADR or government-affairs desk.', 'আপনার প্রয়োজনের বিষয়টি জানান। আমাদের টিম আপনার অনুরোধ সংশ্লিষ্ট আইন, নীতি, ADR অথবা সরকারি সম্পর্ক বিভাগে পাঠাবে।')}</p><a className="whatsapp" href={`https://wa.me/${WHATSAPP}?text=Hello%20Lobbying%20and%20The%20Law`} target="_blank" rel="noreferrer"><span className="whatsapp-icon">◔</span> {t('Contact via WhatsApp', 'WhatsApp-এ যোগাযোগ')} <span>↗</span></a><div className="locations">{officeLocations.map(([region, address]) => <div key={region}><span>{region}</span><strong>{address}</strong></div>)}</div><div className="direct-contact"><a href="tel:+8809699800155">{PHONE}</a><a href={`mailto:${EMAIL}`}>{EMAIL}</a></div></div>
           <form className="contact-form" data-reveal="right" onSubmit={handleSubmit}>
-            <label>Your Name<input required name="name" autoComplete="name" maxLength="160" placeholder="Full name" /></label>
+            <label>{t('Your Name', 'আপনার নাম')}<input required name="name" autoComplete="name" maxLength="160" placeholder={t('Full name', 'পূর্ণ নাম')} /></label>
             <div className="form-row">
-              <label>Work Email<input required type="email" name="email" autoComplete="email" maxLength="254" placeholder="you@company.com" /></label>
-              <label>Phone number<input name="phone" autoComplete="tel" maxLength="40" placeholder="+880 ..." /></label>
+              <label>{t('Work Email', 'কর্মক্ষেত্রের ইমেইল')}<input required type="email" name="email" autoComplete="email" maxLength="254" placeholder="you@company.com" /></label>
+              <label>{t('Phone number', 'ফোন নম্বর')}<input name="phone" autoComplete="tel" maxLength="40" placeholder="+880 ..." /></label>
             </div>
             <div className="form-row">
-              <label>Organization<input name="organization" autoComplete="organization" maxLength="180" placeholder="Company / institution" /></label>
-              <label>Country<input name="country" maxLength="100" placeholder="Country" /></label>
+              <label>{t('Organization', 'প্রতিষ্ঠান')}<input name="organization" autoComplete="organization" maxLength="180" placeholder={t('Company / institution', 'কোম্পানি / প্রতিষ্ঠান')} /></label>
+              <label>{t('Country', 'দেশ')}<input name="country" maxLength="100" placeholder={t('Country', 'দেশ')} /></label>
             </div>
             <div className="form-row">
-              <label>Service required
+              <label>{t('Service required', 'প্রয়োজনীয় সেবা')}
                 <select required name="service_category" defaultValue="government_relations">
-                  <option value="government_relations">Government Relations & Public Affairs</option>
-                  <option value="legal_advisory">Legal Advisory</option>
-                  <option value="adr_dispute_resolution">ADR & Dispute Resolution</option>
-                  <option value="corporate_restructuring">Corporate Restructuring</option>
-                  <option value="investment_trade">Investment & International Trade</option>
-                  <option value="procurement_regulatory">Procurement & Regulatory Advisory</option>
-                  <option value="other">Other</option>
+                  <option value="government_relations">{t('Government Relations & Public Affairs', 'সরকারি সম্পর্ক ও জনসম্পৃক্ততা')}</option>
+                  <option value="legal_advisory">{t('Legal Advisory', 'আইনগত পরামর্শ')}</option>
+                  <option value="adr_dispute_resolution">{t('ADR & Dispute Resolution', 'ADR ও বিরোধ নিষ্পত্তি')}</option>
+                  <option value="corporate_restructuring">{t('Corporate Restructuring', 'কর্পোরেট পুনর্গঠন')}</option>
+                  <option value="investment_trade">{t('Investment & International Trade', 'বিনিয়োগ ও আন্তর্জাতিক বাণিজ্য')}</option>
+                  <option value="procurement_regulatory">{t('Procurement & Regulatory Advisory', 'ক্রয় ও নিয়ন্ত্রক পরামর্শ')}</option>
+                  <option value="other">{t('Other', 'অন্যান্য')}</option>
                 </select>
               </label>
-              <label>Preferred language
-                <select name="preferred_language" defaultValue="en">
+              <label>{t('Preferred language', 'পছন্দের ভাষা')}
+                <select name="preferred_language" defaultValue={locale}>
                   <option value="en">English</option>
                   <option value="bn">বাংলা</option>
                 </select>
               </label>
             </div>
-            <label>Your message<textarea required name="message" minLength="15" maxLength="3000" rows="6" placeholder="Briefly describe how we may assist." /></label>
-            <label className="form-consent"><input required type="checkbox" name="privacy_consent" /> <span>I agree that my information may be used to respond to this enquiry. I will not submit privileged or confidential documents through this public form.</span></label>
+            <label>{t('Your message', 'আপনার বার্তা')}<textarea required name="message" minLength="15" maxLength="3000" rows="6" placeholder={t('Briefly describe how we may assist.', 'কীভাবে সহায়তা করতে পারি, সংক্ষেপে লিখুন।')} /></label>
+            <label className="form-consent"><input required type="checkbox" name="privacy_consent" /> <span>{t('I agree that my information may be used to respond to this enquiry. I will not submit privileged or confidential documents through this public form.', 'এই অনুরোধের উত্তর দিতে আমার তথ্য ব্যবহারে সম্মতি দিচ্ছি। এই পাবলিক ফর্মে কোনো গোপনীয় বা আইনগতভাবে সুরক্ষিত নথি জমা দেব না।')}</span></label>
             <label className="form-honeypot" aria-hidden="true">Leave this field empty<input name="website" tabIndex="-1" autoComplete="off" /></label>
-            <button className="button button-dark form-button" type="submit" disabled={submitting}>{submitting ? 'Submitting…' : 'Submit enquiry'} <span>↗</span></button>
-            {sent && <p className="form-note" role="status">Your enquiry has been received. {enquiryReference ? 'Reference: ' + enquiryReference : ''}</p>}
+            <button className="button button-dark form-button" type="submit" disabled={submitting}>{submitting ? t('Submitting…', 'জমা হচ্ছে…') : t('Submit enquiry', 'অনুরোধ জমা দিন')} <span>↗</span></button>
+            {sent && <p className="form-note" role="status">{t('Your enquiry has been received.', 'আপনার অনুরোধ গ্রহণ করা হয়েছে।')} {enquiryReference ? 'Reference: ' + enquiryReference : ''}</p>}
             {submitError && <p className="form-error" role="alert">{submitError} You may also email {EMAIL}.</p>}
           </form>
         </div>
