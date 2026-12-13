@@ -33,11 +33,11 @@ Use separate trust zones. DNS names below are proposals and must be checked befo
 
 ## 3. Technology decisions
 
-- **Existing frontend:** keep React 19 + Vite 7 for Phase 1; introduce a typed API client and a maintainable i18n layer. Evaluate SSR/prerendering separately after the SEO audit. Avoid an immediate framework migration.
-- **Business backend:** Laravel 13 on PHP 8.3+; JSON API, request validation, queues, role/permission enforcement and audit events.
+- **Existing frontend:** keep React 19 + Vite 7 for Phase 1; introduce a typed API client and a maintainable i18n layer. Keep the public static site on its existing compatible Cloudflare Pages/static-host setup until the actual deployment provider is confirmed. Evaluate SSR/prerendering separately after the SEO audit. Avoid an immediate framework migration.
+- **Business backend:** Laravel 13 on PHP 8.3+; JSON API, request validation, queues, role/permission enforcement and audit events. Use Filament 5 for the staff administration console so CRM, approvals and operational dashboards remain in the Laravel authorization boundary.
 - **Primary database:** PostgreSQL 18.x for CRM, identity, approvals, agent runs and source records. Use pgvector only for approved knowledge-base retrieval; it is not an authorization layer.
-- **AI service:** Python 3.12 + FastAPI + OpenAI Agents SDK for cloud-eligible research and drafting workflows. Keep confidential-data workflows in a private model/runtime boundary.
-- **Workflow automation:** self-hosted n8n for scheduled jobs and deterministic integration flows. n8n does not own permissions or business truth; it calls authenticated Laravel endpoints.
+- **AI service:** Python 3.12 + FastAPI + OpenAI Agents SDK for cloud-eligible research and drafting workflows. Keep confidential-data workflows in a private model/runtime boundary. Laravel 13 also has a first-party AI SDK; we deliberately keep one central agent runtime in Python to avoid splitting orchestration and audit controls across two frameworks.
+- **Workflow automation:** self-hosted n8n for scheduled jobs and deterministic integration flows. n8n does not own permissions or business truth; it calls authenticated Laravel endpoints. In production, isolate task runners (external runner mode), keep the editor behind VPN/Access or an authenticated admin route, and use TLS plus encrypted persistent storage.
 - **Queue/cache:** Redis-compatible queue/cache service on the private network.
 - **File storage:** private S3-compatible object storage with encryption, short-lived signed URLs, malware scanning and per-client access checks.
 - **Edge/security:** Cloudflare DNS/WAF/CDN (or equivalent), TLS, rate limits and bot controls. Origin services must not be directly exposed unnecessarily.
