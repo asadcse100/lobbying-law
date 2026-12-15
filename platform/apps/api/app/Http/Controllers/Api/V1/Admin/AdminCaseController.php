@@ -196,6 +196,8 @@ class AdminCaseController extends Controller
                         ? [
                             'decision' => $party->consents->first()->decision,
                             'terms_version' => $party->consents->first()->terms_version,
+                            'terms_sha256' => $party->consents->first()->terms_sha256,
+                            'terms_snapshot' => $party->consents->first()->terms_snapshot,
                             'signed_at' => $party->consents->first()->signed_at,
                         ]
                         : null,
@@ -214,6 +216,7 @@ class AdminCaseController extends Controller
                     'mediator_user_id' => $item->mediator_user_id,
                     'mediator_name' => $item->mediator?->name,
                     'declaration' => $item->declaration,
+                    'statement' => $item->statement,
                     'declared_at' => $item->declared_at,
                 ])->values(),
                 'appointments' => $case->appointments->map(fn (MediatorAppointment $item): array => [
