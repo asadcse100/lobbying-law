@@ -72,8 +72,22 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
   }, []);
 
   useEffect(() => {
-    void loadCases();
-  }, [loadCases]);
+    let active = true;
+    apiRequest<{ data: CaseSummary[] }>("/api/v1/portal/cases")
+      .then((result) => {
+        if (active) {
+          setCases(result.data);
+          setActiveId(result.data[0]?.id ?? null);
+        }
+      })
+      .catch((caught) => {
+        if (active) setError(caught instanceof Error ? caught.message : "Unable to load your cases.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (!activeId) return;
