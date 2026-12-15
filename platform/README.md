@@ -8,60 +8,53 @@ The existing root-level React/Vite website is retained unchanged. The Next.js + 
 - Database: MySQL 8.4
 - Cache / queue foundation: Redis 7
 - Edge: Cloudflare DNS, CDN, WAF and TLS
-- Runtime: dedicated Linux deployment with a private app/database network
-- Documents: planned private S3-compatible object storage
+- Runtime: dedicated Linux deployment with private app/database network
+- Documents: private local disk in this branch; production requires encrypted private storage
 
 ## Local development
 
 Prerequisites: Node.js 22, pnpm 12, PHP 8.3+, Composer 2 and Docker Desktop (or local MySQL 8+).
 
-1. Start database services from this directory:
-
 ```bash
+# From platform/
 docker compose up -d mysql redis
-```
 
-2. Configure Laravel:
-
-```bash
-cd apps/api
+# From platform/apps/api/
 cp .env.example .env
 composer install
 php artisan key:generate
 php artisan migrate
 php artisan serve --host=127.0.0.1 --port=8000
-```
 
-3. In a second terminal, configure and start Next.js:
-
-```bash
-cd platform
+# From platform/ in a second terminal
 cp apps/web/.env.local.example apps/web/.env.local
 pnpm install
 pnpm dev
 ```
 
-Web app: http://localhost:3000. API health: http://localhost:8000/up. Public API: http://localhost:8000/api/v1.
+Web: http://localhost:3000. API health: http://localhost:8000/up. Public API: http://localhost:8000/api/v1.
 
-4. Create the first administrator from the API directory:
-
-```bash
-php artisan llca:create-admin
-```
-
-There is no public staff registration or default admin password. The first staff login must complete authenticator MFA enrolment before accessing the admin workspace.
+Create the first administrator from the API directory with `php artisan llca:create-admin`. There is no public staff registration or default admin password. Staff and invited case users must complete authenticator MFA before protected data is available.
 
 ## Delivered in this branch
-- [x] Product architecture, bilingual sitemap and compliance boundaries.
-- [x] Responsive bilingual public website for LLCA, Bank Recovery ADR, LL-CURE and public affairs.
-- [x] Public enquiry, fee quote and initial ADR intake forms.
-- [x] Laravel API, MySQL migrations, validation and rate limiting.
-- [x] Staff login foundation with active-account enforcement and Fortify MFA.
-- [x] Admin dashboard and searchable/paginated ADR, enquiry and fee-quote intake queues.
-- [x] Audited, constrained intake status transitions.
-- [x] Docker-backed MySQL / Redis local services and CI migration smoke test.
 
-## Intentionally gated before live case data
-This branch is a public-launch and initial-intake CRM release candidate, not yet a full confidential mediation case portal. Formal case registration, organisation-level case segregation, mutual written consent evidence, mediator conflict declarations/appointments, hearing calendars, private document exchange, malware scanning and signed download links must be implemented and security-tested before any real bank/borrower case information or evidence is processed.
+- [x] Bilingual responsive public site and ADR intake forms.
+- [x] Laravel API, validation, rate limits, MySQL migrations and CI MySQL 8.4 migration test.
+- [x] Staff MFA, inactive-account rejection, admin dashboard and searchable ADR/enquiry/fee-quote CRM.
+- [x] Secure case data model: organisations, parties, case memberships, consents, mediator conflict declarations and appointments, hearings, documents, invitations and outcomes.
+- [x] Single-use expiring invitations; MFA-gated case portal; per-case membership authorization.
+- [x] Case registration requires institutional consent evidence and every required party's consent.
+- [x] Mediator conflict declaration, appointment acceptance and hearing scheduling.
+- [x] Private malware-scan-gated file upload/download and case audit trail.
+- [x] Formal case outcome/closure workflow, including settlement-agreement evidence.
+- [x] Staff case-management UI and bilingual party/mediator portal.
 
-Do not attach this branch to production until legal content approval, role-matrix UAT, security review, MySQL restore test and rollback rehearsal pass. Keep the current root website live until a separate cutover approval.
+## Document scanner requirement
+
+Docker Compose includes MySQL and Redis only. It does not install ClamAV. The document API fails closed until a working `clamdscan` is installed and accessible by the PHP process. CI mocks the scanner; it does not prove production scanner readiness. See `apps/api/README.md`.
+
+## Production launch is gated
+
+Electronic consent is disabled by default (`ADR_CONSENT_TERMS_APPROVED=false`). Only counsel-approved bilingual terms and a signed-off consent/evidence procedure may enable it. Production also requires encrypted private storage, live ClamAV, verified SMTP delivery, end-to-end TLS/cookie configuration, role-matrix UAT, independent security testing, encrypted backups and restore/rollback rehearsal.
+
+This branch is not deployed or production-certified. Do not merge to `master` or use live case data until legal, operational and security approvals are documented. Keep the current root website live until a separate cutover approval.
