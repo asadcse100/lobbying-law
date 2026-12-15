@@ -12,7 +12,7 @@ class EnsureRole
     {
         $user = $request->user();
 
-        if (! $user) {
+        if (! $user || ! $user->is_active) {
             return response()->json(['message' => 'Unauthenticated.'], 401);
         }
 
