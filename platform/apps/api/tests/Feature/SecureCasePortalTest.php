@@ -726,4 +726,42 @@ class SecureCasePortalTest extends TestCase
         ]);
     }
 
+
+    public function test_mediator_can_decline_proposed_appointment_and_access_is_revoked(): void
+    {
+        $staff = $this->staff();
+        $mediator = $this->portalUser('decline.mediator@example.test', 'mediator');
+        $case = $this->caseRecord($staff);
+        $case->forceFill(['status' => 'mediator_selection', 'registered_at' => now()])->save();
+        $member = $this->acceptedMember($case, $mediator, 'mediator');
+
+        $appointment = \App\Models\MediatorAppointment::query()->create([
+            'mediation_case_id' => $case->id,
+            'mediator_user_id' => $mediator->id,
+            'proposed_by_user_id' => $staff->id,
+            'status' => 'proposed',
+            'conflict_cleared_at' => now(),
+        ]);
+
+        $this->actingAs($mediator)
+            ->postJson('/api/v1/portal/cases/'.$case->id.'/appointment/decline')
+            ->assertOk()
+            ->assertJsonPath('data.appointment_status', 'declined')
+            ->assertJsonPath('data.case_status', 'mediator_selection');
+
+        $this->assertDatabaseHas('mediator_appointments', [
+            'id' => $appointment->id,
+            'status' => 'declined',
+        ]);
+        $this->assertNotNull($member->fresh()->revoked_at);
+
+        $this->getJson('/api/v1/portal/cases/'.$case->id)->assertNotFound();
+
+        $this->assertDatabaseHas('admin_audit_logs', [
+            'action' => 'mediator.appointment_declined',
+            'subject_type' => 'MediationCase',
+            'subject_id' => $case->id,
+        ]);
+    }
+
 }
