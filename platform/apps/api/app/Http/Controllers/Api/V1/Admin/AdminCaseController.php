@@ -452,13 +452,18 @@ class AdminCaseController extends Controller
             $lockedCase = MediationCase::query()->lockForUpdate()->findOrFail($case->id);
 
             if ($lockedCase->registered_at || $lockedCase->status !== 'consent_pending') {
-                abort(409, 'This case is not awaiting initial registration.');
+                return [
+                    'http_status' => 409,
+                    'message' => 'This case is not awaiting initial registration.',
+                ];
             }
 
             if (! $lockedCase->institution_consent_at || ! $lockedCase->institution_consent_by) {
-                throw ValidationException::withMessages([
-                    'institution_consent' => ['Record the institution’s written consent before registration.'],
-                ]);
+                return [
+                    'errors' => [
+                        'institution_consent' => ['Record the institution’s written consent before registration.'],
+                    ],
+                ];
             }
 
             $institutionEvidence = $lockedCase->documents()
@@ -468,26 +473,31 @@ class AdminCaseController extends Controller
                 ->exists();
 
             if (! $institutionEvidence) {
-                throw ValidationException::withMessages([
-                    'institution_consent_evidence' => ['Upload a clean-scanned staff-only institutional consent record before registration.'],
-                ]);
+                return [
+                    'errors' => [
+                        'institution_consent_evidence' => ['Upload a clean-scanned staff-only institutional consent record before registration.'],
+                    ],
+                ];
             }
 
             $parties = $lockedCase->parties()
                 ->where('consent_required', true)
-                ->lockForUpdate()
                 ->get();
 
             if ($parties->count() < 2) {
-                throw ValidationException::withMessages(['parties' => ['At least two disputing parties are required.']]);
+                return [
+                    'errors' => [
+                        'parties' => ['At least two disputing parties are required.'],
+                    ],
+                ];
             }
 
             $missing = [];
             foreach ($parties as $party) {
                 $latest = $party->consents()
                     ->where('consent_type', 'mediation')
-                    ->lockForUpdate()
                     ->latest('signed_at')
+                    ->latest('id')
                     ->first();
 
                 if (! $latest || $latest->decision !== 'granted') {
@@ -496,9 +506,11 @@ class AdminCaseController extends Controller
             }
 
             if ($missing !== []) {
-                throw ValidationException::withMessages([
-                    'mutual_consent' => ['Required authenticated consent is not recorded for: '.implode(', ', $missing)],
-                ]);
+                return [
+                    'errors' => [
+                        'mutual_consent' => ['Required authenticated consent is not recorded for: '.implode(', ', $missing)],
+                    ],
+                ];
             }
 
             $before = ['status' => $lockedCase->status];
@@ -517,6 +529,14 @@ class AdminCaseController extends Controller
                 'status' => $lockedCase->status,
             ];
         });
+
+        if (isset($result['http_status'])) {
+            return response()->json(['message' => $result['message']], $result['http_status']);
+        }
+
+        if (isset($result['errors'])) {
+            throw ValidationException::withMessages($result['errors']);
+        }
 
         return response()->json([
             'message' => 'Case registered after recording institutional and all required party consents. Mediation has not yet commenced.',
