@@ -36,6 +36,7 @@ export default function PortalInvitationAccept({ locale }: { locale: Locale }) {
     apiRequest<{ data: Preview }>("/api/v1/portal/invitations/preview", {
       method: "POST",
       body: { token },
+      csrf: true,
     })
       .then((result) => { if (active) setPreview(result.data); })
       .catch((caught) => { if (active) setError(caught instanceof Error ? caught.message : "Invitation unavailable."); })
