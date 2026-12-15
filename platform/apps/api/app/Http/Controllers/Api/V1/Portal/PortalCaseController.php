@@ -303,27 +303,37 @@ class PortalCaseController extends Controller
         $staffOnly = in_array($request->user()->role, ['super_admin', 'admin', 'case_manager'], true)
             && ($data['visibility'] ?? 'case_members') === 'staff_only';
 
-        $document = CaseDocument::query()->create([
-            'mediation_case_id' => $case->id,
-            'uploaded_by' => $request->user()->id,
-            'original_filename' => $originalName,
-            'storage_path' => $path,
-            'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
-            'size_bytes' => $file->getSize(),
-            'sha256' => $sha256,
-            'document_type' => $data['document_type'] ?? 'supporting',
-            'visibility' => $staffOnly ? 'staff_only' : 'case_members',
-            'scan_status' => 'clean',
-            'scanned_at' => now(),
-        ]);
+        try {
+            $document = DB::transaction(function () use ($request, $case, $audit, $originalName, $path, $file, $sha256, $data, $staffOnly): CaseDocument {
+                $document = CaseDocument::query()->create([
+                    'mediation_case_id' => $case->id,
+                    'uploaded_by' => $request->user()->id,
+                    'original_filename' => $originalName,
+                    'storage_path' => $path,
+                    'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
+                    'size_bytes' => $file->getSize(),
+                    'sha256' => $sha256,
+                    'document_type' => $data['document_type'] ?? 'supporting',
+                    'visibility' => $staffOnly ? 'staff_only' : 'case_members',
+                    'scan_status' => 'clean',
+                    'scanned_at' => now(),
+                ]);
 
-        $audit->record($request, $case, 'case_document.uploaded', [], [
-            'document_id' => $document->id,
-            'sha256' => $document->sha256,
-            'size_bytes' => $document->size_bytes,
-            'visibility' => $document->visibility,
-            'scan_status' => $document->scan_status,
-        ]);
+                $audit->record($request, $case, 'case_document.uploaded', [], [
+                    'document_id' => $document->id,
+                    'sha256' => $document->sha256,
+                    'size_bytes' => $document->size_bytes,
+                    'visibility' => $document->visibility,
+                    'scan_status' => $document->scan_status,
+                ]);
+
+                return $document;
+            });
+        } catch (\\Throwable $exception) {
+            Storage::disk('local')->delete($path);
+            report($exception);
+            throw $exception;
+        }
 
         return response()->json([
             'message' => 'Document uploaded to private storage and passed malware scanning.',
