@@ -183,4 +183,24 @@ class AdminAccessTest extends TestCase
 
         $this->assertSame(2, AdminAuditLog::query()->where('user_id', $user->id)->count());
     }
+
+    public function test_intake_staff_cannot_access_formal_case_management_routes(): void
+    {
+        $user = User::query()->forceCreate([
+            'name' => 'Intake Officer',
+            'email' => 'intake-role@example.test',
+            'password' => 'a-long-test-password',
+            'role' => 'intake_officer',
+            'is_active' => true,
+            'two_factor_secret' => 'test-secret',
+            'two_factor_confirmed_at' => now(),
+        ]);
+
+        $this->actingAs($user)
+            ->getJson('/api/v1/admin/intake/adr-requests')
+            ->assertOk();
+
+        $this->getJson('/api/v1/admin/cases')->assertForbidden();
+    }
+
 }
