@@ -261,7 +261,7 @@ class SecureCasePortalTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.password_required', true);
 
-        $preview->assertHeader('Cache-Control', 'no-store, private, max-age=0')
+        $preview->assertHeader('Cache-Control', 'max-age=0, no-store, private')
             ->assertHeader('Referrer-Policy', 'no-referrer');
 
         $this->postJson('/api/v1/portal/invitations/accept', [
