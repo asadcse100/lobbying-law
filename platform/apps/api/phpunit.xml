@@ -16,6 +16,7 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <env name="APP_KEY" value="base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="/>
         <env name="APP_DEBUG" value="true"/>
         <env name="HASH_VERIFY" value="false"/>
         <env name="CACHE_STORE" value="array"/>

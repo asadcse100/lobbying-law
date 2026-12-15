@@ -22,3 +22,15 @@ The project remains compatible with Vite, Cloudflare Pages and cPanel/Apache. Th
 ## Notes on ADR panels
 
 The supplied handwritten reference contains member lists for Panels 1–3 only. Panels 4 and 5 are displayed as roster-pending placeholders rather than inventing names. One ambiguous member entry in Panels 2 and 3 is also marked for confirmation.
+
+
+## New ADR Platform (development)
+
+A separate Laravel API + Next.js + MySQL platform is being developed without replacing the existing live Vite website.
+
+- Development branch: [feature/adr-platform-foundation](https://github.com/asadcse100/lobbying-law/tree/feature/adr-platform-foundation)
+- Product architecture: [platform/PRODUCT-ARCHITECTURE.md](platform/PRODUCT-ARCHITECTURE.md)
+- Local setup: [platform/README.md](platform/README.md)
+- Laravel API setup and public endpoints: [platform/apps/api/README.md](platform/apps/api/README.md)
+
+The development branch is not production-ready. Keep the existing production deployment on its current branch until staging, security and business acceptance tests are complete.

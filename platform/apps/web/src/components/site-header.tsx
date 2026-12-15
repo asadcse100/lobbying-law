@@ -10,8 +10,8 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
       <span className="brand-mark">L<span>&</span>L</span><span className="brand-copy"><strong>LOBBYING & THE LAW</strong><small>BANGLADESH COMPANY LIMITED</small></span>
     </Link>
     <nav className="main-nav" aria-label="Main navigation">
-      <Link href={`/${locale}`}>{t.home}</Link><Link href={`/${locale}/adr`}>{t.adr}</Link><Link href={`/${locale}/bank-recovery-adr`}>{t.bank}</Link><Link href={`/${locale}/fee-quote`}>{locale === "bn" ? "ফি" : "Fees"}</Link>
-      <a href={`/${locale}#programmes`}>{t.programmes}</a><a href={`/${locale}#about`}>{t.about}</a><Link href={`/${locale}/resources`}>{t.resources}</Link><Link href={`/${locale}/contact`}>{t.contact}</Link>
+      <Link href={`/${locale}`}>{t.home}</Link><Link href={`/${locale}/adr`}>{t.adr}</Link><Link href={`/${locale}/panels`}>{locale === "bn" ? "মধ্যস্থতাকারী" : "Neutrals"}</Link><Link href={`/${locale}/bank-recovery-adr`}>{t.bank}</Link><Link href={`/${locale}/fee-quote`}>{locale === "bn" ? "ফি" : "Fees"}</Link>
+      <a href={`/${locale}#programmes`}>{t.programmes}</a><a href={`/${locale}#about`}>{t.about}</a><Link href={`/${locale}/resources`}>{t.resources}</Link><Link href={`/${locale}/faq`}>FAQ</Link><Link href={`/${locale}/contact`}>{t.contact}</Link>
     </nav>
     <div className="header-actions"><Link className="locale-switch" href={`/${other}`}>{locale === "en" ? "বাংলা" : "EN"}</Link><Link className="portal-link" href={`/${locale}/portal`}>{t.portal}</Link><Link className="button button-small" href={`/${locale}/apply`}>{t.apply} ↗</Link></div>
   </header>;
