@@ -370,7 +370,7 @@ class AdminCaseController extends Controller
             return ['user' => $user, 'invitation' => $invitation];
         });
 
-        $url = rtrim((string) env('WEB_APP_URL', 'http://localhost:3000'), '/').'/en/portal/accept?token='.urlencode($token);
+        $url = rtrim((string) config('adr.web_app_url', 'http://localhost:3000'), '/').'/en/portal/accept?token='.urlencode($token);
         Mail::raw(
             "You have been invited to the LLCA secure case portal for case {$case->reference}.\n\nAccept this invitation within 72 hours:\n{$url}\n\nThis link is single-use. Do not forward it. After acceptance, sign in and complete authenticator MFA before viewing case information.",
             function ($message) use ($email, $case): void {
