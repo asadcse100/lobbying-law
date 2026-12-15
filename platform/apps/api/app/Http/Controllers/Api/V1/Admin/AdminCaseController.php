@@ -159,6 +159,7 @@ class AdminCaseController extends Controller
             'conflictDeclarations.mediator:id,name,email',
             'hearings' => fn ($query) => $query->latest('starts_at'),
             'documents.uploader:id,name',
+            'outcome.recorder:id,name',
         ]);
 
         return response()->json([
@@ -173,6 +174,13 @@ class AdminCaseController extends Controller
                 'registered_at' => $case->registered_at,
                 'institution_consent_at' => $case->institution_consent_at,
                 'institution_consent_reference' => $case->institution_consent_reference,
+                'outcome' => $case->outcome ? [
+                    'outcome_type' => $case->outcome->outcome_type,
+                    'outcome_summary' => $case->outcome->outcome_summary,
+                    'agreement_reference' => $case->outcome->agreement_reference,
+                    'recorded_by' => $case->outcome->recorder?->name,
+                    'closed_at' => $case->outcome->closed_at,
+                ] : null,
                 'parties' => $case->parties->map(fn (CaseParty $party): array => [
                     'id' => $party->id,
                     'name' => $party->name,
@@ -392,6 +400,18 @@ class AdminCaseController extends Controller
             ]);
         }
 
+        $institutionEvidence = $case->documents()
+            ->where('document_type', 'institution_consent')
+            ->where('visibility', 'staff_only')
+            ->where('scan_status', 'clean')
+            ->exists();
+
+        if (! $institutionEvidence) {
+            throw ValidationException::withMessages([
+                'institution_consent_evidence' => ['Upload a clean-scanned staff-only institutional consent record before registration.'],
+            ]);
+        }
+
         $parties = $case->parties()->where('consent_required', true)->get();
         if ($parties->count() < 2) {
             throw ValidationException::withMessages(['parties' => ['At least two disputing parties are required.']]);
@@ -557,7 +577,7 @@ class AdminCaseController extends Controller
     {
         $data = $request->validate([
             'document' => ['required', 'file', 'max:20480', 'mimes:pdf,docx,xlsx,jpg,jpeg,png'],
-            'document_type' => ['nullable', Rule::in(['supporting', 'submission', 'correspondence', 'order', 'other'])],
+            'document_type' => ['nullable', Rule::in(['supporting', 'submission', 'correspondence', 'order', 'institution_consent', 'settlement_agreement', 'other'])],
             'visibility' => ['nullable', Rule::in(['case_members', 'staff_only'])],
         ]);
 
@@ -607,7 +627,9 @@ class AdminCaseController extends Controller
             'size_bytes' => $file->getSize(),
             'sha256' => $sha256,
             'document_type' => $data['document_type'] ?? 'supporting',
-            'visibility' => $data['visibility'] ?? 'case_members',
+            'visibility' => ($data['document_type'] ?? '') === 'institution_consent'
+                ? 'staff_only'
+                : ($data['visibility'] ?? 'case_members'),
             'scan_status' => 'clean',
             'scanned_at' => now(),
         ]);
@@ -675,6 +697,77 @@ class AdminCaseController extends Controller
                 'ip_address' => $event->ip_address,
                 'created_at' => $event->created_at,
             ])->values(),
+        ]);
+    }
+
+
+    public function closeCase(Request $request, MediationCase $case, CaseAuditRecorder $audit): JsonResponse
+    {
+        if (! $case->registered_at || $case->outcome()->exists() || in_array($case->status, ['settled', 'closed', 'withdrawn'], true)) {
+            abort(409, 'Only an open registered case without a recorded outcome can be closed.');
+        }
+
+        $data = $request->validate([
+            'outcome_type' => ['required', Rule::in(['settled', 'partially_settled', 'not_settled', 'withdrawn', 'other'])],
+            'outcome_summary' => ['required', 'string', 'min:30', 'max:5000'],
+            'agreement_reference' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        if (in_array($data['outcome_type'], ['settled', 'partially_settled'], true)) {
+            $agreementExists = $case->documents()
+                ->where('document_type', 'settlement_agreement')
+                ->where('scan_status', 'clean')
+                ->exists();
+
+            if (! $agreementExists || blank($data['agreement_reference'] ?? null)) {
+                throw ValidationException::withMessages([
+                    'agreement_reference' => ['A clean-scanned settlement agreement and its reference are required for a settled outcome.'],
+                ]);
+            }
+        }
+
+        $result = DB::transaction(function () use ($request, $case, $data, $audit): array {
+            $locked = MediationCase::query()->lockForUpdate()->findOrFail($case->id);
+
+            if ($locked->outcome()->exists() || ! $locked->registered_at) {
+                abort(409, 'This case already has an outcome or has not been registered.');
+            }
+
+            $outcome = $locked->outcome()->create([
+                'recorded_by' => $request->user()->id,
+                'outcome_type' => $data['outcome_type'],
+                'outcome_summary' => $data['outcome_summary'],
+                'agreement_reference' => $data['agreement_reference'] ?? null,
+                'closed_at' => now(),
+            ]);
+
+            $nextStatus = match ($data['outcome_type']) {
+                'settled', 'partially_settled' => 'settled',
+                'withdrawn' => 'withdrawn',
+                default => 'closed',
+            };
+
+            $before = ['status' => $locked->status];
+            $locked->forceFill(['status' => $nextStatus, 'closed_at' => now()])->save();
+
+            $audit->record($request, $locked, 'mediation_case.outcome_recorded', $before, [
+                'outcome_id' => $outcome->id,
+                'outcome_type' => $outcome->outcome_type,
+                'agreement_reference' => $outcome->agreement_reference,
+                'status' => $locked->status,
+            ]);
+
+            return [
+                'reference' => $locked->reference,
+                'status' => $locked->status,
+                'outcome_type' => $outcome->outcome_type,
+                'closed_at' => $outcome->closed_at,
+            ];
+        });
+
+        return response()->json([
+            'message' => 'Case outcome recorded and the case has been closed.',
+            'data' => $result,
         ]);
     }
 
