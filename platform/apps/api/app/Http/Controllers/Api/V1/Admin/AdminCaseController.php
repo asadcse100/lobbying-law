@@ -148,15 +148,87 @@ class AdminCaseController extends Controller
 
     public function show(MediationCase $case): JsonResponse
     {
+        $case->load([
+            'parties.organization:id,name,type',
+            'parties.consents' => fn ($query) => $query->latest('signed_at'),
+            'members.user:id,name,email,role',
+            'appointments.mediator:id,name,email',
+            'conflictDeclarations.mediator:id,name,email',
+            'hearings' => fn ($query) => $query->latest('starts_at'),
+            'documents.uploader:id,name',
+        ]);
+
         return response()->json([
-            'data' => $case->load([
-                'parties.organization:id,name,type',
-                'parties.consents' => fn ($query) => $query->latest('signed_at'),
-                'members.user:id,name,email,role',
-                'appointments.mediator:id,name,email',
-                'hearings' => fn ($query) => $query->latest('starts_at'),
-                'documents.uploader:id,name',
-            ]),
+            'data' => [
+                'id' => $case->id,
+                'reference' => $case->reference,
+                'title' => $case->title,
+                'summary' => $case->summary,
+                'dispute_category' => $case->dispute_category,
+                'claim_amount_band' => $case->claim_amount_band,
+                'status' => $case->status,
+                'registered_at' => $case->registered_at,
+                'institution_consent_at' => $case->institution_consent_at,
+                'institution_consent_reference' => $case->institution_consent_reference,
+                'parties' => $case->parties->map(fn (CaseParty $party): array => [
+                    'id' => $party->id,
+                    'name' => $party->name,
+                    'email' => $party->email,
+                    'party_type' => $party->party_type,
+                    'organization' => $party->organization?->name,
+                    'latest_consent' => $party->consents->first()
+                        ? [
+                            'decision' => $party->consents->first()->decision,
+                            'terms_version' => $party->consents->first()->terms_version,
+                            'signed_at' => $party->consents->first()->signed_at,
+                        ]
+                        : null,
+                ])->values(),
+                'members' => $case->members->map(fn (CaseMember $member): array => [
+                    'id' => $member->id,
+                    'user_id' => $member->user_id,
+                    'name' => $member->user?->name,
+                    'email' => $member->user?->email,
+                    'role' => $member->membership_role,
+                    'accepted_at' => $member->accepted_at,
+                    'revoked_at' => $member->revoked_at,
+                    'access_level' => $member->access_level,
+                ])->values(),
+                'conflict_declarations' => $case->conflictDeclarations->map(fn ($item): array => [
+                    'mediator_user_id' => $item->mediator_user_id,
+                    'mediator_name' => $item->mediator?->name,
+                    'declaration' => $item->declaration,
+                    'declared_at' => $item->declared_at,
+                ])->values(),
+                'appointments' => $case->appointments->map(fn (MediatorAppointment $item): array => [
+                    'id' => $item->id,
+                    'mediator_user_id' => $item->mediator_user_id,
+                    'mediator_name' => $item->mediator?->name,
+                    'status' => $item->status,
+                    'accepted_at' => $item->accepted_at,
+                    'appointed_at' => $item->appointed_at,
+                ])->values(),
+                'hearings' => $case->hearings->map(fn (CaseHearing $hearing): array => [
+                    'id' => $hearing->id,
+                    'title' => $hearing->title,
+                    'starts_at' => $hearing->starts_at,
+                    'duration_minutes' => $hearing->duration_minutes,
+                    'channel' => $hearing->channel,
+                    'venue_or_join_instructions' => $hearing->venue_or_join_instructions,
+                    'status' => $hearing->status,
+                    'internal_notes' => $hearing->internal_notes,
+                ])->values(),
+                'documents' => $case->documents->map(fn (CaseDocument $document): array => [
+                    'id' => $document->id,
+                    'filename' => $document->original_filename,
+                    'document_type' => $document->document_type,
+                    'visibility' => $document->visibility,
+                    'scan_status' => $document->scan_status,
+                    'size_bytes' => $document->size_bytes,
+                    'uploaded_by' => $document->uploader?->name,
+                    'created_at' => $document->created_at,
+                ])->values(),
+            ],
         ]);
     }
 
