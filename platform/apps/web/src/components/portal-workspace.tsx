@@ -60,8 +60,6 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
   const [fileName, setFileName] = useState("");
 
   const loadCases = useCallback(async () => {
-    setLoading(true);
-    setError("");
     try {
       const result = await apiRequest<{ data: CaseSummary[] }>("/api/v1/portal/cases");
       setCases(result.data);
@@ -78,13 +76,9 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
   }, [loadCases]);
 
   useEffect(() => {
-    if (!activeId) {
-      setDetail(null);
-      return;
-    }
+    if (!activeId) return;
 
     let active = true;
-    setDetailLoading(true);
     apiRequest<{ data: PortalDetail }>("/api/v1/portal/cases/" + activeId)
       .then((result) => {
         if (active) {
@@ -207,7 +201,6 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
       settled: "সমঝোতা হয়েছে",
       closed: "বন্ধ",
       withdrawn: "প্রত্যাহার",
-      scheduled: "নির্ধারিত",
       completed: "সম্পন্ন",
       cancelled: "বাতিল",
       granted: "সম্মতি দিয়েছেন",
@@ -269,7 +262,7 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
             type="button"
             key={item.id}
             className={activeId === item.id ? "portal-case-choice active" : "portal-case-choice"}
-            onClick={() => setActiveId(item.id)}
+            onClick={() => { setDetailLoading(true); setActiveId(item.id); }}
             aria-current={activeId === item.id ? "true" : undefined}
           >
             <strong>{item.reference}</strong>
