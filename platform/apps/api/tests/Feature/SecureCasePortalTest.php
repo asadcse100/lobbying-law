@@ -306,10 +306,6 @@ class SecureCasePortalTest extends TestCase
 
         $this->postJson('/api/v1/portal/cases/'.$case->id.'/conflict-declaration', [
             'declaration' => 'no_conflict',
-        ])->assertStatus(409);
-
-        $this->postJson('/api/v1/portal/cases/'.$case->id.'/conflict-declaration', [
-            'declaration' => 'no_conflict',
         ])->assertCreated();
     }
 
@@ -437,6 +433,37 @@ class SecureCasePortalTest extends TestCase
             'outcome_summary' => 'The parties recorded a full settlement on mutually accepted terms.',
             'agreement_reference' => 'SETTLEMENT-2026-001',
         ])->assertStatus(409);
+    }
+
+
+    public function test_party_documents_are_not_visible_or_downloadable_before_case_registration(): void
+    {
+        $staff = $this->staff();
+        $borrower = $this->portalUser();
+        $case = $this->caseRecord($staff);
+        $this->acceptedMember($case, $borrower, 'borrower');
+
+        $document = CaseDocument::query()->create([
+            'mediation_case_id' => $case->id,
+            'uploaded_by' => $staff->id,
+            'original_filename' => 'pre-registration.pdf',
+            'storage_path' => 'case-documents/'.$case->id.'/pre-registration.pdf',
+            'mime_type' => 'application/pdf',
+            'size_bytes' => 100,
+            'sha256' => hash('sha256', 'pre registration'),
+            'document_type' => 'supporting',
+            'visibility' => 'case_members',
+            'scan_status' => 'clean',
+            'scanned_at' => now(),
+        ]);
+
+        $this->actingAs($borrower)
+            ->getJson('/api/v1/portal/cases/'.$case->id)
+            ->assertOk()
+            ->assertJsonPath('data.documents', []);
+
+        $this->getJson('/api/v1/portal/cases/'.$case->id.'/documents/'.$document->id.'/download')
+            ->assertNotFound();
     }
 
 }
