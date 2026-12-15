@@ -710,7 +710,9 @@ class AdminCaseController extends Controller
                     'document_type' => $data['document_type'] ?? 'supporting',
                     'visibility' => ($data['document_type'] ?? '') === 'institution_consent'
                         ? 'staff_only'
-                        : ($data['visibility'] ?? 'case_members'),
+                        : ($data['document_type'] ?? '') === 'settlement_agreement'
+                            ? 'case_members'
+                            : ($data['visibility'] ?? 'case_members'),
                     'scan_status' => 'clean',
                     'scanned_at' => now(),
                 ]);
@@ -805,6 +807,7 @@ class AdminCaseController extends Controller
         if (in_array($data['outcome_type'], ['settled', 'partially_settled'], true)) {
             $agreementExists = $case->documents()
                 ->where('document_type', 'settlement_agreement')
+                ->where('visibility', 'case_members')
                 ->where('scan_status', 'clean')
                 ->exists();
 
