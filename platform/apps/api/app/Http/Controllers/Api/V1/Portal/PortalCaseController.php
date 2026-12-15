@@ -68,7 +68,7 @@ class PortalCaseController extends Controller
             'consent' => $member->case_party_id
                 ? $case->consents()->where('case_party_id', $member->case_party_id)->latest('signed_at')->first(['decision', 'terms_version', 'signed_at'])
                 : null,
-            'hearings' => $this->visibleHearings($case),
+            'hearings' => $mediatorPending ? [] : $this->visibleHearings($case),
             'documents' => ! $case->registered_at || $mediatorPending ? [] : $this->visibleDocuments($case),
             'mediator_conflict_declared' => $member->membership_role === 'mediator'
                 ? MediatorConflictDeclaration::query()->where('mediation_case_id', $case->id)->where('mediator_user_id', $request->user()->id)->exists()
@@ -76,7 +76,7 @@ class PortalCaseController extends Controller
             'mediator_appointment_status' => $member->membership_role === 'mediator'
                 ? $case->appointments()->where('mediator_user_id', $request->user()->id)->latest()->value('status')
                 : null,
-            'outcome' => $case->outcome()->first(['outcome_type', 'outcome_summary', 'agreement_reference', 'closed_at']),
+            'outcome' => $mediatorPending ? null : $case->outcome()->first(['outcome_type', 'outcome_summary', 'agreement_reference', 'closed_at']),
             'consent_terms' => $member->case_party_id && config('adr.consent_terms_approved')
                 ? [
                     'version' => config('adr.consent_terms_version'),
