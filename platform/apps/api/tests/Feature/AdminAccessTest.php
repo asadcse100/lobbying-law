@@ -8,6 +8,7 @@ use App\Models\Enquiry;
 use App\Models\FeeQuoteRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Tests\TestCase;
 
 class AdminAccessTest extends TestCase
@@ -189,10 +190,10 @@ class AdminAccessTest extends TestCase
         $router = app('router');
 
         $caseRoute = $router->getRoutes()->match(
-            Illuminate\Http\Request::create('/api/v1/admin/cases', 'GET'),
+            Request::create('/api/v1/admin/cases', 'GET'),
         );
         $intakeRoute = $router->getRoutes()->match(
-            Illuminate\Http\Request::create('/api/v1/admin/intake/adr-requests', 'GET'),
+            Request::create('/api/v1/admin/intake/adr-requests', 'GET'),
         );
 
         $this->assertContains(
