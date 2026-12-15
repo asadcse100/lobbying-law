@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'web_app_url' => env('WEB_APP_URL', 'http://localhost:3000'),
     'consent_terms_approved' => (bool) env('ADR_CONSENT_TERMS_APPROVED', false),
     'consent_terms_version' => env('ADR_CONSENT_TERMS_VERSION', 'draft-not-approved'),
     'consent_terms_en' => env('ADR_CONSENT_TERMS_EN', 'Mediation is voluntary. I understand that submitting consent does not guarantee settlement and that I may obtain independent advice before consenting.'),
