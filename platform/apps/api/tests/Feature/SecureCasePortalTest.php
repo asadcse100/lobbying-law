@@ -136,6 +136,7 @@ class SecureCasePortalTest extends TestCase
             'signed_by_user_id' => $borrower->id,
             'decision' => 'granted',
             'terms_version' => 'test-approved-v1',
+            'terms_snapshot' => "Approved English consent text.\nঅনুমোদিত বাংলা সম্মতির শর্ত।",
             'signature_method' => 'authenticated_portal',
         ]);
 
