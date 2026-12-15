@@ -12,6 +12,10 @@ class AuthController extends Controller
     {
         $user = $request->user();
 
+        if (! $user || ! $user->is_active) {
+            return response()->json(['message' => 'This account is inactive.'], 403);
+        }
+
         return response()->json([
             'data' => [
                 'user' => [
@@ -19,7 +23,8 @@ class AuthController extends Controller
                     'name' => $user->name,
                     'email' => $user->email,
                     'role' => $user->role,
-                    'mfa_enabled' => $user->hasEnabledTwoFactorAuthentication(),
+                    'mfa_enabled' => $user->hasEnabledTwoFactorAuthentication()
+                        && $user->two_factor_confirmed_at !== null,
                 ],
             ],
         ]);
