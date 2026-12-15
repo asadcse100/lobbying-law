@@ -632,8 +632,8 @@ class AdminCaseController extends Controller
             'visibility' => ['nullable', Rule::in(['case_members', 'staff_only'])],
         ]);
 
-        if (in_array($case->status, ['closed', 'withdrawn'], true)) {
-            abort(409, 'Documents cannot be uploaded to a closed or withdrawn case.');
+        if (in_array($case->status, ['settled', 'closed', 'withdrawn'], true)) {
+            abort(409, 'Documents cannot be uploaded to a closed case.');
         }
 
         $file = $data['document'];
@@ -669,29 +669,39 @@ class AdminCaseController extends Controller
         $name = basename((string) $file->getClientOriginalName());
         $name = preg_replace('/[^\pL\pN._ -]/u', '_', $name) ?: 'case-document';
 
-        $document = CaseDocument::query()->create([
-            'mediation_case_id' => $case->id,
-            'uploaded_by' => $request->user()->id,
-            'original_filename' => mb_substr($name, 0, 190),
-            'storage_path' => $storagePath,
-            'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
-            'size_bytes' => $file->getSize(),
-            'sha256' => $sha256,
-            'document_type' => $data['document_type'] ?? 'supporting',
-            'visibility' => ($data['document_type'] ?? '') === 'institution_consent'
-                ? 'staff_only'
-                : ($data['visibility'] ?? 'case_members'),
-            'scan_status' => 'clean',
-            'scanned_at' => now(),
-        ]);
+        try {
+            $document = DB::transaction(function () use ($request, $case, $audit, $name, $storagePath, $file, $sha256, $data): CaseDocument {
+                $document = CaseDocument::query()->create([
+                    'mediation_case_id' => $case->id,
+                    'uploaded_by' => $request->user()->id,
+                    'original_filename' => mb_substr($name, 0, 190),
+                    'storage_path' => $storagePath,
+                    'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
+                    'size_bytes' => $file->getSize(),
+                    'sha256' => $sha256,
+                    'document_type' => $data['document_type'] ?? 'supporting',
+                    'visibility' => ($data['document_type'] ?? '') === 'institution_consent'
+                        ? 'staff_only'
+                        : ($data['visibility'] ?? 'case_members'),
+                    'scan_status' => 'clean',
+                    'scanned_at' => now(),
+                ]);
 
-        $audit->record($request, $case, 'case_document.uploaded', [], [
-            'document_id' => $document->id,
-            'sha256' => $document->sha256,
-            'size_bytes' => $document->size_bytes,
-            'visibility' => $document->visibility,
-            'scan_status' => $document->scan_status,
-        ]);
+                $audit->record($request, $case, 'case_document.uploaded', [], [
+                    'document_id' => $document->id,
+                    'sha256' => $document->sha256,
+                    'size_bytes' => $document->size_bytes,
+                    'visibility' => $document->visibility,
+                    'scan_status' => $document->scan_status,
+                ]);
+
+                return $document;
+            });
+        } catch (\\Throwable $exception) {
+            Storage::disk('local')->delete($storagePath);
+            report($exception);
+            throw $exception;
+        }
 
         return response()->json([
             'message' => 'Document uploaded to private storage and passed malware scanning.',
