@@ -15,17 +15,20 @@ export default function AdminMfaSetup({ locale }: { locale: Locale }) {
   const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
   const [confirmedPassword, setConfirmedPassword] = useState(false);
+  const [portalAccount, setPortalAccount] = useState(false);
 
   useEffect(() => {
     let active = true;
     apiRequest<{ data: { user: { mfa_enabled: boolean; role: string } } }>("/api/v1/auth/me")
       .then(({ data }) => {
         if (!active) return;
-        const roles = ["super_admin", "admin", "intake_officer", "case_manager", "compliance_officer"];
-        if (!roles.includes(data.user.role)) {
+        const staffRoles = ["super_admin", "admin", "intake_officer", "case_manager", "compliance_officer"];
+        const portalRoles = ["bank_representative", "finance_company_representative", "borrower", "authorised_representative", "mediator"];
+        if (!staffRoles.includes(data.user.role) && !portalRoles.includes(data.user.role)) {
           router.replace("/" + locale + "/admin/login");
           return;
         }
+        setPortalAccount(portalRoles.includes(data.user.role));
         if (data.user.mfa_enabled) {
           router.replace("/" + locale + "/admin/dashboard");
           return;
@@ -81,7 +84,7 @@ export default function AdminMfaSetup({ locale }: { locale: Locale }) {
       await apiRequest("/api/v1/auth/confirmed-two-factor-authentication", {
         method: "POST", body: { code }, csrf: true,
       });
-      router.push("/" + locale + "/admin/dashboard");
+      router.push(portalAccount ? "/" + locale + "/portal" : "/" + locale + "/admin/dashboard");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "The code could not be verified.");
     } finally {
