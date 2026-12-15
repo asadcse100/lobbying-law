@@ -19,7 +19,7 @@ Route::prefix('v1')->group(function (): void {
     });
 
     Route::prefix('portal/invitations')->middleware('throttle:5,1')->group(function (): void {
-        Route::get('/preview', [PortalInvitationController::class, 'preview']);
+        Route::post('/preview', [PortalInvitationController::class, 'preview']);
         Route::post('/accept', [PortalInvitationController::class, 'accept']);
     });
 
