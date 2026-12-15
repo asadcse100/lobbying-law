@@ -530,51 +530,64 @@ class AdminCaseController extends Controller
             'mediator_user_id' => ['required', 'integer', 'exists:users,id'],
         ]);
 
-        if (! in_array($case->status, ['registered', 'mediator_selection'], true)) {
-            abort(409, 'A mediator can only be proposed after case registration.');
-        }
+        $appointment = DB::transaction(function () use ($request, $case, $audit, $data): MediatorAppointment {
+            $lockedCase = MediationCase::query()->lockForUpdate()->findOrFail($case->id);
 
-        $member = $case->members()
-            ->where('user_id', $data['mediator_user_id'])
-            ->where('membership_role', 'mediator')
-            ->whereNotNull('accepted_at')
-            ->whereNull('revoked_at')
-            ->firstOrFail();
+            if (
+                ! $lockedCase->registered_at
+                || ! in_array($lockedCase->status, ['registered', 'mediator_selection'], true)
+            ) {
+                abort(409, 'A mediator can only be proposed after case registration.');
+            }
 
-        $declaration = MediatorConflictDeclaration::query()
-            ->where('mediation_case_id', $case->id)
-            ->where('mediator_user_id', $member->user_id)
-            ->first();
+            $member = CaseMember::query()
+                ->where('mediation_case_id', $lockedCase->id)
+                ->where('user_id', $data['mediator_user_id'])
+                ->where('membership_role', 'mediator')
+                ->whereNotNull('accepted_at')
+                ->whereNull('revoked_at')
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        if (! $declaration || $declaration->declaration !== 'no_conflict') {
-            throw ValidationException::withMessages([
-                'mediator_user_id' => ['A recorded no-conflict declaration is required before proposing this mediator.'],
+            $declaration = MediatorConflictDeclaration::query()
+                ->where('mediation_case_id', $lockedCase->id)
+                ->where('mediator_user_id', $member->user_id)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $declaration || $declaration->declaration !== 'no_conflict') {
+                throw ValidationException::withMessages([
+                    'mediator_user_id' => ['A recorded no-conflict declaration is required before proposing this mediator.'],
+                ]);
+            }
+
+            $activeAppointment = $lockedCase->appointments()
+                ->whereIn('status', ['proposed', 'accepted'])
+                ->lockForUpdate()
+                ->exists();
+
+            if ($activeAppointment) {
+                abort(409, 'An active mediator appointment already exists for this case.');
+            }
+
+            $appointment = MediatorAppointment::query()->create([
+                'mediation_case_id' => $lockedCase->id,
+                'mediator_user_id' => $member->user_id,
+                'proposed_by_user_id' => $request->user()->id,
+                'status' => 'proposed',
+                'conflict_cleared_at' => $declaration->declared_at,
             ]);
-        }
 
-        $activeAppointment = $case->appointments()
-            ->whereIn('status', ['proposed', 'accepted'])
-            ->exists();
+            $before = ['status' => $lockedCase->status];
+            $lockedCase->forceFill(['status' => 'mediator_selection'])->save();
 
-        if ($activeAppointment) {
-            abort(409, 'An active mediator appointment already exists for this case.');
-        }
+            $audit->record($request, $lockedCase, 'mediator.appointment_proposed', $before, [
+                'mediator_user_id' => $member->user_id,
+                'appointment_id' => $appointment->id,
+            ]);
 
-        $appointment = MediatorAppointment::query()->create([
-            'mediation_case_id' => $case->id,
-            'mediator_user_id' => $member->user_id,
-            'proposed_by_user_id' => $request->user()->id,
-            'status' => 'proposed',
-            'conflict_cleared_at' => $declaration->declared_at,
-        ]);
-
-        $before = ['status' => $case->status];
-        $case->forceFill(['status' => 'mediator_selection'])->save();
-
-        $audit->record($request, $case, 'mediator.appointment_proposed', $before, [
-            'mediator_user_id' => $member->user_id,
-            'appointment_id' => $appointment->id,
-        ]);
+            return $appointment;
+        });
 
         return response()->json([
             'message' => 'Mediator appointment proposed. The mediator must accept before appointment is confirmed.',
@@ -593,30 +606,44 @@ class AdminCaseController extends Controller
             'internal_notes' => ['nullable', 'string', 'max:5000'],
         ]);
 
-        $appointment = $case->appointments()->where('status', 'accepted')->latest()->first();
-        if (! $appointment) {
-            throw ValidationException::withMessages([
-                'mediator' => ['An accepted mediator appointment is required before scheduling a hearing.'],
+        $hearing = DB::transaction(function () use ($request, $case, $audit, $data): CaseHearing {
+            $lockedCase = MediationCase::query()->lockForUpdate()->findOrFail($case->id);
+
+            if (
+                ! $lockedCase->registered_at
+                || in_array($lockedCase->status, ['closed', 'withdrawn', 'settled'], true)
+            ) {
+                abort(409, 'Hearings can only be scheduled for an open registered case.');
+            }
+
+            $appointment = $lockedCase->appointments()
+                ->where('status', 'accepted')
+                ->lockForUpdate()
+                ->latest()
+                ->first();
+
+            if (! $appointment) {
+                throw ValidationException::withMessages([
+                    'mediator' => ['An accepted mediator appointment is required before scheduling a hearing.'],
+                ]);
+            }
+
+            $hearing = CaseHearing::query()->create([
+                ...$data,
+                'mediation_case_id' => $lockedCase->id,
+                'created_by' => $request->user()->id,
             ]);
-        }
 
-        if (in_array($case->status, ['closed', 'withdrawn', 'settled'], true)) {
-            abort(409, 'Hearings cannot be scheduled for a closed case.');
-        }
+            $before = ['status' => $lockedCase->status];
+            $lockedCase->forceFill(['status' => 'scheduled'])->save();
 
-        $hearing = CaseHearing::query()->create([
-            ...$data,
-            'mediation_case_id' => $case->id,
-            'created_by' => $request->user()->id,
-        ]);
+            $audit->record($request, $lockedCase, 'case_hearing.scheduled', $before, [
+                'hearing_id' => $hearing->id,
+                'starts_at' => $hearing->starts_at?->toIso8601String(),
+            ]);
 
-        $before = ['status' => $case->status];
-        $case->forceFill(['status' => 'scheduled'])->save();
-
-        $audit->record($request, $case, 'case_hearing.scheduled', $before, [
-            'hearing_id' => $hearing->id,
-            'starts_at' => $hearing->starts_at?->toIso8601String(),
-        ]);
+            return $hearing;
+        });
 
         return response()->json(['data' => $hearing], 201);
     }
