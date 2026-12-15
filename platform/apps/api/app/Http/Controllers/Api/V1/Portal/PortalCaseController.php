@@ -235,40 +235,70 @@ class PortalCaseController extends Controller
         $member = $this->memberFor($case, $request);
         abort_unless($member->membership_role === 'mediator', 403);
 
-        $declaration = MediatorConflictDeclaration::query()
-            ->where('mediation_case_id', $case->id)
-            ->where('mediator_user_id', $request->user()->id)
-            ->first();
+        $result = DB::transaction(function () use ($request, $case, $member, $audit): array {
+            $lockedCase = MediationCase::query()->lockForUpdate()->findOrFail($case->id);
 
-        if (! $declaration || $declaration->declaration !== 'no_conflict') {
-            abort(403, 'A recorded no-conflict declaration is required.');
-        }
+            if ($lockedCase->status !== 'mediator_selection') {
+                abort(409, 'The case is no longer awaiting mediator appointment acceptance.');
+            }
 
-        $appointment = MediatorAppointment::query()
-            ->where('mediation_case_id', $case->id)
-            ->where('mediator_user_id', $request->user()->id)
-            ->where('status', 'proposed')
-            ->latest()
-            ->firstOrFail();
+            $lockedMember = CaseMember::query()
+                ->where('mediation_case_id', $lockedCase->id)
+                ->where('user_id', $request->user()->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        $appointment->forceFill([
-            'status' => 'accepted',
-            'accepted_at' => now(),
-            'appointed_at' => now(),
-        ])->save();
+            if (
+                $lockedMember->membership_role !== 'mediator'
+                || ! $lockedMember->accepted_at
+                || $lockedMember->revoked_at
+                || $lockedMember->id !== $member->id
+            ) {
+                abort(403, 'An active mediator case membership is required.');
+            }
 
-        $member->forceFill(['access_level' => 'standard'])->save();
-        $before = ['status' => $case->status];
-        $case->forceFill(['status' => 'mediator_appointed'])->save();
+            $declaration = MediatorConflictDeclaration::query()
+                ->where('mediation_case_id', $lockedCase->id)
+                ->where('mediator_user_id', $request->user()->id)
+                ->lockForUpdate()
+                ->first();
 
-        $audit->record($request, $case, 'mediator.appointment_accepted', $before, [
-            'appointment_id' => $appointment->id,
-            'mediator_user_id' => $request->user()->id,
-        ]);
+            if (! $declaration || $declaration->declaration !== 'no_conflict') {
+                abort(403, 'A recorded no-conflict declaration is required.');
+            }
+
+            $appointment = MediatorAppointment::query()
+                ->where('mediation_case_id', $lockedCase->id)
+                ->where('mediator_user_id', $request->user()->id)
+                ->where('status', 'proposed')
+                ->lockForUpdate()
+                ->latest()
+                ->firstOrFail();
+
+            $appointment->forceFill([
+                'status' => 'accepted',
+                'accepted_at' => now(),
+                'appointed_at' => now(),
+            ])->save();
+
+            $lockedMember->forceFill(['access_level' => 'standard'])->save();
+            $before = ['status' => $lockedCase->status];
+            $lockedCase->forceFill(['status' => 'mediator_appointed'])->save();
+
+            $audit->record($request, $lockedCase, 'mediator.appointment_accepted', $before, [
+                'appointment_id' => $appointment->id,
+                'mediator_user_id' => $request->user()->id,
+            ]);
+
+            return [
+                'status' => $appointment->status,
+                'appointed_at' => $appointment->appointed_at,
+            ];
+        });
 
         return response()->json([
             'message' => 'Mediator appointment accepted and confirmed.',
-            'data' => ['status' => $appointment->status, 'appointed_at' => $appointment->appointed_at],
+            'data' => $result,
         ]);
     }
 
