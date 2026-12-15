@@ -605,23 +605,48 @@ class AdminCaseController extends Controller
             'internal_notes' => ['nullable', 'string', 'max:5000'],
         ]);
 
-        if ($hearing->status !== 'scheduled') {
-            abort(409, 'Only a scheduled hearing can be completed or cancelled.');
-        }
+        $updated = DB::transaction(function () use ($request, $case, $hearing, $audit, $data): CaseHearing {
+            $lockedCase = MediationCase::query()->lockForUpdate()->findOrFail($case->id);
+            $lockedHearing = CaseHearing::query()
+                ->where('mediation_case_id', $lockedCase->id)
+                ->lockForUpdate()
+                ->findOrFail($hearing->id);
 
-        $before = ['status' => $hearing->status];
-        $hearing->forceFill([
-            'status' => $data['status'],
-            'internal_notes' => $data['internal_notes'] ?? $hearing->internal_notes,
-            'completed_at' => $data['status'] === 'completed' ? now() : null,
-        ])->save();
+            if ($lockedHearing->status !== 'scheduled') {
+                abort(409, 'Only a scheduled hearing can be completed or cancelled.');
+            }
 
-        $audit->record($request, $case, 'case_hearing.status_updated', $before, [
-            'hearing_id' => $hearing->id,
-            'status' => $hearing->status,
-        ]);
+            $before = ['status' => $lockedHearing->status];
+            $lockedHearing->forceFill([
+                'status' => $data['status'],
+                'internal_notes' => $data['internal_notes'] ?? $lockedHearing->internal_notes,
+                'completed_at' => $data['status'] === 'completed' ? now() : null,
+            ])->save();
 
-        return response()->json(['data' => $hearing]);
+            $audit->record($request, $lockedCase, 'case_hearing.status_updated', $before, [
+                'hearing_id' => $lockedHearing->id,
+                'status' => $lockedHearing->status,
+            ]);
+
+            $hasScheduledHearings = $lockedCase->hearings()
+                ->where('status', 'scheduled')
+                ->exists();
+
+            if (! $hasScheduledHearings && $lockedCase->status === 'scheduled') {
+                $caseBefore = ['status' => $lockedCase->status];
+                $nextStatus = $lockedCase->mediation_started_at ? 'under_mediation' : 'mediator_appointed';
+                $lockedCase->forceFill(['status' => $nextStatus])->save();
+
+                $audit->record($request, $lockedCase, 'mediation_case.hearing_cycle_updated', $caseBefore, [
+                    'status' => $lockedCase->status,
+                    'last_hearing_id' => $lockedHearing->id,
+                ]);
+            }
+
+            return $lockedHearing;
+        });
+
+        return response()->json(['data' => $updated]);
     }
 
     public function uploadDocument(Request $request, MediationCase $case, ClamAvDocumentScanner $scanner, CaseAuditRecorder $audit): JsonResponse
