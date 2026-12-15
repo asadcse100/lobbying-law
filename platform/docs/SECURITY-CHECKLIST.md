@@ -14,6 +14,7 @@ This checklist distinguishes controls implemented and covered by code/tests from
 - [x] Mediator conflict declarations are recorded; a declared conflict revokes that case membership.
 - [x] Mediator appointment requires no-conflict declaration and acceptance.
 - [x] Hearing scheduling requires an accepted mediator appointment.
+- [x] Formal commencement requires an accepted mediator appointment and records a timestamp.
 - [x] Settled/partially settled outcomes require a clean-scanned settlement agreement and reference.
 - [x] Private document uploads are allowlisted, size-limited, SHA-256 hashed and fail-closed on scanner error/infection.
 - [x] Downloads check membership, visibility and scan status; download events are audited.
