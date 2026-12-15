@@ -498,6 +498,8 @@ class SecureCasePortalTest extends TestCase
             'appointed_at' => now(),
         ]);
 
+        $case->forceFill(['status' => 'mediator_appointed'])->save();
+
         $this->postJson('/api/v1/admin/cases/'.$case->id.'/commence')
             ->assertOk()
             ->assertJsonPath('data.status', 'under_mediation');
