@@ -466,4 +466,48 @@ class SecureCasePortalTest extends TestCase
             ->assertNotFound();
     }
 
+
+    public function test_mediation_cannot_commence_until_mediator_accepts_appointment(): void
+    {
+        $staff = $this->staff();
+        $case = $this->caseRecord($staff);
+        $case->forceFill(['status' => 'registered', 'registered_at' => now()])->save();
+
+        $this->actingAs($staff)
+            ->postJson('/api/v1/admin/cases/'.$case->id.'/commence')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['mediator']);
+
+        $mediator = $this->portalUser('appointed.mediator@example.test', 'mediator');
+        $this->acceptedMember($case, $mediator, 'mediator');
+
+        \App\Models\MediatorConflictDeclaration::query()->create([
+            'mediation_case_id' => $case->id,
+            'mediator_user_id' => $mediator->id,
+            'declaration' => 'no_conflict',
+            'declared_at' => now(),
+        ]);
+
+        \App\Models\MediatorAppointment::query()->create([
+            'mediation_case_id' => $case->id,
+            'mediator_user_id' => $mediator->id,
+            'proposed_by_user_id' => $staff->id,
+            'status' => 'accepted',
+            'conflict_cleared_at' => now(),
+            'accepted_at' => now(),
+            'appointed_at' => now(),
+        ]);
+
+        $this->postJson('/api/v1/admin/cases/'.$case->id.'/commence')
+            ->assertOk()
+            ->assertJsonPath('data.status', 'under_mediation');
+
+        $this->assertNotNull($case->fresh()->mediation_started_at);
+        $this->assertDatabaseHas('admin_audit_logs', [
+            'action' => 'mediation_case.commenced',
+            'subject_type' => 'MediationCase',
+            'subject_id' => $case->id,
+        ]);
+    }
+
 }
