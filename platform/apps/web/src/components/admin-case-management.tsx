@@ -81,7 +81,6 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
       apiRequest<{ data: { data: CaseRow[] } }>("/api/v1/admin/cases"),
       apiRequest<{ data: { data: IntakeRequest[] } }>("/api/v1/admin/intake/adr-requests?status=awaiting_mutual_consent"),
       apiRequest<{ data: { data: Organization[] } }>("/api/v1/admin/organizations"),
-      apiRequest<{ data: { data: Organization[] } }>("/api/v1/admin/organizations"),
     ]).then(([caseResult, intakeResult, orgResult]) => {
       if (!active) return;
       setCases(caseResult.data.data);
