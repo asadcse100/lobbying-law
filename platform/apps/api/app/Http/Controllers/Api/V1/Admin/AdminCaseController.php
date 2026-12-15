@@ -95,6 +95,10 @@ class AdminCaseController extends Controller
 
         $adr = AdrRequest::query()->findOrFail($data['adr_request_id']);
 
+        if (MediationCase::query()->where('adr_request_id', $adr->id)->exists()) {
+            abort(409, 'A formal case has already been created from this intake request.');
+        }
+
         if ($adr->status !== 'awaiting_mutual_consent') {
             throw ValidationException::withMessages([
                 'adr_request_id' => ['Only an intake request in awaiting mutual consent status can be converted into a case.'],
@@ -309,6 +313,14 @@ class AdminCaseController extends Controller
 
             if ($existing && $existing->revoked_at === null) {
                 throw ValidationException::withMessages(['email' => ['This user already has an active or pending case invitation.']]);
+            }
+
+            if ($existing) {
+                PortalInvitation::query()
+                    ->where('case_member_id', $existing->id)
+                    ->whereNull('accepted_at')
+                    ->whereNull('revoked_at')
+                    ->update(['revoked_at' => now()]);
             }
 
             $member = CaseMember::query()->updateOrCreate(
