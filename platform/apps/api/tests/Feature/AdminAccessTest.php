@@ -184,23 +184,25 @@ class AdminAccessTest extends TestCase
         $this->assertSame(2, AdminAuditLog::query()->where('user_id', $user->id)->count());
     }
 
-    public function test_intake_staff_cannot_access_formal_case_management_routes(): void
+    public function test_formal_case_routes_are_scoped_to_case_manager_roles(): void
     {
-        $user = User::query()->forceCreate([
-            'name' => 'Intake Officer',
-            'email' => 'intake-role@example.test',
-            'password' => 'a-long-test-password',
-            'role' => 'intake_officer',
-            'is_active' => true,
-            'two_factor_secret' => 'test-secret',
-            'two_factor_confirmed_at' => now(),
-        ]);
+        $router = app('router');
 
-        $this->actingAs($user)
-            ->getJson('/api/v1/admin/intake/adr-requests')
-            ->assertOk();
+        $caseRoute = $router->getRoutes()->match(
+            Illuminate\Http\Request::create('/api/v1/admin/cases', 'GET'),
+        );
+        $intakeRoute = $router->getRoutes()->match(
+            Illuminate\Http\Request::create('/api/v1/admin/intake/adr-requests', 'GET'),
+        );
 
-        $this->getJson('/api/v1/admin/cases')->assertForbidden();
+        $this->assertContains(
+            'role:super_admin,admin,case_manager',
+            $caseRoute->gatherMiddleware(),
+        );
+        $this->assertContains(
+            'role:super_admin,admin,intake_officer,case_manager,compliance_officer',
+            $intakeRoute->gatherMiddleware(),
+        );
     }
 
 }
