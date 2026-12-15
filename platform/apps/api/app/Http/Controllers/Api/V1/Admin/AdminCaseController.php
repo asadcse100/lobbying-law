@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AdrRequest;
+use App\Models\CaseDocument;
 use App\Models\CaseMember;
 use App\Models\CaseParty;
 use App\Models\CaseHearing;
@@ -14,10 +15,12 @@ use App\Models\Organization;
 use App\Models\PortalInvitation;
 use App\Models\User;
 use App\Services\CaseAuditRecorder;
+use App\Services\ClamAvDocumentScanner;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -549,4 +552,121 @@ class AdminCaseController extends Controller
 
         return response()->json(['data' => $hearing]);
     }
+
+    public function uploadDocument(Request $request, MediationCase $case, ClamAvDocumentScanner $scanner, CaseAuditRecorder $audit): JsonResponse
+    {
+        $data = $request->validate([
+            'document' => ['required', 'file', 'max:20480', 'mimes:pdf,docx,xlsx,jpg,jpeg,png'],
+            'document_type' => ['nullable', Rule::in(['supporting', 'submission', 'correspondence', 'order', 'other'])],
+            'visibility' => ['nullable', Rule::in(['case_members', 'staff_only'])],
+        ]);
+
+        $file = $data['document'];
+        $scan = $scanner->scan($file->getRealPath());
+
+        if ($scan !== 'clean') {
+            $audit->record($request, $case, 'case_document.upload_rejected', [], [
+                'scan_result' => $scan,
+                'document_size' => $file->getSize(),
+            ]);
+
+            abort($scan === 'infected' ? 422 : 503, $scan === 'infected'
+                ? 'The uploaded file failed malware scanning and was not stored.'
+                : 'Malware scanning is unavailable. The file was not stored.');
+        }
+
+        $extension = strtolower($file->getClientOriginalExtension() ?: 'bin');
+        $storagePath = $file->storeAs(
+            'case-documents/'.$case->id,
+            Str::uuid()->toString().'.'.$extension,
+            'local',
+        );
+
+        if (! $storagePath) {
+            abort(503, 'The private document store is unavailable.');
+        }
+
+        $name = basename((string) $file->getClientOriginalName());
+        $name = preg_replace('/[^\pL\pN._ -]/u', '_', $name) ?: 'case-document';
+
+        $document = CaseDocument::query()->create([
+            'mediation_case_id' => $case->id,
+            'uploaded_by' => $request->user()->id,
+            'original_filename' => mb_substr($name, 0, 190),
+            'storage_path' => $storagePath,
+            'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
+            'size_bytes' => $file->getSize(),
+            'sha256' => hash_file('sha256', $file->getRealPath()),
+            'document_type' => $data['document_type'] ?? 'supporting',
+            'visibility' => $data['visibility'] ?? 'case_members',
+            'scan_status' => 'clean',
+            'scanned_at' => now(),
+        ]);
+
+        $audit->record($request, $case, 'case_document.uploaded', [], [
+            'document_id' => $document->id,
+            'sha256' => $document->sha256,
+            'size_bytes' => $document->size_bytes,
+            'visibility' => $document->visibility,
+            'scan_status' => $document->scan_status,
+        ]);
+
+        return response()->json([
+            'message' => 'Document uploaded to private storage and passed malware scanning.',
+            'data' => [
+                'id' => $document->id,
+                'filename' => $document->original_filename,
+                'visibility' => $document->visibility,
+                'scan_status' => $document->scan_status,
+            ],
+        ], 201);
+    }
+
+    public function downloadDocument(
+        Request $request,
+        MediationCase $case,
+        CaseDocument $document,
+        CaseAuditRecorder $audit,
+    ): \Symfony\Component\HttpFoundation\StreamedResponse {
+        abort_unless($document->mediation_case_id === $case->id, 404);
+
+        if ($document->scan_status !== 'clean' || ! Storage::disk('local')->exists($document->storage_path)) {
+            abort(404, 'This document is unavailable.');
+        }
+
+        $audit->record($request, $case, 'case_document.downloaded_by_staff', [], [
+            'document_id' => $document->id,
+            'sha256' => $document->sha256,
+        ]);
+
+        return Storage::disk('local')->download($document->storage_path, $document->original_filename, [
+            'Content-Type' => 'application/octet-stream',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store, max-age=0',
+        ]);
+    }
+
+    public function auditTrail(MediationCase $case): JsonResponse
+    {
+        $events = \App\Models\AdminAuditLog::query()
+            ->with('user:id,name,email')
+            ->where('subject_type', MediationCase::class)
+            ->where('subject_id', $case->id)
+            ->latest('created_at')
+            ->limit(100)
+            ->get(['id', 'user_id', 'action', 'before_payload', 'after_payload', 'ip_address', 'created_at']);
+
+        return response()->json([
+            'data' => $events->map(fn ($event): array => [
+                'id' => $event->id,
+                'actor' => $event->user?->name,
+                'action' => $event->action,
+                'before' => $event->before_payload,
+                'after' => $event->after_payload,
+                'ip_address' => $event->ip_address,
+                'created_at' => $event->created_at,
+            ])->values(),
+        ]);
+    }
+
 }
