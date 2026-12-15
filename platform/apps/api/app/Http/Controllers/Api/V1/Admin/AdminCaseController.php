@@ -305,7 +305,13 @@ class AdminCaseController extends Controller
         $result = DB::transaction(function () use ($request, $case, $party, $data, $name, $email, $organizationId, $token, $audit): array {
             $user = User::query()->where('email', $email)->lockForUpdate()->first();
 
-            if ($user && (! $user->is_active && $user->role !== $data['membership_role'])) {
+            if ($user && ! $user->is_active && ! $user->portal_activation_pending) {
+                throw ValidationException::withMessages([
+                    'email' => ['This account has been disabled by an administrator. Contact the platform administrator instead of reactivating it through an invitation.'],
+                ]);
+            }
+
+            if ($user && ! $user->is_active && $user->role !== $data['membership_role']) {
                 throw ValidationException::withMessages(['email' => ['An inactive account exists with a different account role. Contact the platform administrator.']]);
             }
 
@@ -316,6 +322,7 @@ class AdminCaseController extends Controller
                     'password' => Str::random(72),
                     'role' => $data['membership_role'],
                     'is_active' => false,
+                    'portal_activation_pending' => true,
                 ]);
             } elseif ($user->role !== $data['membership_role']) {
                 throw ValidationException::withMessages(['email' => ['This email is already registered with a different portal role.']]);
