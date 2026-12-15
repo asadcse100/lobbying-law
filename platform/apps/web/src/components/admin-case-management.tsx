@@ -47,6 +47,7 @@ type CaseDetail = CaseRow & {
   dispute_category: string;
   claim_amount_band: string | null;
   registered_at: string | null;
+  mediation_started_at: string | null;
   institution_consent_at: string | null;
   institution_consent_reference: string | null;
   parties: Party[];
@@ -233,6 +234,23 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
       await refreshCase();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Unable to propose the mediator.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+
+  async function commenceMediation() {
+    if (!activeId) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await apiRequest("/api/v1/admin/cases/" + activeId + "/commence", {
+        method: "POST", body: {}, csrf: true,
+      });
+      setNotice(bn ? "মধ্যস্থতা আনুষ্ঠানিকভাবে শুরু হিসেবে রেকর্ড হয়েছে।" : "Mediation commencement has been recorded.");
+      await refreshCase();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to commence mediation.");
     } finally {
       setBusy(false);
     }
@@ -449,6 +467,18 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
               <button className="button button-outline" type="submit" disabled={busy || mediatorCandidates.length === 0}>{bn ? "নিয়োগ প্রস্তাব পাঠান" : "Propose appointment"} ↗</button>
             </form>
             {detail.appointments.map((appointment) => <p key={appointment.id} className="admin-case-muted">{appointment.mediator_name} · {stateLabel(appointment.status)}</p>)}
+          </section>
+
+          <section className="admin-case-panel">
+            <h4>{bn ? "মধ্যস্থতা শুরু" : "Commence mediation"}</h4>
+            {detail.mediation_started_at ? <div className="admin-case-outcome">
+              <strong>{bn ? "মধ্যস্থতা শুরু হয়েছে" : "Mediation commenced"}</strong>
+              <small>{new Date(detail.mediation_started_at).toLocaleString()}</small>
+            </div> : <div className="admin-case-inline-form">
+              <div><small>{bn ? "কেস নিবন্ধিত এবং মধ্যস্থতাকারী নিয়োগ গ্রহণ করেছেন—এ দুটো নিশ্চিত না হলে শুরু করা যাবে না।" : "The case must be registered and the appointed mediator must have accepted before commencement."}</small>
+                <button className="button" type="button" onClick={() => void commenceMediation()} disabled={busy || !detail.registered_at || !detail.appointments.some((appointment) => appointment.status === "accepted") || !["mediator_appointed", "scheduled"].includes(detail.status)}>{bn ? "মধ্যস্থতা শুরু হিসেবে রেকর্ড" : "Record commencement"} ↗</button>
+              </div>
+            </div>}
           </section>
 
           <section className="admin-case-panel">
