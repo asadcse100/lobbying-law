@@ -9,7 +9,7 @@ class CaseConsent extends Model
 {
     protected $fillable = [
         'mediation_case_id', 'case_party_id', 'signed_by_user_id', 'consent_type',
-        'decision', 'terms_version', 'terms_sha256', 'signature_method',
+        'decision', 'terms_version', 'terms_sha256', 'terms_snapshot', 'signature_method',
         'ip_address', 'user_agent', 'signed_at',
     ];
 
