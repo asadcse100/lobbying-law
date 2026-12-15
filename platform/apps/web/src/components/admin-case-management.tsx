@@ -414,7 +414,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
                   <option value="finance_company_representative">Finance company representative</option>
                   <option value="borrower">Borrower</option>
                   <option value="authorised_representative">Authorised representative</option>
-                  <option value="mediator">Mediator</option>
+                  <option value="mediator" disabled={!detail.registered_at || detail.appointments.some((appointment) => ["proposed", "accepted"].includes(appointment.status))}>Mediator</option>
                 </select>
               </label>
               {inviteRole === "mediator" ? <>
