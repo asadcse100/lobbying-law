@@ -166,7 +166,8 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
   async function sendInvitation(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!activeId) return;
-    const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(form).entries());
     setBusy(true); setError(""); setNotice("");
     try {
       await apiRequest("/api/v1/admin/cases/" + activeId + "/invitations", {
@@ -179,7 +180,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
         },
         csrf: true,
       });
-      (event.currentTarget as HTMLFormElement).reset();
+      form.reset();
       setNotice(bn ? "নিরাপদ আমন্ত্রণ পাঠানো হয়েছে। গ্রহণ ও MFA সম্পন্ন না হওয়া পর্যন্ত প্রবেশাধিকার থাকবে না।" : "Secure invitation sent. Access remains blocked until the recipient accepts and completes MFA.");
       await refreshCase();
     } catch (caught) {
@@ -259,7 +260,8 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
   async function createHearing(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!activeId) return;
-    const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(form).entries());
     setBusy(true); setError(""); setNotice("");
     try {
       await apiRequest("/api/v1/admin/cases/" + activeId + "/hearings", {
@@ -274,7 +276,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
         },
         csrf: true,
       });
-      (event.currentTarget as HTMLFormElement).reset();
+      form.reset();
       setNotice(bn ? "শুনানি নির্ধারণ করা হয়েছে।" : "Hearing scheduled.");
       await refreshCase();
     } catch (caught) {
