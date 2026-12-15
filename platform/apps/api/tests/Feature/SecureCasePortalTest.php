@@ -562,4 +562,107 @@ class SecureCasePortalTest extends TestCase
         ]);
     }
 
+
+    public function test_revoked_member_loses_case_access_immediately(): void
+    {
+        $staff = $this->staff();
+        $borrower = $this->portalUser();
+        $case = $this->caseRecord($staff);
+        $this->acceptedMember($case, $borrower, 'borrower');
+
+        $this->actingAs($staff)
+            ->deleteJson('/api/v1/admin/cases/'.$case->id.'/members/'.$case->members()->firstOrFail()->id)
+            ->assertOk();
+
+        $this->assertNotNull($case->members()->firstOrFail()->revoked_at);
+        $this->actingAs($borrower)
+            ->getJson('/api/v1/portal/cases/'.$case->id)
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('admin_audit_logs', [
+            'action' => 'case_member.revoked',
+            'subject_type' => 'MediationCase',
+            'subject_id' => $case->id,
+        ]);
+    }
+
+    public function test_revoking_appointed_mediator_ends_appointment_and_returns_case_to_mediator_selection(): void
+    {
+        $staff = $this->staff();
+        $mediator = $this->portalUser('revoke.mediator@example.test', 'mediator');
+        $case = $this->caseRecord($staff);
+        $case->forceFill([
+            'status' => 'under_mediation',
+            'registered_at' => now(),
+            'mediation_started_at' => now(),
+        ])->save();
+
+        $member = $this->acceptedMember($case, $mediator, 'mediator');
+        $appointment = \App\Models\MediatorAppointment::query()->create([
+            'mediation_case_id' => $case->id,
+            'mediator_user_id' => $mediator->id,
+            'proposed_by_user_id' => $staff->id,
+            'status' => 'accepted',
+            'conflict_cleared_at' => now(),
+            'accepted_at' => now(),
+            'appointed_at' => now(),
+        ]);
+
+        $this->actingAs($staff)
+            ->deleteJson('/api/v1/admin/cases/'.$case->id.'/members/'.$member->id)
+            ->assertOk();
+
+        $this->assertDatabaseHas('mediator_appointments', [
+            'id' => $appointment->id,
+            'status' => 'ended',
+        ]);
+        $this->assertDatabaseHas('mediation_cases', [
+            'id' => $case->id,
+            'status' => 'mediator_selection',
+        ]);
+        $this->actingAs($mediator)
+            ->getJson('/api/v1/portal/cases/'.$case->id)
+            ->assertNotFound();
+    }
+
+    public function test_email_delivery_failure_revokes_the_new_invitation_and_case_membership(): void
+    {
+        $staff = $this->staff();
+        $case = $this->caseRecord($staff);
+        $party = $this->party($case, 'New Borrower', 'new.borrower@example.test', 'borrower');
+
+        Mail::shouldReceive('raw')
+            ->once()
+            ->andThrow(new \RuntimeException('SMTP unavailable'));
+
+        $this->actingAs($staff)
+            ->postJson('/api/v1/admin/cases/'.$case->id.'/invitations', [
+                'membership_role' => 'borrower',
+                'case_party_id' => $party->id,
+            ])
+            ->assertStatus(503);
+
+        $member = CaseMember::query()
+            ->where('mediation_case_id', $case->id)
+            ->where('case_party_id', $party->id)
+            ->firstOrFail();
+
+        $this->assertNotNull($member->revoked_at);
+        $this->assertDatabaseHas('portal_invitations', [
+            'case_member_id' => $member->id,
+        ]);
+        $this->assertNotNull(PortalInvitation::query()->where('case_member_id', $member->id)->firstOrFail()->revoked_at);
+        $this->assertDatabaseHas('admin_audit_logs', [
+            'action' => 'portal_invitation.delivery_failed',
+            'subject_type' => 'MediationCase',
+            'subject_id' => $case->id,
+        ]);
+    }
+
+    public function test_invitation_preview_no_longer_accepts_token_in_get_query_string(): void
+    {
+        $this->getJson('/api/v1/portal/invitations/preview?token='.str_repeat('a', 64))
+            ->assertNotFound();
+    }
+
 }
