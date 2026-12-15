@@ -275,3 +275,16 @@
 .admin-case-member-actions{display:grid;gap:6px;justify-items:end;font-size:8px;color:var(--muted)}
 .admin-case-member-actions button{padding:0;background:none;border:0;color:#9b3c31;font:600 8px var(--sans);cursor:pointer}
 .admin-case-member-actions button:disabled{opacity:.45;cursor:not-allowed}
+
+
+/* Evidentiary consent and mediator disclosures */
+.admin-consent-evidence,.portal-consent-evidence{margin-top:7px;padding:9px 11px;background:#f7f5ef;border:1px solid #e8e2d6}
+.admin-consent-evidence summary,.portal-consent-evidence summary{cursor:pointer;color:#81653b;font-size:8px;font-weight:700}
+.admin-consent-evidence p,.portal-consent-evidence p{margin:9px 0;color:var(--ink);font-size:9px;line-height:1.8;white-space:pre-wrap}
+.admin-consent-evidence small,.portal-consent-evidence small{display:block;overflow-wrap:anywhere;color:var(--muted);font-size:7px;line-height:1.6}
+.admin-case-conflict{display:grid;gap:5px;padding:11px;margin:7px 0;background:#f8f6f0;border-left:2px solid var(--gold)}
+.admin-case-conflict strong{font-size:9px;color:var(--navy)}
+.admin-case-conflict p{margin:0;font-size:9px;line-height:1.7;color:var(--muted)}
+.admin-case-conflict small{font-size:8px;color:var(--muted)}
+.admin-hearing-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.admin-hearing-actions button{border:0;padding:0;background:transparent;font:600 8px var(--sans);color:#806239;cursor:pointer}
