@@ -18,7 +18,10 @@ export default function AdminLoginForm({ locale }: Props) {
     const result = await apiRequest<{ data: { user: { role: string; mfa_enabled: boolean } } }>("/api/v1/auth/me");
     const user = result.data.user;
     const roles = ["super_admin", "admin", "intake_officer", "case_manager", "compliance_officer"];
-    if (!roles.includes(user.role)) throw new Error("This account is not authorised for administration.");
+    if (!roles.includes(user.role)) {
+      await apiRequest("/api/v1/auth/logout", { method: "POST", csrf: true });
+      throw new Error("This account is not authorised for administration.");
+    }
     router.push(user.mfa_enabled ? "/" + locale + "/admin/dashboard" : "/" + locale + "/admin/mfa");
   }
 
@@ -30,7 +33,7 @@ export default function AdminLoginForm({ locale }: Props) {
 
     try {
       const result = await apiRequest<{ two_factor?: boolean }>("/api/v1/auth/login", {
-        method: "POST", body: data, csrf: true,
+        method: "POST", body: data, csrf: true, twoFactorChallenge: true,
       });
 
       if (result.two_factor) {

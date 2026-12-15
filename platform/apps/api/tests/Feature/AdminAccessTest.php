@@ -31,7 +31,7 @@ class AdminAccessTest extends TestCase
 
     public function test_confirmed_admin_can_update_initial_adr_intake_status_and_it_is_audited(): void
     {
-        $user = User::query()->create([
+        $user = User::query()->forceCreate([
             'name' => 'Test Intake Officer',
             'email' => 'intake@example.test',
             'password' => 'a-long-test-password',

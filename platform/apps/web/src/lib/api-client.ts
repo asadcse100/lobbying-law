@@ -8,7 +8,7 @@ function xsrfToken(): string {
 
 export async function apiRequest<T>(
   path: string,
-  options: { method?: string; body?: unknown; csrf?: boolean } = {},
+  options: { method?: string; body?: unknown; csrf?: boolean; twoFactorChallenge?: boolean } = {},
 ): Promise<T> {
   if (options.csrf) {
     const cookieResponse = await fetch(apiBase + "/sanctum/csrf-cookie", {
@@ -31,7 +31,7 @@ export async function apiRequest<T>(
     ...(options.body ? { body: JSON.stringify(options.body) } : {}),
   });
 
-  if (response.status === 204) return {} as T;
+  if (response.status === 204) return (options.twoFactorChallenge ? { two_factor: true } : {}) as T;
 
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
