@@ -13,7 +13,11 @@ return new class extends Migration {
             $table->string('email', 190)->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->string('role', 40)->default('public')->index();
             $table->boolean('is_active')->default(true)->index();
+            $table->text('mfa_secret')->nullable();
+            $table->boolean('mfa_enabled')->default(false);
+            $table->timestamp('mfa_verified_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });
