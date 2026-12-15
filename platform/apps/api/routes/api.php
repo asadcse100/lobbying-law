@@ -53,6 +53,7 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/cases/{case}/invitations', [AdminCaseController::class, 'invite']);
             Route::post('/cases/{case}/institution-consent', [AdminCaseController::class, 'recordInstitutionConsent']);
             Route::post('/cases/{case}/register', [AdminCaseController::class, 'registerCase']);
+            Route::post('/cases/{case}/commence', [AdminCaseController::class, 'commenceMediation']);
             Route::post('/cases/{case}/outcome', [AdminCaseController::class, 'closeCase']);
             Route::post('/cases/{case}/mediator-appointments', [AdminCaseController::class, 'appointMediator']);
             Route::post('/cases/{case}/hearings', [AdminCaseController::class, 'createHearing']);
