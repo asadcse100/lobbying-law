@@ -13,6 +13,7 @@ use App\Services\ClamAvDocumentScanner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class SecureCasePortalTest extends TestCase
@@ -511,6 +512,50 @@ class SecureCasePortalTest extends TestCase
             'action' => 'mediation_case.commenced',
             'subject_type' => 'MediationCase',
             'subject_id' => $case->id,
+        ]);
+    }
+
+
+    public function test_reinviting_a_revoked_case_member_revokes_old_unused_token(): void
+    {
+        Mail::fake();
+        $staff = $this->staff();
+        $existingUser = $this->portalUser('reinvite.borrower@example.test', 'borrower');
+        $case = $this->caseRecord($staff);
+        $party = $this->party($case, 'Reinvite Borrower', $existingUser->email, 'borrower', $existingUser);
+
+        $member = CaseMember::query()->create([
+            'mediation_case_id' => $case->id,
+            'user_id' => $existingUser->id,
+            'case_party_id' => $party->id,
+            'membership_role' => 'borrower',
+            'access_level' => 'standard',
+            'invited_at' => now()->subDay(),
+            'revoked_at' => now()->subHour(),
+        ]);
+
+        $oldToken = str_repeat('c', 64);
+        $oldInvitation = PortalInvitation::query()->create([
+            'mediation_case_id' => $case->id,
+            'case_member_id' => $member->id,
+            'created_by' => $staff->id,
+            'token_sha256' => hash('sha256', $oldToken),
+            'expires_at' => now()->addHours(24),
+        ]);
+
+        $this->actingAs($staff)
+            ->postJson('/api/v1/admin/cases/'.$case->id.'/invitations', [
+                'membership_role' => 'borrower',
+                'case_party_id' => $party->id,
+            ])
+            ->assertCreated();
+
+        $this->assertNotNull($oldInvitation->fresh()->revoked_at);
+        $this->getJson('/api/v1/portal/invitations/preview?token='.$oldToken)->assertNotFound();
+        $this->assertDatabaseHas('case_members', [
+            'id' => $member->id,
+            'revoked_at' => null,
+            'accepted_at' => null,
         ]);
     }
 
