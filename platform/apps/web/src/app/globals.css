@@ -271,3 +271,7 @@
 .admin-case-audit span{font-size:8px;color:var(--muted)}
 @media(max-width:1000px){.admin-case-layout{grid-template-columns:1fr}.admin-case-list{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-case-list h3{grid-column:1/-1}}
 @media(max-width:700px){.admin-case-create{grid-template-columns:1fr}.admin-case-create p{max-width:650px}.admin-case-list{grid-template-columns:1fr}.admin-case-inline-form,.admin-case-inline-form form{grid-template-columns:1fr}.admin-case-detail{padding:15px}.admin-case-detail-head{flex-direction:column}.admin-case-party{align-items:flex-start;flex-direction:column}.admin-case-member-list>div{align-items:flex-start;flex-direction:column}}
+
+.admin-case-member-actions{display:grid;gap:6px;justify-items:end;font-size:8px;color:var(--muted)}
+.admin-case-member-actions button{padding:0;background:none;border:0;color:#9b3c31;font:600 8px var(--sans);cursor:pointer}
+.admin-case-member-actions button:disabled{opacity:.45;cursor:not-allowed}
