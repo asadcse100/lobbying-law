@@ -59,10 +59,21 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
     }
   }, [pageNumber, query, status]);
 
-  function searchSubmit(event: FormEvent<HTMLFormElement>) {
+  async function searchSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const nextQuery = search.trim();
+    const params = new URLSearchParams({ page: "1" });
+    if (status) params.set("status", status);
+    if (nextQuery) params.set("search", nextQuery);
     setPageNumber(1);
-    setQuery(search.trim());
+    setQuery(nextQuery);
+    setError("");
+    try {
+      const result = await apiRequest<{ data: Page }>("/api/v1/admin/intake/adr-requests?" + params.toString());
+      setPage(result.data);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to load intake queue.");
+    }
   }
 
   async function updateStatus(id: number, nextStatus: string) {
