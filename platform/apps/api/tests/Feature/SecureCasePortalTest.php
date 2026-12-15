@@ -662,7 +662,7 @@ class SecureCasePortalTest extends TestCase
     public function test_invitation_preview_no_longer_accepts_token_in_get_query_string(): void
     {
         $this->getJson('/api/v1/portal/invitations/preview?token='.str_repeat('a', 64))
-            ->assertNotFound();
+            ->assertStatus(405);
     }
 
 
