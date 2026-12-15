@@ -100,16 +100,6 @@ class PortalCaseController extends Controller
             abort(403, 'This account is not linked to a disputing party on this case.');
         }
 
-        $party = $case->parties()->whereKey($member->case_party_id)->firstOrFail();
-
-        if (! $party->consent_required || $party->user_id !== $request->user()->id) {
-            abort(403, 'You may only record consent for the party account linked to your invitation.');
-        }
-
-        if ($case->status !== 'consent_pending') {
-            abort(409, 'Consent cannot be changed after case registration.');
-        }
-
         if (! config('adr.consent_terms_approved')) {
             abort(503, 'The mediation consent wording has not yet been approved for electronic use.');
         }
@@ -120,27 +110,61 @@ class PortalCaseController extends Controller
 
         $termsVersion = (string) config('adr.consent_terms_version');
         $termsSnapshot = (string) config('adr.consent_terms_en')."\n".(string) config('adr.consent_terms_bn');
-        $consent = CaseConsent::query()->create([
-            'mediation_case_id' => $case->id,
-            'case_party_id' => $party->id,
-            'signed_by_user_id' => $request->user()->id,
-            'consent_type' => 'mediation',
-            'decision' => $data['decision'],
-            'terms_version' => $termsVersion,
-            'terms_sha256' => hash('sha256', $termsSnapshot),
-            'terms_snapshot' => $termsSnapshot,
-            'signature_method' => 'authenticated_portal',
-            'ip_address' => $request->ip(),
-            'user_agent' => substr((string) $request->userAgent(), 0, 500),
-            'signed_at' => now(),
-        ]);
 
-        $audit->record($request, $case, 'case_consent.recorded', [], [
-            'party_id' => $party->id,
-            'decision' => $consent->decision,
-            'terms_version' => $termsVersion,
-            'consent_id' => $consent->id,
-        ]);
+        $consent = DB::transaction(function () use ($request, $case, $member, $audit, $data, $termsVersion, $termsSnapshot): CaseConsent {
+            $lockedCase = MediationCase::query()->lockForUpdate()->findOrFail($case->id);
+
+            if ($lockedCase->status !== 'consent_pending' || $lockedCase->registered_at) {
+                abort(409, 'Consent cannot be recorded after case registration.');
+            }
+
+            $lockedMember = CaseMember::query()
+                ->where('mediation_case_id', $lockedCase->id)
+                ->where('user_id', $request->user()->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (
+                $lockedMember->revoked_at
+                || ! $lockedMember->accepted_at
+                || $lockedMember->case_party_id !== $member->case_party_id
+            ) {
+                abort(403, 'Your active case-party membership is required to record consent.');
+            }
+
+            $party = $lockedCase->parties()
+                ->whereKey($lockedMember->case_party_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (! $party->consent_required || $party->user_id !== $request->user()->id) {
+                abort(403, 'You may only record consent for the party account linked to your invitation.');
+            }
+
+            $consent = CaseConsent::query()->create([
+                'mediation_case_id' => $lockedCase->id,
+                'case_party_id' => $party->id,
+                'signed_by_user_id' => $request->user()->id,
+                'consent_type' => 'mediation',
+                'decision' => $data['decision'],
+                'terms_version' => $termsVersion,
+                'terms_sha256' => hash('sha256', $termsSnapshot),
+                'terms_snapshot' => $termsSnapshot,
+                'signature_method' => 'authenticated_portal',
+                'ip_address' => $request->ip(),
+                'user_agent' => substr((string) $request->userAgent(), 0, 500),
+                'signed_at' => now(),
+            ]);
+
+            $audit->record($request, $lockedCase, 'case_consent.recorded', [], [
+                'party_id' => $party->id,
+                'decision' => $consent->decision,
+                'terms_version' => $termsVersion,
+                'consent_id' => $consent->id,
+            ]);
+
+            return $consent;
+        });
 
         return response()->json([
             'message' => $data['decision'] === 'granted'
