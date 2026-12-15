@@ -14,6 +14,7 @@ use App\Services\CaseAuditRecorder;
 use App\Services\ClamAvDocumentScanner;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
