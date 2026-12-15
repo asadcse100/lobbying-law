@@ -71,8 +71,17 @@ class PortalCaseController extends Controller
             'hearings' => $this->visibleHearings($case),
             'documents' => $mediatorPending ? [] : $this->visibleDocuments($case),
             'mediator_conflict_declared' => $member->membership_role === 'mediator'
-                ? $case->members()->whereKey($member->id)->exists()
-                    && MediatorConflictDeclaration::query()->where('mediation_case_id', $case->id)->where('mediator_user_id', $request->user()->id)->exists()
+                ? MediatorConflictDeclaration::query()->where('mediation_case_id', $case->id)->where('mediator_user_id', $request->user()->id)->exists()
+                : null,
+            'mediator_appointment_status' => $member->membership_role === 'mediator'
+                ? $case->appointments()->where('mediator_user_id', $request->user()->id)->latest()->value('status')
+                : null,
+            'consent_terms' => $member->case_party_id && config('adr.consent_terms_approved')
+                ? [
+                    'version' => config('adr.consent_terms_version'),
+                    'en' => config('adr.consent_terms_en'),
+                    'bn' => config('adr.consent_terms_bn'),
+                ]
                 : null,
         ];
 
