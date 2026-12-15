@@ -248,6 +248,59 @@ class PortalCaseController extends Controller
         ]);
     }
 
+
+    public function declineAppointment(Request $request, MediationCase $case, CaseAuditRecorder $audit): JsonResponse
+    {
+        $member = $this->memberFor($case, $request);
+        abort_unless($member->membership_role === 'mediator', 403);
+
+        $result = DB::transaction(function () use ($request, $case, $member, $audit): array {
+            $lockedCase = MediationCase::query()->lockForUpdate()->findOrFail($case->id);
+            $lockedMember = CaseMember::query()->lockForUpdate()->findOrFail($member->id);
+
+            if ($lockedMember->revoked_at || $lockedMember->user_id !== $request->user()->id) {
+                abort(404);
+            }
+
+            $appointment = MediatorAppointment::query()
+                ->where('mediation_case_id', $lockedCase->id)
+                ->where('mediator_user_id', $request->user()->id)
+                ->where('status', 'proposed')
+                ->lockForUpdate()
+                ->latest()
+                ->firstOrFail();
+
+            $appointment->forceFill([
+                'status' => 'declined',
+                'ended_at' => now(),
+            ])->save();
+
+            $lockedMember->forceFill(['revoked_at' => now()])->save();
+
+            $before = ['status' => $lockedCase->status];
+            if (! in_array($lockedCase->status, ['settled', 'closed', 'withdrawn'], true)) {
+                $lockedCase->forceFill(['status' => 'mediator_selection'])->save();
+            }
+
+            $audit->record($request, $lockedCase, 'mediator.appointment_declined', $before, [
+                'appointment_id' => $appointment->id,
+                'mediator_user_id' => $request->user()->id,
+                'case_member_id' => $lockedMember->id,
+                'revoked_at' => $lockedMember->revoked_at?->toIso8601String(),
+            ]);
+
+            return [
+                'appointment_status' => $appointment->status,
+                'case_status' => $lockedCase->status,
+            ];
+        });
+
+        return response()->json([
+            'message' => 'The appointment proposal has been declined and this case invitation access has ended.',
+            'data' => $result,
+        ]);
+    }
+
     public function uploadDocument(Request $request, MediationCase $case, ClamAvDocumentScanner $scanner, CaseAuditRecorder $audit): JsonResponse
     {
         $member = $this->memberFor($case, $request);
