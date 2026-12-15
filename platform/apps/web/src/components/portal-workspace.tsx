@@ -1,0 +1,390 @@
+"use client";
+
+import { FormEvent, useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import type { Locale } from "@/lib/locale";
+import { apiRequest, apiUrl } from "@/lib/api-client";
+
+type CaseSummary = {
+  id: number;
+  reference: string;
+  title: string;
+  status: string;
+  membership_role: string;
+  registered_at: string | null;
+};
+
+type Consent = { decision: string; terms_version: string; signed_at: string } | null;
+type Hearing = {
+  id: number;
+  title: string;
+  starts_at: string;
+  duration_minutes: number;
+  channel: string;
+  venue_or_join_instructions: string | null;
+  status: string;
+};
+type Document = {
+  id: number;
+  filename: string;
+  document_type: string;
+  size_bytes: number;
+  scan_status: string;
+  created_at: string;
+};
+type PortalDetail = CaseSummary & {
+  summary: string | null;
+  dispute_category: string;
+  claim_amount_band: string | null;
+  parties: Array<{ name: string; party_type: string; organization: string | null }>;
+  consent: Consent;
+  consent_terms: { version: string; en: string; bn: string } | null;
+  hearings: Hearing[];
+  documents: Document[];
+  mediator_conflict_declared: boolean | null;
+  mediator_appointment_status: string | null;
+};
+
+export default function PortalWorkspace({ locale }: { locale: Locale }) {
+  const bn = locale === "bn";
+  const router = useRouter();
+  const [cases, setCases] = useState<CaseSummary[]>([]);
+  const [activeId, setActiveId] = useState<number | null>(null);
+  const [detail, setDetail] = useState<PortalDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [conflictStatement, setConflictStatement] = useState("");
+  const [fileName, setFileName] = useState("");
+
+  const loadCases = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const result = await apiRequest<{ data: CaseSummary[] }>("/api/v1/portal/cases");
+      setCases(result.data);
+      setActiveId(result.data[0]?.id ?? null);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to load your cases.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadCases();
+  }, [loadCases]);
+
+  useEffect(() => {
+    if (!activeId) {
+      setDetail(null);
+      return;
+    }
+
+    let active = true;
+    setDetailLoading(true);
+    apiRequest<{ data: PortalDetail }>("/api/v1/portal/cases/" + activeId)
+      .then((result) => {
+        if (active) {
+          setDetail(result.data);
+          setError("");
+        }
+      })
+      .catch((caught) => {
+        if (active) setError(caught instanceof Error ? caught.message : "Unable to load the case.");
+      })
+      .finally(() => {
+        if (active) setDetailLoading(false);
+      });
+
+    return () => { active = false; };
+  }, [activeId]);
+
+  async function refreshDetail() {
+    if (!activeId) return;
+    const result = await apiRequest<{ data: PortalDetail }>("/api/v1/portal/cases/" + activeId);
+    setDetail(result.data);
+    await loadCases();
+  }
+
+  async function recordConsent(decision: "granted" | "declined") {
+    if (!activeId) return;
+    setBusy(true);
+    setError("");
+    try {
+      await apiRequest("/api/v1/portal/cases/" + activeId + "/consent", {
+        method: "POST",
+        body: { decision },
+        csrf: true,
+      });
+      await refreshDetail();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to record consent.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitConflict(declaration: "no_conflict" | "conflict_identified") {
+    if (!activeId) return;
+    setBusy(true);
+    setError("");
+    try {
+      await apiRequest("/api/v1/portal/cases/" + activeId + "/conflict-declaration", {
+        method: "POST",
+        body: { declaration, statement: conflictStatement },
+        csrf: true,
+      });
+      await refreshDetail();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to submit conflict declaration.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function acceptAppointment() {
+    if (!activeId) return;
+    setBusy(true);
+    setError("");
+    try {
+      await apiRequest("/api/v1/portal/cases/" + activeId + "/appointment/accept", {
+        method: "POST",
+        body: {},
+        csrf: true,
+      });
+      await refreshDetail();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to accept the appointment.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function uploadDocument(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!activeId) return;
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    setBusy(true);
+    setError("");
+    try {
+      await apiRequest("/api/v1/portal/cases/" + activeId + "/documents", {
+        method: "POST",
+        body: formData,
+        csrf: true,
+      });
+      form.reset();
+      setFileName("");
+      await refreshDetail();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to upload the document.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function signOut() {
+    try {
+      await apiRequest("/api/v1/auth/logout", { method: "POST", csrf: true });
+    } finally {
+      router.push("/" + locale + "/admin/login");
+    }
+  }
+
+  const statusLabel = (value: string) => {
+    const words = value.replaceAll("_", " ");
+    if (!bn) return words;
+    const labels: Record<string, string> = {
+      consent_pending: "সম্মতির অপেক্ষায়",
+      registered: "নিবন্ধিত",
+      mediator_selection: "মধ্যস্থতাকারী নির্বাচন",
+      mediator_appointed: "মধ্যস্থতাকারী নিযুক্ত",
+      scheduled: "শুনানি নির্ধারিত",
+      under_mediation: "মধ্যস্থতা চলছে",
+      settled: "সমঝোতা হয়েছে",
+      closed: "বন্ধ",
+      withdrawn: "প্রত্যাহার",
+      scheduled: "নির্ধারিত",
+      completed: "সম্পন্ন",
+      cancelled: "বাতিল",
+      granted: "সম্মতি দিয়েছেন",
+      declined: "সম্মতি দেননি",
+      proposed: "প্রস্তাবিত",
+      accepted: "গৃহীত",
+    };
+    return labels[value] ?? words;
+  };
+
+  const roleLabel = (value: string) => {
+    if (!bn) return value.replaceAll("_", " ");
+    const roles: Record<string, string> = {
+      bank_representative: "ব্যাংক প্রতিনিধি",
+      finance_company_representative: "ফাইন্যান্স কোম্পানি প্রতিনিধি",
+      borrower: "ঋণগ্রহীতা",
+      authorised_representative: "অনুমোদিত প্রতিনিধি",
+      mediator: "মধ্যস্থতাকারী",
+    };
+    return roles[value] ?? value;
+  };
+
+  if (loading) {
+    return <div className="portal-state"><p>{bn ? "আপনার কেস লোড হচ্ছে…" : "Loading your case workspace…"}</p></div>;
+  }
+
+  if (error && cases.length === 0) {
+    return <div className="portal-state">
+      <p className="form-error">{error}</p>
+      <p>{bn ? "আপনার আমন্ত্রিত কেস দেখতে সাইন ইন করুন এবং MFA সম্পন্ন করুন।" : "Sign in and complete authenticator MFA to access your invited cases."}</p>
+      <div className="hero-buttons">
+        <Link className="button" href={"/" + locale + "/admin/login"}>{bn ? "সাইন ইন" : "Sign in"} ↗</Link>
+        <button className="button button-outline" type="button" onClick={() => void loadCases()}>{bn ? "আবার চেষ্টা করুন" : "Try again"}</button>
+      </div>
+    </div>;
+  }
+
+  return <div className="portal-workspace">
+    <div className="portal-workspace-head">
+      <div>
+        <span className="section-index">LLCA / CONFIDENTIAL CASE ACCESS</span>
+        <h2>{bn ? "আপনার কেসসমূহ" : "Your case workspace"}</h2>
+        <p>{bn ? "আপনি কেবল আমন্ত্রণ ও অনুমোদনপ্রাপ্ত কেস দেখতে পারবেন।" : "Only cases for which you hold an accepted, active invitation are shown."}</p>
+      </div>
+      <button type="button" className="button button-outline" onClick={signOut}>{bn ? "সাইন আউট" : "Sign out"}</button>
+    </div>
+
+    {error && <p className="form-error" role="alert">{error}</p>}
+
+    {cases.length === 0 ? (
+      <div className="portal-empty">
+        <strong>{bn ? "এখনো কোনো কেস অ্যাক্সেস নেই" : "No cases have been assigned to this account"}</strong>
+        <p>{bn ? "LLCA যাচাইকৃত আমন্ত্রণ পাঠালে এখানে কেস দেখা যাবে।" : "An LLCA case manager must send and you must accept a case-specific invitation before it appears here."}</p>
+      </div>
+    ) : (
+      <div className="portal-workspace-grid">
+        <aside className="portal-case-list" aria-label={bn ? "কেস তালিকা" : "Your cases"}>
+          {cases.map((item) => <button
+            type="button"
+            key={item.id}
+            className={activeId === item.id ? "portal-case-choice active" : "portal-case-choice"}
+            onClick={() => setActiveId(item.id)}
+            aria-current={activeId === item.id ? "true" : undefined}
+          >
+            <strong>{item.reference}</strong>
+            <span>{item.title}</span>
+            <small>{statusLabel(item.status)}</small>
+          </button>)}
+        </aside>
+
+        <section className="portal-case-detail" aria-live="polite">
+          {detailLoading || !detail ? <p>{bn ? "কেস তথ্য লোড হচ্ছে…" : "Loading case details…"}</p> : <>
+            <div className="portal-case-title">
+              <div>
+                <span className="section-index">{detail.reference}</span>
+                <h3>{detail.title}</h3>
+                <span className="status-pill">{statusLabel(detail.status)}</span>
+              </div>
+              <span className="portal-role">{roleLabel(detail.membership_role)}</span>
+            </div>
+
+            {detail.summary && <div className="portal-section">
+              <h4>{bn ? "বিরোধের সারসংক্ষেপ" : "Dispute summary"}</h4>
+              <p>{detail.summary}</p>
+              <small>{bn ? "দাবির পরিসর" : "Claim band"}: {detail.claim_amount_band ?? "—"}</small>
+            </div>}
+
+            <div className="portal-section">
+              <h4>{bn ? "সংশ্লিষ্ট পক্ষসমূহ" : "Case parties"}</h4>
+              <div className="portal-parties">
+                {detail.parties.map((party, index) => <div key={party.name + index}>
+                  <strong>{party.name}</strong>
+                  <span>{party.organization ?? roleLabel(party.party_type)}</span>
+                </div>)}
+              </div>
+            </div>
+
+            {detail.membership_role !== "mediator" && detail.status === "consent_pending" && !detail.consent && (
+              <div className="portal-action-panel">
+                <h4>{bn ? "মধ্যস্থতায় লিখিত সম্মতি" : "Mediation consent"}</h4>
+                {detail.consent_terms ? <>
+                  <p>{bn ? detail.consent_terms.bn : detail.consent_terms.en}</p>
+                  <small>{bn ? "শর্তের সংস্করণ" : "Terms version"}: {detail.consent_terms.version}</small>
+                  <div className="portal-actions">
+                    <button className="button" type="button" disabled={busy} onClick={() => void recordConsent("granted")}>{bn ? "আমি সম্মতি দিচ্ছি" : "I consent to mediation"}</button>
+                    <button className="button button-outline" type="button" disabled={busy} onClick={() => void recordConsent("declined")}>{bn ? "আমি সম্মতি দিচ্ছি না" : "I do not consent"}</button>
+                  </div>
+                </> : <p>{bn ? "অনুমোদিত সম্মতি-শর্ত এখনো প্রকাশ করা হয়নি। কেস ম্যানেজারের সঙ্গে যোগাযোগ করুন।" : "Approved electronic-consent wording is not available yet. Contact the case manager."}</p>}
+              </div>
+            )}
+
+            {detail.consent && <div className="portal-notice-line">
+              <strong>{bn ? "আপনার সর্বশেষ সম্মতি" : "Your latest consent"}:</strong> {statusLabel(detail.consent.decision)} · {new Date(detail.consent.signed_at).toLocaleString(bn ? "bn-BD" : "en-GB")}
+            </div>}
+
+            {detail.membership_role === "mediator" && detail.mediator_conflict_declared === false && (
+              <div className="portal-action-panel">
+                <h4>{bn ? "স্বার্থের সংঘাত ঘোষণা" : "Mediator conflict declaration"}</h4>
+                <p>{bn ? "কেসের পক্ষসমূহ দেখে আপনার নিরপেক্ষতা বা স্বাধীনতায় কোনো প্রকৃত বা সম্ভাব্য সংঘাত আছে কি না ঘোষণা করুন।" : "After reviewing the limited party information, declare whether any actual or potential conflict may affect your independence or impartiality."}</p>
+                <label className="portal-field">{bn ? "প্রয়োজন হলে সংক্ষিপ্ত ব্যাখ্যা" : "Brief explanation if a conflict exists"}
+                  <textarea value={conflictStatement} onChange={(event) => setConflictStatement(event.target.value)} rows={3} maxLength={3000} />
+                </label>
+                <div className="portal-actions">
+                  <button className="button" type="button" disabled={busy} onClick={() => void submitConflict("no_conflict")}>{bn ? "কোনো সংঘাত নেই" : "No conflict identified"}</button>
+                  <button className="button button-outline" type="button" disabled={busy} onClick={() => void submitConflict("conflict_identified")}>{bn ? "সংঘাত রয়েছে" : "Conflict identified"}</button>
+                </div>
+              </div>
+            )}
+
+            {detail.membership_role === "mediator" && detail.mediator_appointment_status === "proposed" && (
+              <div className="portal-action-panel">
+                <h4>{bn ? "মধ্যস্থতাকারী নিয়োগ প্রস্তাব" : "Mediator appointment proposal"}</h4>
+                <p>{bn ? "আপনার no-conflict declaration-এর পর LLCA আপনাকে নিয়োগের প্রস্তাব দিয়েছে। নিয়োগ গ্রহণ করলে কেসের অনুমোদিত তথ্য ও নথিতে প্রবেশাধিকার পাবেন।" : "LLCA has proposed your appointment after your no-conflict declaration. Accepting confirms the appointment and enables the appropriate case access."}</p>
+                <button className="button" type="button" disabled={busy} onClick={() => void acceptAppointment()}>{bn ? "নিয়োগ গ্রহণ করুন" : "Accept appointment"} ↗</button>
+              </div>
+            )}
+
+            {detail.hearings.length > 0 && <div className="portal-section">
+              <h4>{bn ? "শুনানি ও সেশন" : "Hearings and sessions"}</h4>
+              <div className="portal-record-list">
+                {detail.hearings.map((hearing) => <article key={hearing.id}>
+                  <strong>{hearing.title}</strong>
+                  <span>{new Date(hearing.starts_at).toLocaleString(bn ? "bn-BD" : "en-GB")} · {hearing.duration_minutes} min · {hearing.channel.replaceAll("_", " ")}</span>
+                  <small>{statusLabel(hearing.status)}</small>
+                  {hearing.venue_or_join_instructions && <p>{hearing.venue_or_join_instructions}</p>}
+                </article>)}
+              </div>
+            </div>}
+
+            {detail.membership_role !== "mediator" || detail.mediator_appointment_status === "accepted" ? <div className="portal-section">
+              <h4>{bn ? "নিরাপদ কেস নথি" : "Secure case documents"}</h4>
+              <p className="portal-muted">{bn ? "নথি private storage-এ থাকে; ডাউনলোডের আগে প্রতিবার আপনার case access যাচাই হয়।" : "Documents remain in private storage. Case access is checked for each download."}</p>
+              {detail.documents.length > 0 ? <div className="portal-record-list">
+                {detail.documents.map((document) => <article key={document.id}>
+                  <strong>{document.filename}</strong>
+                  <span>{document.document_type.replaceAll("_", " ")} · {(document.size_bytes / 1024 / 1024).toFixed(2)} MB</span>
+                  <a className="text-link" href={apiUrl("/api/v1/portal/cases/" + detail.id + "/documents/" + document.id + "/download")}>{bn ? "নিরাপদে ডাউনলোড" : "Secure download"} ↗</a>
+                </article>)}
+              </div> : <p>{bn ? "এখনো কোনো case document প্রকাশ করা হয়নি।" : "No case-member documents are available yet."}</p>}
+              <form className="portal-upload" onSubmit={uploadDocument}>
+                <label>{bn ? "নথি আপলোড (সর্বোচ্চ ২০ MB)" : "Upload a document (maximum 20 MB)"}
+                  <input name="document" type="file" required accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png" onChange={(event) => setFileName(event.target.files?.[0]?.name ?? "")} />
+                </label>
+                <select name="document_type" defaultValue="supporting" aria-label={bn ? "নথির ধরন" : "Document type"}>
+                  <option value="supporting">{bn ? "সহায়ক নথি" : "Supporting document"}</option>
+                  <option value="submission">{bn ? "লিখিত উপস্থাপনা" : "Submission"}</option>
+                  <option value="correspondence">{bn ? "যোগাযোগ" : "Correspondence"}</option>
+                  <option value="other">{bn ? "অন্যান্য" : "Other"}</option>
+                </select>
+                {fileName && <small>{fileName}</small>}
+                <button className="button" type="submit" disabled={busy}>{busy ? (bn ? "আপলোড/স্ক্যান হচ্ছে…" : "Uploading and scanning…") : (bn ? "নথি আপলোড করুন" : "Upload document")} ↗</button>
+                <small>{bn ? "ফাইল malware scan পাস না করলে সংরক্ষণ বা প্রকাশ করা হবে না।" : "Files are not stored or released unless malware scanning passes."}</small>
+              </form>
+            </div> : <div className="portal-notice-line">{bn ? "নিয়োগ গ্রহণের আগে মধ্যস্থতাকারী কেস নথি দেখতে পারবেন না।" : "Case documents remain unavailable to the mediator until the appointment is accepted."}</div>}
+          </>}
+        </section>
+      </div>
+    )}
+  </div>;
+}
