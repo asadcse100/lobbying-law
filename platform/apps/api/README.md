@@ -8,7 +8,7 @@
 
 ## Local installation
 
-Create an empty MySQL database named \`lobbying_law_adr\`, then:
+Start the local database services from the platform directory:\n\n\`\`\`bash\ndocker compose up -d mysql redis\n\`\`\`\n\nThe Compose stack exposes MySQL on 127.0.0.1:3307 and Redis on 127.0.0.1:6380. The API example environment is aligned with the local MySQL container. For an existing MySQL installation, change DB_HOST / DB_PORT / credentials in your private .env.\n\nThen run:
 
 \`\`\`bash
 cd platform/apps/api
