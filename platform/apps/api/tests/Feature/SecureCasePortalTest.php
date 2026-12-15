@@ -1,0 +1,353 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\CaseConsent;
+use App\Models\CaseDocument;
+use App\Models\CaseMember;
+use App\Models\CaseParty;
+use App\Models\MediationCase;
+use App\Models\PortalInvitation;
+use App\Models\User;
+use App\Services\ClamAvDocumentScanner;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class SecureCasePortalTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function staff(): User
+    {
+        return User::query()->forceCreate([
+            'name' => 'Case Manager',
+            'email' => 'case.manager@example.test',
+            'password' => 'a-long-test-password',
+            'role' => 'case_manager',
+            'is_active' => true,
+            'two_factor_secret' => 'test-secret',
+            'two_factor_confirmed_at' => now(),
+        ]);
+    }
+
+    private function portalUser(string $email = 'borrower@example.test', string $role = 'borrower', bool $mfa = true): User
+    {
+        return User::query()->forceCreate([
+            'name' => 'Portal User',
+            'email' => $email,
+            'password' => 'a-long-test-password',
+            'role' => $role,
+            'is_active' => true,
+            'two_factor_secret' => $mfa ? 'test-secret' : null,
+            'two_factor_confirmed_at' => $mfa ? now() : null,
+        ]);
+    }
+
+    private function caseRecord(User $staff): MediationCase
+    {
+        return MediationCase::query()->create([
+            'reference' => 'LLCA-2026-'.strtoupper(substr(sha1((string) random_int(1, 999999)), 0, 8)),
+            'title' => 'Example bank recovery dispute',
+            'summary' => 'Confidential initial summary of a bank recovery matter.',
+            'dispute_category' => 'defaulted_loan',
+            'status' => 'consent_pending',
+            'confidentiality_level' => 'confidential',
+            'created_by' => $staff->id,
+        ]);
+    }
+
+    private function party(MediationCase $case, string $name, string $email, string $type, ?User $user = null): CaseParty
+    {
+        return CaseParty::query()->create([
+            'mediation_case_id' => $case->id,
+            'user_id' => $user?->id,
+            'party_type' => $type,
+            'name' => $name,
+            'email' => $email,
+            'consent_required' => true,
+        ]);
+    }
+
+    private function acceptedMember(MediationCase $case, User $user, string $role, ?CaseParty $party = null): CaseMember
+    {
+        return CaseMember::query()->create([
+            'mediation_case_id' => $case->id,
+            'user_id' => $user->id,
+            'case_party_id' => $party?->id,
+            'membership_role' => $role,
+            'access_level' => 'standard',
+            'invited_at' => now(),
+            'accepted_at' => now(),
+        ]);
+    }
+
+    public function test_portal_case_reads_are_limited_to_accepted_case_membership(): void
+    {
+        $staff = $this->staff();
+        $user = $this->portalUser();
+        $assigned = $this->caseRecord($staff);
+        $other = $this->caseRecord($staff);
+
+        $this->acceptedMember($assigned, $user, 'borrower');
+
+        $this->actingAs($user)->getJson('/api/v1/portal/cases/'.$assigned->id)
+            ->assertOk()
+            ->assertJsonPath('data.reference', $assigned->reference);
+
+        $this->getJson('/api/v1/portal/cases/'.$other->id)->assertNotFound();
+    }
+
+    public function test_portal_case_reads_require_confirmed_mfa(): void
+    {
+        $staff = $this->staff();
+        $user = $this->portalUser('unverified@example.test', 'borrower', false);
+        $case = $this->caseRecord($staff);
+        $this->acceptedMember($case, $user, 'borrower');
+
+        $this->actingAs($user)->getJson('/api/v1/portal/cases/'.$case->id)->assertForbidden();
+    }
+
+    public function test_portal_party_can_record_only_its_authenticated_consent_and_it_is_audited(): void
+    {
+        config([
+            'adr.consent_terms_approved' => true,
+            'adr.consent_terms_version' => 'test-approved-v1',
+            'adr.consent_terms_en' => 'Approved English consent text.',
+            'adr.consent_terms_bn' => 'অনুমোদিত বাংলা সম্মতির শর্ত।',
+        ]);
+
+        $staff = $this->staff();
+        $borrower = $this->portalUser();
+        $case = $this->caseRecord($staff);
+        $party = $this->party($case, 'Example Borrower', $borrower->email, 'borrower', $borrower);
+        $this->acceptedMember($case, $borrower, 'borrower', $party);
+
+        $this->actingAs($borrower)
+            ->postJson('/api/v1/portal/cases/'.$case->id.'/consent', ['decision' => 'granted'])
+            ->assertCreated()
+            ->assertJsonPath('data.decision', 'granted');
+
+        $this->assertDatabaseHas('case_consents', [
+            'mediation_case_id' => $case->id,
+            'case_party_id' => $party->id,
+            'signed_by_user_id' => $borrower->id,
+            'decision' => 'granted',
+            'terms_version' => 'test-approved-v1',
+            'signature_method' => 'authenticated_portal',
+        ]);
+
+        $this->assertDatabaseHas('admin_audit_logs', [
+            'action' => 'case_consent.recorded',
+            'subject_type' => 'MediationCase',
+            'subject_id' => $case->id,
+        ]);
+    }
+
+    public function test_consent_is_disabled_until_approved_terms_are_configured(): void
+    {
+        config(['adr.consent_terms_approved' => false]);
+        $staff = $this->staff();
+        $borrower = $this->portalUser();
+        $case = $this->caseRecord($staff);
+        $party = $this->party($case, 'Example Borrower', $borrower->email, 'borrower', $borrower);
+        $this->acceptedMember($case, $borrower, 'borrower', $party);
+
+        $this->actingAs($borrower)
+            ->postJson('/api/v1/portal/cases/'.$case->id.'/consent', ['decision' => 'granted'])
+            ->assertStatus(503);
+
+        $this->assertDatabaseCount('case_consents', 0);
+    }
+
+    public function test_case_registration_requires_institution_and_all_party_consents(): void
+    {
+        $staff = $this->staff();
+        $borrower = $this->portalUser();
+        $bank = $this->portalUser('bank@example.test', 'bank_representative');
+        $case = $this->caseRecord($staff);
+        $borrowerParty = $this->party($case, 'Example Borrower', $borrower->email, 'borrower', $borrower);
+        $bankParty = $this->party($case, 'Example Bank', $bank->email, 'bank', $bank);
+
+        $this->actingAs($staff)
+            ->postJson('/api/v1/admin/cases/'.$case->id.'/institution-consent', [
+                'confirmation_reference' => 'LLCA-BOARD-CONSENT-001',
+            ])
+            ->assertOk();
+
+        CaseConsent::query()->create([
+            'mediation_case_id' => $case->id,
+            'case_party_id' => $borrowerParty->id,
+            'signed_by_user_id' => $borrower->id,
+            'consent_type' => 'mediation',
+            'decision' => 'granted',
+            'terms_version' => 'test-v1',
+            'terms_sha256' => hash('sha256', 'test terms'),
+            'signature_method' => 'authenticated_portal',
+            'signed_at' => now(),
+        ]);
+
+        $this->postJson('/api/v1/admin/cases/'.$case->id.'/register')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['mutual_consent']);
+
+        CaseConsent::query()->create([
+            'mediation_case_id' => $case->id,
+            'case_party_id' => $bankParty->id,
+            'signed_by_user_id' => $bank->id,
+            'consent_type' => 'mediation',
+            'decision' => 'granted',
+            'terms_version' => 'test-v1',
+            'terms_sha256' => hash('sha256', 'test terms'),
+            'signature_method' => 'authenticated_portal',
+            'signed_at' => now(),
+        ]);
+
+        $this->postJson('/api/v1/admin/cases/'.$case->id.'/register')
+            ->assertOk()
+            ->assertJsonPath('data.status', 'registered');
+
+        $this->assertNotNull($case->fresh()->registered_at);
+    }
+
+    public function test_invitation_acceptance_activates_account_and_is_single_use(): void
+    {
+        $staff = $this->staff();
+        $user = User::query()->forceCreate([
+            'name' => 'Invited Borrower',
+            'email' => 'invited@example.test',
+            'password' => 'a-random-temporary-password',
+            'role' => 'borrower',
+            'is_active' => false,
+        ]);
+        $case = $this->caseRecord($staff);
+        $member = CaseMember::query()->create([
+            'mediation_case_id' => $case->id,
+            'user_id' => $user->id,
+            'membership_role' => 'borrower',
+            'access_level' => 'standard',
+            'invited_at' => now(),
+        ]);
+        $token = str_repeat('a', 64);
+        $invitation = PortalInvitation::query()->create([
+            'mediation_case_id' => $case->id,
+            'case_member_id' => $member->id,
+            'created_by' => $staff->id,
+            'token_sha256' => hash('sha256', $token),
+            'expires_at' => now()->addHours(72),
+        ]);
+
+        $this->getJson('/api/v1/portal/invitations/preview?token='.$token)
+            ->assertOk()
+            ->assertJsonPath('data.password_required', true);
+
+        $this->postJson('/api/v1/portal/invitations/accept', [
+            'token' => $token,
+            'password' => 'a-strong-new-password',
+            'password_confirmation' => 'a-strong-new-password',
+        ])->assertOk();
+
+        $this->assertDatabaseHas('users', ['id' => $user->id, 'is_active' => true]);
+        $this->assertDatabaseHas('case_members', ['id' => $member->id, 'accepted_at' => $member->fresh()->accepted_at]);
+
+        $this->postJson('/api/v1/portal/invitations/accept', ['token' => $token])->assertNotFound();
+        $this->assertNotNull($invitation->fresh()->accepted_at);
+    }
+
+    public function test_mediator_cannot_see_case_summary_or_documents_before_appointment_acceptance(): void
+    {
+        $staff = $this->staff();
+        $mediator = $this->portalUser('mediator@example.test', 'mediator');
+        $case = $this->caseRecord($staff);
+        $this->acceptedMember($case, $mediator, 'mediator');
+
+        $this->actingAs($mediator)->getJson('/api/v1/portal/cases/'.$case->id)
+            ->assertOk()
+            ->assertJsonPath('data.summary', null)
+            ->assertJsonPath('data.documents', []);
+
+        $this->postJson('/api/v1/portal/cases/'.$case->id.'/conflict-declaration', [
+            'declaration' => 'no_conflict',
+        ])->assertUnprocessable();
+
+        $case->forceFill(['status' => 'registered', 'registered_at' => now()])->save();
+
+        $this->postJson('/api/v1/portal/cases/'.$case->id.'/conflict-declaration', [
+            'declaration' => 'no_conflict',
+        ])->assertCreated();
+    }
+
+    public function test_document_upload_fails_closed_when_malware_scanner_is_unavailable(): void
+    {
+        Storage::fake('local');
+        $staff = $this->staff();
+        $borrower = $this->portalUser();
+        $case = $this->caseRecord($staff);
+        $this->acceptedMember($case, $borrower, 'borrower');
+
+        $this->mock(ClamAvDocumentScanner::class, function ($mock): void {
+            $mock->shouldReceive('scan')->once()->andReturn('unavailable');
+        });
+
+        $file = UploadedFile::fake()->createWithContent(
+            'evidence.pdf',
+            "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF",
+        );
+
+        $this->actingAs($borrower)
+            ->post('/api/v1/portal/cases/'.$case->id.'/documents', [
+                'document' => $file,
+                'document_type' => 'supporting',
+            ], ['Accept' => 'application/json'])
+            ->assertStatus(503);
+
+        $this->assertDatabaseCount('case_documents', 0);
+        $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
+    public function test_clean_scanned_document_is_stored_privately_and_downloaded_through_authorised_route(): void
+    {
+        Storage::fake('local');
+        $staff = $this->staff();
+        $borrower = $this->portalUser();
+        $case = $this->caseRecord($staff);
+        $this->acceptedMember($case, $borrower, 'borrower');
+
+        $this->mock(ClamAvDocumentScanner::class, function ($mock): void {
+            $mock->shouldReceive('scan')->once()->andReturn('clean');
+        });
+
+        $file = UploadedFile::fake()->createWithContent(
+            'evidence.pdf',
+            "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF",
+        );
+
+        $response = $this->actingAs($borrower)
+            ->post('/api/v1/portal/cases/'.$case->id.'/documents', [
+                'document' => $file,
+                'document_type' => 'supporting',
+            ], ['Accept' => 'application/json']);
+
+        $response->assertCreated()->assertJsonPath('data.scan_status', 'clean');
+        $documentId = $response->json('data.id');
+        $document = CaseDocument::query()->findOrFail($documentId);
+
+        $this->assertTrue(Storage::disk('local')->exists($document->storage_path));
+        $this->assertDatabaseHas('case_documents', [
+            'id' => $documentId,
+            'visibility' => 'case_members',
+            'scan_status' => 'clean',
+        ]);
+
+        $this->get('/api/v1/portal/cases/'.$case->id.'/documents/'.$documentId.'/download')
+            ->assertOk()
+            ->assertDownload('evidence.pdf');
+
+        $this->assertDatabaseHas('admin_audit_logs', [
+            'action' => 'case_document.downloaded',
+            'subject_type' => 'MediationCase',
+            'subject_id' => $case->id,
+        ]);
+    }
+}
