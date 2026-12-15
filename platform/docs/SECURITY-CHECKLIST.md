@@ -7,19 +7,25 @@ This checklist distinguishes controls implemented and covered by code/tests from
 - [x] Inactive accounts are rejected at login and protected endpoints.
 - [x] MFA is required on staff and case-portal APIs.
 - [x] Login, public intake and invitation endpoints are rate-limited.
+- [x] Invitation tokens are delivered in a URL fragment, previewed through POST with no-store response headers, and removed from the browser URL after acceptance.
+- [x] SMTP delivery failure revokes the pending invitation and membership.
 - [x] Case reads/writes require an accepted, non-revoked case membership for the authenticated user.
+- [x] Staff can revoke case membership; pending invitation tokens are revoked at the same time.
+- [x] Revoking an appointed mediator ends the appointment and returns the case to mediator selection.
 - [x] A party can record consent only for its own linked case-party account.
 - [x] Registration requires each required party's latest consent to be granted.
 - [x] Registration requires an institutional consent reference and clean-scanned staff-only evidence.
 - [x] Mediator conflict declarations are recorded; a declared conflict revokes that case membership.
 - [x] Mediator appointment requires no-conflict declaration and acceptance.
 - [x] Hearing scheduling requires an accepted mediator appointment.
+- [x] Final hearing completion/cancellation reconciles the case state without falsely marking mediation as commenced.
 - [x] Formal commencement requires an accepted mediator appointment and records a timestamp.
 - [x] Settled/partially settled outcomes require a clean-scanned settlement agreement and reference.
 - [x] Private document uploads are allowlisted, size-limited, SHA-256 hashed and fail-closed on scanner error/infection.
 - [x] Downloads check membership, visibility and scan status; download events are audited.
 - [x] Case creation, consent, invitation acceptance, mediator actions, hearings, documents, registration and outcomes are audited.
 - [x] CI tests MySQL 8.4 migrations, Laravel feature workflows, TypeScript, ESLint and Next.js production build.
+- [x] Staff UI supports organisation register and linking organisations to case parties.
 
 ## Required before staging with real data
 - [ ] Install/operate ClamAV on every API host; verify PHP access and test with a recognised test signature.
