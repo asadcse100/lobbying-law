@@ -25,7 +25,7 @@ type Party = {
   email: string;
   party_type: string;
   organization: string | null;
-  latest_consent: { decision: string; terms_version: string; signed_at: string } | null;
+  latest_consent: { decision: string; terms_version: string; terms_sha256: string; terms_snapshot: string; signed_at: string } | null;
 };
 type Member = {
   id: number;
@@ -37,7 +37,7 @@ type Member = {
   revoked_at: string | null;
   access_level: string;
 };
-type Conflict = { mediator_user_id: number; mediator_name: string; declaration: string; declared_at: string };
+type Conflict = { mediator_user_id: number; mediator_name: string; declaration: string; statement: string | null; declared_at: string };
 type Appointment = { id: number; mediator_user_id: number; mediator_name: string; status: string; accepted_at: string | null; appointed_at: string | null };
 type Hearing = { id: number; title: string; starts_at: string; duration_minutes: number; channel: string; venue_or_join_instructions: string | null; status: string; internal_notes: string | null };
 type Document = { id: number; filename: string; document_type: string; visibility: string; scan_status: string; size_bytes: number; uploaded_by: string; created_at: string };
@@ -519,7 +519,13 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
           <section className="admin-case-panel">
             <h4>{bn ? "পক্ষসমূহ ও সম্মতি" : "Parties and consent"}</h4>
             {detail.parties.map((party) => <div className="admin-case-party" key={party.id}>
-              <div><strong>{party.name}</strong><span>{party.organization ?? party.party_type} · {party.email}</span></div>
+              <div><strong>{party.name}</strong><span>{party.organization ?? party.party_type} · {party.email}</span>
+                {party.latest_consent && <details className="admin-consent-evidence">
+                  <summary>{bn ? "সংরক্ষিত সম্মতির শর্ত দেখুন" : "View recorded consent terms"}</summary>
+                  <p>{party.latest_consent.terms_snapshot}</p>
+                  <small>{party.latest_consent.terms_version} · SHA-256 {party.latest_consent.terms_sha256}</small>
+                </details>}
+              </div>
               <span className={party.latest_consent?.decision === "granted" ? "consent-state granted" : "consent-state"}>{party.latest_consent ? stateLabel(party.latest_consent.decision) : (bn ? "সম্মতি নেই" : "No consent")}</span>
             </div>)}
             <div className="admin-case-inline-form">
@@ -572,7 +578,11 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
 
           <section className="admin-case-panel">
             <h4>{bn ? "মধ্যস্থতাকারী নির্বাচন" : "Mediator appointment"}</h4>
-            {detail.conflict_declarations.map((declaration) => <p key={declaration.mediator_user_id} className="admin-case-muted">{declaration.mediator_name}: {stateLabel(declaration.declaration)}</p>)}
+            {detail.conflict_declarations.map((declaration) => <div key={declaration.mediator_user_id} className="admin-case-conflict">
+              <strong>{declaration.mediator_name}: {stateLabel(declaration.declaration)}</strong>
+              {declaration.statement && <p>{declaration.statement}</p>}
+              <small>{new Date(declaration.declared_at).toLocaleString()}</small>
+            </div>)}
             <form className="admin-case-inline-form" onSubmit={proposeMediator}>
               <label>{bn ? "No-conflict ঘোষণা দেওয়া মধ্যস্থতাকারী" : "Mediator with a recorded no-conflict declaration"}
                 <select name="mediator_user_id" required defaultValue="">
