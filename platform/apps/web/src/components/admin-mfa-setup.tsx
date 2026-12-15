@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import type { Locale } from "@/lib/locale";
 import { apiRequest } from "@/lib/api-client";
 
@@ -102,7 +103,7 @@ export default function AdminMfaSetup({ locale }: { locale: Locale }) {
     ) : !qr ? (
       <button type="button" className="button" disabled={busy} onClick={begin}>{busy ? (bn ? "প্রস্তুত হচ্ছে…" : "Preparing…") : (bn ? "MFA সেটআপ শুরু করুন" : "Begin MFA setup")} ↗</button>
     ) : <>
-      <div className="mfa-qr"><img src={"data:image/svg+xml;charset=utf-8," + encodeURIComponent(qr)} alt="Authenticator setup QR code" /></div>
+      <div className="mfa-qr"><Image src={"data:image/svg+xml;charset=utf-8," + encodeURIComponent(qr)} alt="Authenticator setup QR code" width={192} height={192} unoptimized /></div>
       <div className="form-warning">{bn ? "Recovery codes নিরাপদ স্থানে সংরক্ষণ করুন। এগুলো অন্য কাউকে দেবেন না।" : "Store these recovery codes in a secure place. Do not share them."}</div>
       <div className="recovery-codes">{recoveryCodes.map((item) => <code key={item}>{item}</code>)}</div>
       <form className="request-form auth-form" onSubmit={confirm}>

@@ -47,13 +47,13 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
-    setError("");
     const params = new URLSearchParams({ page: String(pageNumber) });
     if (status) params.set("status", status);
     if (query) params.set("search", query);
     try {
       const result = await apiRequest<{ data: Page }>("/api/v1/admin/intake/adr-requests?" + params.toString());
       setPage(result.data);
+      setError("");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Unable to load intake queue.");
     }
