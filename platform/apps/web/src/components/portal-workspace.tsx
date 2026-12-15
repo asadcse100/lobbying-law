@@ -383,7 +383,7 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
                   <a className="text-link" href={apiUrl("/api/v1/portal/cases/" + detail.id + "/documents/" + document.id + "/download")}>{bn ? "নিরাপদে ডাউনলোড" : "Secure download"} ↗</a>
                 </article>)}
               </div> : <p>{bn ? "এখনো কোনো case document প্রকাশ করা হয়নি।" : "No case-member documents are available yet."}</p>}
-              <form className="portal-upload" onSubmit={uploadDocument}>
+              {detail.registered_at ? <form className="portal-upload" onSubmit={uploadDocument}>
                 <label>{bn ? "নথি আপলোড (সর্বোচ্চ ২০ MB)" : "Upload a document (maximum 20 MB)"}
                   <input name="document" type="file" required accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png" onChange={(event) => setFileName(event.target.files?.[0]?.name ?? "")} />
                 </label>
@@ -397,7 +397,7 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
                 {fileName && <small>{fileName}</small>}
                 <button className="button" type="submit" disabled={busy}>{busy ? (bn ? "আপলোড/স্ক্যান হচ্ছে…" : "Uploading and scanning…") : (bn ? "নথি আপলোড করুন" : "Upload document")} ↗</button>
                 <small>{bn ? "ফাইল malware scan পাস না করলে সংরক্ষণ বা প্রকাশ করা হবে না।" : "Files are not stored or released unless malware scanning passes."}</small>
-              </form>
+              </form> : <p className="portal-muted">{bn ? "কেস নিবন্ধনের পর নথি আপলোড/ডাউনলোড চালু হবে।" : "Document exchange opens after formal case registration."}</p>}
             </div> : <div className="portal-notice-line">{bn ? "নিয়োগ গ্রহণের আগে মধ্যস্থতাকারী কেস নথি দেখতে পারবেন না।" : "Case documents remain unavailable to the mediator until the appointment is accepted."}</div>}
           </>}
         </section>
