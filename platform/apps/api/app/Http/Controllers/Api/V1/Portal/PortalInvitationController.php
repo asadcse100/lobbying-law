@@ -30,7 +30,9 @@ class PortalInvitationController extends Controller
                 'password_required' => ! $invitation->member->user->is_active,
                 'expires_at' => $invitation->expires_at,
             ],
-        ]);
+        ])->header('Cache-Control', 'no-store, private, max-age=0')
+            ->header('Pragma', 'no-cache')
+            ->header('Referrer-Policy', 'no-referrer');
     }
 
     public function accept(Request $request, CaseAuditRecorder $audit): JsonResponse
@@ -104,7 +106,9 @@ class PortalInvitationController extends Controller
                 'login_required' => true,
                 'mfa_required' => true,
             ],
-        ]);
+        ])->header('Cache-Control', 'no-store, private, max-age=0')
+            ->header('Pragma', 'no-cache')
+            ->header('Referrer-Policy', 'no-referrer');
     }
 
     private function findInvitation(string $token): PortalInvitation
