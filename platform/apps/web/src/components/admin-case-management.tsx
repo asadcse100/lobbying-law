@@ -18,6 +18,7 @@ type IntakeRequest = {
 };
 
 type CaseRow = { id: number; reference: string; title: string; status: string };
+type Organization = { id: number; name: string; type: string; registration_number: string | null };
 type Party = {
   id: number;
   name: string;
@@ -63,6 +64,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
   const bn = locale === "bn";
   const [cases, setCases] = useState<CaseRow[]>([]);
   const [intake, setIntake] = useState<IntakeRequest[]>([]);
+  const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [detail, setDetail] = useState<CaseDetail | null>(null);
   const [audit, setAudit] = useState<AuditEvent[]>([]);
@@ -78,10 +80,13 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
     Promise.all([
       apiRequest<{ data: { data: CaseRow[] } }>("/api/v1/admin/cases"),
       apiRequest<{ data: { data: IntakeRequest[] } }>("/api/v1/admin/intake/adr-requests?status=awaiting_mutual_consent"),
-    ]).then(([caseResult, intakeResult]) => {
+      apiRequest<{ data: { data: Organization[] } }>("/api/v1/admin/organizations"),
+      apiRequest<{ data: { data: Organization[] } }>("/api/v1/admin/organizations"),
+    ]).then(([caseResult, intakeResult, orgResult]) => {
       if (!active) return;
       setCases(caseResult.data.data);
       setIntake(intakeResult.data.data);
+      setOrganizations(orgResult.data.data);
       setActiveId(caseResult.data.data[0]?.id ?? null);
       setError("");
     }).catch((caught) => {
@@ -112,12 +117,14 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
   }, [activeId]);
 
   async function refreshWorkspace() {
-    const [caseResult, intakeResult] = await Promise.all([
+    const [caseResult, intakeResult, orgResult] = await Promise.all([
       apiRequest<{ data: { data: CaseRow[] } }>("/api/v1/admin/cases"),
       apiRequest<{ data: { data: IntakeRequest[] } }>("/api/v1/admin/intake/adr-requests?status=awaiting_mutual_consent"),
+      apiRequest<{ data: { data: Organization[] } }>("/api/v1/admin/organizations"),
     ]);
     setCases(caseResult.data.data);
     setIntake(intakeResult.data.data);
+    setOrganizations(orgResult.data.data);
   }
 
   async function refreshCase() {
@@ -129,6 +136,32 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
     setDetail(caseResult.data);
     setAudit(auditResult.data);
     await refreshWorkspace();
+  }
+
+
+  async function createOrganization(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(form).entries());
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await apiRequest("/api/v1/admin/organizations", {
+        method: "POST",
+        body: {
+          name: values.name,
+          type: values.type,
+          registration_number: values.registration_number || undefined,
+        },
+        csrf: true,
+      });
+      form.reset();
+      await refreshWorkspace();
+      setNotice(bn ? "প্রতিষ্ঠান রেকর্ড তৈরি হয়েছে।" : "Organisation record created.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to create the organisation.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function createCase(event: FormEvent<HTMLFormElement>) {
@@ -147,6 +180,8 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
           counterparty_email: values.counterparty_email,
           counterparty_phone: values.counterparty_phone || undefined,
           counterparty_type: values.counterparty_type,
+          applicant_organization_id: values.applicant_organization_id ? Number(values.applicant_organization_id) : undefined,
+          counterparty_organization_id: values.counterparty_organization_id ? Number(values.counterparty_organization_id) : undefined,
         },
         csrf: true,
       });
@@ -396,9 +431,34 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
     {error && <p className="form-error" role="alert">{error}</p>}
     {notice && <p className="form-success" role="status">{notice}</p>}
 
+    <section className="admin-case-create admin-organisation-create">
+      <div>
+        <span className="section-index">01 / ORGANISATION REGISTER</span>
+        <h3>{bn ? "প্রতিষ্ঠান রেজিস্টার" : "Organisation register"}</h3>
+        <p>{bn ? "ব্যাংক, আর্থিক প্রতিষ্ঠান, ঋণগ্রহীতা প্রতিষ্ঠান বা প্রতিনিধিত্বকারী সংস্থা যুক্ত করুন।" : "Register banks, finance companies, borrower organisations and representatives before linking them to case parties."}</p>
+        <small>{organizations.length} {bn ? "টি প্রতিষ্ঠান" : "organisations available"}</small>
+      </div>
+      <form className="request-form" onSubmit={createOrganization}>
+        <label>{bn ? "প্রতিষ্ঠানের নাম" : "Organisation name"}<input name="name" required minLength={2} maxLength={190} /></label>
+        <div className="form-grid">
+          <label>{bn ? "প্রতিষ্ঠানের ধরন" : "Organisation type"}
+            <select name="type" defaultValue="bank">
+              <option value="bank">Bank</option>
+              <option value="finance_company">Finance company</option>
+              <option value="borrower">Borrower organisation</option>
+              <option value="representative">Representative</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <label>{bn ? "RJSC / Registration no. (ঐচ্ছিক)" : "RJSC / registration no. (optional)"}<input name="registration_number" maxLength={100} /></label>
+        </div>
+        <button className="button button-outline" type="submit" disabled={busy}>{bn ? "প্রতিষ্ঠান সংরক্ষণ" : "Save organisation"} ↗</button>
+      </form>
+    </section>
+
     <section className="admin-case-create">
       <div>
-        <span className="section-index">01 / CREATE FROM SCREENED INTAKE</span>
+        <span className="section-index">02 / CREATE FROM SCREENED INTAKE</span>
         <h3>{bn ? "নতুন কেস তৈরি" : "Create a case from intake"}</h3>
         <p>{bn ? "কেবল Awaiting mutual consent status-এর ADR request এখানে আসবে।" : "Only ADR requests at the awaiting-mutual-consent stage are eligible."}</p>
       </div>
@@ -412,6 +472,18 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
         <label>{bn ? "কেসের শিরোনাম" : "Case title"}<input name="title" required minLength={5} maxLength={190} /></label>
         <label>{bn ? "সারসংক্ষেপ (ঐচ্ছিক)" : "Case summary (optional)"}<textarea name="summary" rows={3} maxLength={5000} /></label>
         <div className="form-grid">
+          <label>{bn ? "আবেদনকারী প্রতিষ্ঠান (ঐচ্ছিক)" : "Applicant organisation (optional)"}
+            <select name="applicant_organization_id" defaultValue="">
+              <option value="">{bn ? "নির্বাচন করুন" : "Select an organisation"}</option>
+              {organizations.map((org) => <option key={org.id} value={org.id}>{org.name} · {org.type.replaceAll("_", " ")}</option>)}
+            </select>
+          </label>
+          <label>{bn ? "অপর পক্ষের প্রতিষ্ঠান (ঐচ্ছিক)" : "Counterparty organisation (optional)"}
+            <select name="counterparty_organization_id" defaultValue="">
+              <option value="">{bn ? "নির্বাচন করুন" : "Select an organisation"}</option>
+              {organizations.map((org) => <option key={org.id} value={org.id}>{org.name} · {org.type.replaceAll("_", " ")}</option>)}
+            </select>
+          </label>
           <label>{bn ? "অপর পক্ষের নাম" : "Counterparty name"}<input name="counterparty_name" required maxLength={190} /></label>
           <label>{bn ? "অপর পক্ষের ইমেইল" : "Counterparty email"}<input name="counterparty_email" type="email" required maxLength={190} /></label>
           <label>{bn ? "অপর পক্ষের ধরন" : "Counterparty type"}
