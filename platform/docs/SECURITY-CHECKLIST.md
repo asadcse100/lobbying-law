@@ -16,7 +16,8 @@ This checklist distinguishes controls implemented and covered by code/tests from
 - [x] Registration requires each required party's latest consent to be granted.
 - [x] Registration requires an institutional consent reference and clean-scanned staff-only evidence.
 - [x] Mediator conflict declarations are recorded; a declared conflict revokes that case membership.
-- [x] Mediator appointment requires no-conflict declaration and acceptance.
+- [x] Mediator appointment requires no-conflict declaration and can be accepted or declined; a decline revokes that case membership.
+- [x] Exact bilingual consent wording snapshot/version/hash is retained with the authenticated party's consent.
 - [x] Hearing scheduling requires an accepted mediator appointment.
 - [x] Final hearing completion/cancellation reconciles the case state without falsely marking mediation as commenced.
 - [x] Formal commencement requires an accepted mediator appointment and records a timestamp.
