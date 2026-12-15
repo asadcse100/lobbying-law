@@ -28,7 +28,7 @@ Route::prefix('v1')->group(function (): void {
     });
 
     Route::prefix('admin')
-        ->middleware(['auth:sanctum', 'role:super_admin,admin,case_manager', 'mfa.verified'])
+        ->middleware(['auth:sanctum', 'role:super_admin,admin,intake_officer,case_manager,compliance_officer', 'mfa.verified'])
         ->group(function (): void {
             Route::get('/dashboard', AdminDashboardController::class);
 
@@ -41,6 +41,7 @@ Route::prefix('v1')->group(function (): void {
                 Route::patch('/fee-quotes/{id}/status', [AdminIntakeController::class, 'updateFeeQuoteStatus']);
             });
 
+            Route::middleware('role:super_admin,admin,case_manager')->group(function (): void {
             Route::get('/organizations', [AdminCaseController::class, 'organizations']);
             Route::post('/organizations', [AdminCaseController::class, 'createOrganization']);
             Route::get('/cases', [AdminCaseController::class, 'index']);
@@ -55,6 +56,8 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/cases/{case}/mediator-appointments', [AdminCaseController::class, 'appointMediator']);
             Route::post('/cases/{case}/hearings', [AdminCaseController::class, 'createHearing']);
             Route::patch('/cases/{case}/hearings/{hearing}/status', [AdminCaseController::class, 'updateHearingStatus']);
+            });
+
         });
 
     Route::prefix('portal')
