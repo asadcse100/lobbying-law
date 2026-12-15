@@ -665,4 +665,64 @@ class SecureCasePortalTest extends TestCase
             ->assertNotFound();
     }
 
+
+    public function test_last_hearing_completion_reconciles_case_state_without_falsely_commencing_mediation(): void
+    {
+        $staff = $this->staff();
+        $case = $this->caseRecord($staff);
+        $case->forceFill([
+            'status' => 'scheduled',
+            'registered_at' => now(),
+        ])->save();
+
+        $hearing = \App\Models\CaseHearing::query()->create([
+            'mediation_case_id' => $case->id,
+            'created_by' => $staff->id,
+            'title' => 'Pre-commencement procedural session',
+            'starts_at' => now()->addDay(),
+            'duration_minutes' => 60,
+            'channel' => 'in_person',
+            'status' => 'scheduled',
+        ]);
+
+        $this->actingAs($staff)
+            ->patchJson('/api/v1/admin/cases/'.$case->id.'/hearings/'.$hearing->id.'/status', [
+                'status' => 'completed',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'completed');
+
+        $this->assertDatabaseHas('mediation_cases', [
+            'id' => $case->id,
+            'status' => 'mediator_appointed',
+        ]);
+        $this->assertNull($case->fresh()->mediation_started_at);
+
+        $activeCase = $this->caseRecord($staff);
+        $activeCase->forceFill([
+            'status' => 'scheduled',
+            'registered_at' => now(),
+            'mediation_started_at' => now()->subHour(),
+        ])->save();
+
+        $cancelledHearing = \App\Models\CaseHearing::query()->create([
+            'mediation_case_id' => $activeCase->id,
+            'created_by' => $staff->id,
+            'title' => 'Mediation session',
+            'starts_at' => now()->addDay(),
+            'duration_minutes' => 60,
+            'channel' => 'video',
+            'status' => 'scheduled',
+        ]);
+
+        $this->patchJson('/api/v1/admin/cases/'.$activeCase->id.'/hearings/'.$cancelledHearing->id.'/status', [
+            'status' => 'cancelled',
+        ])->assertOk()->assertJsonPath('data.status', 'cancelled');
+
+        $this->assertDatabaseHas('mediation_cases', [
+            'id' => $activeCase->id,
+            'status' => 'under_mediation',
+        ]);
+    }
+
 }
