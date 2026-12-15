@@ -42,9 +42,11 @@ Create the first administrator from the API directory with `php artisan llca:cre
 - [x] Laravel API, validation, rate limits, MySQL migrations and CI MySQL 8.4 migration test.
 - [x] Staff MFA, inactive-account rejection, admin dashboard and searchable ADR/enquiry/fee-quote CRM.
 - [x] Secure case data model: organisations, parties, case memberships, consents, mediator conflict declarations and appointments, hearings, documents, invitations and outcomes.
-- [x] Single-use expiring invitations; MFA-gated case portal; per-case membership authorization.
+- [x] Single-use expiring invitations; fragment-based token delivery, no-store POST preview and MFA-gated portal.
+- [x] Case member revocation, including invalidating pending invitations and ending mediator appointments.
+- [x] Organisation register and case-party organisation linking.
 - [x] Case registration requires institutional consent evidence and every required party's consent.
-- [x] Mediator conflict declaration, appointment acceptance and hearing scheduling.
+- [x] Mediator conflict declaration, appointment acceptance, hearing scheduling and hearing completion/cancellation.
 - [x] Private malware-scan-gated file upload/download and case audit trail.
 - [x] Formal case outcome/closure workflow, including settlement-agreement evidence.
 - [x] Staff case-management UI and bilingual party/mediator portal.
