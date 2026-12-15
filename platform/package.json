@@ -1,0 +1,11 @@
+{
+  "name": "lobbying-and-law-platform",
+  "private": true,
+  "packageManager": "pnpm@12.8.1",
+  "scripts": {
+    "dev": "pnpm --filter @llca/web dev",
+    "build": "pnpm --filter @llca/web build",
+    "lint": "pnpm --filter @llca/web lint",
+    "typecheck": "pnpm --filter @llca/web typecheck"
+  }
+}

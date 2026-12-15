@@ -1,0 +1,18 @@
+import Link from "next/link";
+import type { Locale } from "@/lib/locale";
+import { copy } from "@/lib/locale";
+
+export default function SiteHeader({ locale }: { locale: Locale }) {
+  const t = copy[locale];
+  const other = locale === "en" ? "bn" : "en";
+  return <header className="site-header">
+    <Link className="brand" href={`/${locale}`} aria-label="Lobbying and The Law home">
+      <span className="brand-mark">L<span>&</span>L</span><span className="brand-copy"><strong>LOBBYING & THE LAW</strong><small>BANGLADESH COMPANY LIMITED</small></span>
+    </Link>
+    <nav className="main-nav" aria-label="Main navigation">
+      <Link href={`/${locale}`}>{t.home}</Link><Link href={`/${locale}/adr`}>{t.adr}</Link><Link href={`/${locale}/bank-recovery-adr`}>{t.bank}</Link>
+      <a href={`/${locale}#programmes`}>{t.programmes}</a><a href={`/${locale}#about`}>{t.about}</a><a href={`/${locale}#resources`}>{t.resources}</a><a href={`/${locale}#contact`}>{t.contact}</a>
+    </nav>
+    <div className="header-actions"><Link className="locale-switch" href={`/${other}`}>{locale === "en" ? "বাংলা" : "EN"}</Link><Link className="portal-link" href={`/${locale}/portal`}>{t.portal}</Link><Link className="button button-small" href={`/${locale}/apply`}>{t.apply} ↗</Link></div>
+  </header>;
+}
