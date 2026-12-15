@@ -46,7 +46,8 @@ Create the first administrator from the API directory with `php artisan llca:cre
 - [x] Case member revocation, including invalidating pending invitations and ending mediator appointments.
 - [x] Organisation register and case-party organisation linking.
 - [x] Case registration requires institutional consent evidence and every required party's consent.
-- [x] Mediator conflict declaration, appointment acceptance, hearing scheduling and hearing completion/cancellation.
+- [x] Mediator conflict declaration, appointment acceptance/decline, hearing scheduling and hearing completion/cancellation.
+- [x] Exact bilingual consent wording snapshot/version/hash is stored and viewable by the party and case manager.
 - [x] Private malware-scan-gated file upload/download and case audit trail.
 - [x] Formal case outcome/closure workflow, including settlement-agreement evidence.
 - [x] Staff case-management UI and bilingual party/mediator portal.
