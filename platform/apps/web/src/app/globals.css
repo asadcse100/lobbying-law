@@ -10,3 +10,30 @@
 @media(max-width:1120px){.main-nav{gap:12px;font-size:9px}.brand{min-width:180px}.header-actions{gap:9px}.hero-section{gap:32px}.hero-art{min-height:420px}.art-arch{min-height:300px}.arch-inner{height:280px}.process-step{padding:18px 12px}}
 @media(max-width:850px){.site-header{min-height:74px;padding:12px 5vw;flex-wrap:wrap}.main-nav{order:3;width:100%;overflow-x:auto;padding:5px 0 8px}.header-actions{margin-left:auto}.portal-link{display:none}.hero-section{grid-template-columns:1fr;padding:55px 6vw;min-height:0}.hero-art{min-height:350px}.art-arch{min-height:250px}.arch-inner{height:240px}.section-block{padding:62px 6vw}.section-heading{grid-template-columns:1fr;gap:12px}.programme-grid{grid-template-columns:1fr}.programme-card{min-height:195px}.bank-feature{grid-template-columns:1fr;padding:55px 6vw;gap:30px}.bank-feature-aside{max-width:400px}.process-steps{grid-template-columns:repeat(2,1fr)}.process-step:nth-child(2n){border-right:0}.process-step{border-bottom:1px solid #d7d1c5}.process-step:last-child{border-bottom:0}.about-strip,.closing-cta{padding:55px 6vw;align-items:flex-start;flex-direction:column}.footer-main{grid-template-columns:repeat(2,1fr);gap:27px}.inner-hero{padding:60px 6vw 45px}}
 @media(max-width:520px){.brand{min-width:0}.brand-copy strong{font-size:8px}.brand-copy small{font-size:6px}.header-actions{gap:8px}.header-actions .button{font-size:7px;padding:9px}.locale-switch{font-size:8px}.main-nav{gap:14px;font-size:8px}.hero-section h1,.inner-hero h1{font-size:43px}.hero-intro{font-size:11px}.hero-buttons{flex-direction:column;align-items:stretch}.hero-buttons .button{width:100%}.hero-art{min-height:300px;padding:16px}.art-arch{min-height:215px}.arch-inner{height:210px}.trust-band{padding:18px 6vw;flex-wrap:wrap}.trust-band>a{margin-left:50px}.trust-band strong{font-size:9px}.section-heading h2,.bank-feature h2{font-size:32px}.process-steps{grid-template-columns:1fr}.process-step{min-height:135px;border-right:0}.process-step h3{margin-top:17px}.footer-main{grid-template-columns:1fr}.footer-bottom{flex-direction:column}.closing-cta h2{font-size:32px}}
+
+
+/* Public intake forms */
+.form-section{display:grid;grid-template-columns:.62fr 1.38fr;gap:7vw;align-items:start}
+.form-intro h2{margin:13px 0 14px;font:500 clamp(30px,3vw,42px)/1.15 var(--serif);color:var(--navy)}
+.form-intro p{max-width:380px;color:var(--muted);font-size:11px;line-height:1.9}
+.request-form{display:grid;gap:17px;padding:30px;background:#fff;border:1px solid var(--line)}
+.request-form label{display:grid;gap:7px;font-size:10px;font-weight:700;color:var(--navy)}
+.request-form input,.request-form select,.request-form textarea{width:100%;min-height:43px;border:1px solid #d7dce0;background:#fbfcfc;padding:11px 12px;color:var(--ink);font:400 11px var(--sans);border-radius:0;outline:none}
+.request-form textarea{resize:vertical;min-height:110px}
+.request-form input:focus,.request-form select:focus,.request-form textarea:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(179,138,76,.12)}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.form-warning{padding:13px 15px;border-left:3px solid var(--gold);background:#f5f1e8;color:#6d6558;font-size:9px;line-height:1.8}
+.consent-check{display:flex!important;grid-template-columns:16px 1fr;align-items:start;gap:10px!important;font-weight:400!important;line-height:1.7}
+.consent-check input{width:15px;height:15px;min-height:15px;margin:2px 0 0;accent-color:var(--navy)}
+.request-form button:disabled{opacity:.55;cursor:wait}
+.form-error,.form-success{margin:0;padding:13px 15px;font-size:10px;line-height:1.7}
+.form-error{color:#922d2d;background:#fbefef;border:1px solid #edcaca}
+.form-success{display:grid;gap:5px;color:#1e5638;background:#edf6ef;border:1px solid #c8e3d0}
+.form-success small{color:#557461}
+.portal-notice{background:#f1eee6}
+.portal-panel{max-width:720px;padding:35px;background:#fff;border:1px solid var(--line)}
+.portal-panel h2{font:500 clamp(28px,3vw,40px)/1.15 var(--serif);color:var(--navy)}
+.portal-panel p{font-size:11px;line-height:1.9;color:var(--muted)}
+.portal-panel .button{margin-top:10px}
+@media(max-width:850px){.form-section{grid-template-columns:1fr;gap:25px}.form-intro p{max-width:650px}}
+@media(max-width:520px){.request-form{padding:18px}.form-grid{grid-template-columns:1fr}.form-section{padding-left:5vw;padding-right:5vw}}

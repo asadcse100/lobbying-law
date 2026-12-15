@@ -1,54 +1,65 @@
-# Laravel API
+# Laravel 13 ADR API
 
-This folder is the backend workstream. The Laravel application skeleton and API modules are the next implementation milestone.
+This is the backend application for the Lobbying and The Law platform.
 
-## Runtime
-- Laravel 13
-- PHP >= 8.3
-- MySQL 8
+## Requirements
+- PHP 8.3+
 - Composer 2
-- Redis-compatible queue/cache recommended for production
+- MySQL 8+
+- PHP extensions: Ctype, cURL, DOM, Fileinfo, Filter, Hash, Mbstring, OpenSSL, PCRE, PDO, PDO MySQL, Session, Tokenizer, XML
+- Node/pnpm are required separately for the Next.js web app.
 
-## Bootstrap
-From the repository root:
+## Install locally
 
-```bash
-cd platform/apps
-composer create-project laravel/laravel api "^13.0"
-cd api
-composer require laravel/sanctum
-php artisan install:api
+Create an empty MySQL database named \`lobbying_law_adr\`, then:
+
+\`\`\`bash
+cd platform/apps/api
+composer install
 cp .env.example .env
 php artisan key:generate
-```
+\`\`\`
 
-Configure a private MySQL database in `.env`. Never commit credentials or production secrets.
+Edit \`.env\` with your database username/password and confirm \`CORS_ALLOWED_ORIGINS=http://localhost:3000\`.
 
-## API conventions
-- Prefix routes with `/api/v1`.
-- Return consistent JSON envelopes and validation errors.
-- Public endpoints accept requests but never return case or borrower data.
-- Authenticate portal/admin routes; enforce organisation and case-level Policies for every resource.
-- Require MFA for portal and privileged accounts before production.
-- Store case documents on a private disk only.
-- Record security-sensitive actions in an append-only audit log.
+Run migrations and start the API:
 
-## Initial public endpoints
-- `POST /api/v1/public/enquiries`
-- `POST /api/v1/public/fee-quote-requests`
-- `POST /api/v1/public/adr-requests`
-- `GET /api/v1/public/resources`
+\`\`\`bash
+php artisan migrate
+php artisan serve --host=127.0.0.1 --port=8000
+\`\`\`
 
-An ADR request is an expression of interest only. Formal case commencement is blocked until screening and the required mutual written consent are recorded.
+Run tests:
 
-## Portal endpoints (Phase 2/3)
-- `POST /api/v1/auth/login`
-- `POST /api/v1/auth/logout`
-- `GET /api/v1/auth/me`
-- `POST /api/v1/auth/mfa/challenge`
-- `GET /api/v1/portal/cases`
-- `GET /api/v1/portal/cases/{case}`
-- `POST /api/v1/portal/cases/{case}/documents`
-- `GET /api/v1/portal/cases/{case}/events`
+\`\`\`bash
+composer test
+\`\`\`
 
-Every portal endpoint requires authentication, policy authorisation, organisation scoping and audit logging. Never rely on obscured URLs or frontend role checks.
+## Public API v1
+
+All public POST routes are limited to 10 requests per minute per IP. Validation errors use Laravel's standard 422 JSON response.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | \`/api/v1/public/enquiries\` | General contact enquiry |
+| POST | \`/api/v1/public/fee-quote-requests\` | ADR fee quotation request |
+| POST | \`/api/v1/public/adr-requests\` | Initial ADR expression of interest |
+
+Successful responses return a non-sequential public reference, not the submitted personal information.
+
+An ADR request is only an initial expression of interest. Contact consent is recorded separately from mediation consent. The application must not be treated as a registered mediation or case until screening and the required mutual written consent have been verified by authorised staff.
+
+## Production deployment checklist
+
+- Set \`APP_ENV=production\`, \`APP_DEBUG=false\`, a strong unique \`APP_KEY\` and production DB credentials.
+- Configure CORS with the exact HTTPS web origin; do not use wildcard origins with credentials.
+- Put the API behind HTTPS and Cloudflare WAF/rate limiting.
+- Keep MySQL private; do not expose port 3306 publicly.
+- Set \`SESSION_SECURE_COOKIE=true\`, an appropriate cookie domain, and secure Sanctum stateful domains when the authenticated portal is enabled.
+- Use managed secrets, encrypted backups and a tested database restore.
+- Store confidential case files in private object storage only. No document upload endpoint exists in this public intake release.
+- Do not expose debug pages, logs, database IDs, personal data or case documents in public responses.
+
+## Scope not yet enabled
+
+Admin CRM, authenticated login, organisation membership, role/permission management, MFA, mediator workspace, formal case registration, secure file exchange and hearing tracking are not active in this initial public-intake release. They must be implemented and security-tested before the portal is opened to users.
