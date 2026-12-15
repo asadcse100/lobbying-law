@@ -379,7 +379,7 @@ class AdminCaseController extends Controller
                     $message->to($email)->subject('LLCA secure case portal invitation — '.$case->reference);
                 },
             );
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             DB::transaction(function () use ($request, $result, $audit): void {
                 $invitation = PortalInvitation::query()->lockForUpdate()->find($result['invitation']->id);
                 $member = CaseMember::query()->lockForUpdate()->find($result['invitation']->case_member_id);
@@ -876,6 +876,75 @@ class AdminCaseController extends Controller
             'message' => 'Mediation commencement has been recorded.',
             'data' => $result,
         ]);
+    }
+
+
+    public function revokeMember(
+        Request $request,
+        MediationCase $case,
+        CaseMember $member,
+        CaseAuditRecorder $audit,
+    ): JsonResponse {
+        abort_unless($member->mediation_case_id === $case->id, 404);
+
+        if ($member->revoked_at) {
+            abort(409, 'This case membership has already been revoked.');
+        }
+
+        DB::transaction(function () use ($request, $case, $member, $audit): void {
+            $lockedMember = CaseMember::query()->lockForUpdate()->findOrFail($member->id);
+
+            if ($lockedMember->revoked_at) {
+                abort(409, 'This case membership has already been revoked.');
+            }
+
+            if ($lockedMember->membership_role === 'mediator') {
+                $appointment = MediatorAppointment::query()
+                    ->where('mediation_case_id', $case->id)
+                    ->where('mediator_user_id', $lockedMember->user_id)
+                    ->whereIn('status', ['proposed', 'accepted'])
+                    ->lockForUpdate()
+                    ->latest()
+                    ->first();
+
+                if ($appointment) {
+                    $appointment->forceFill([
+                        'status' => 'ended',
+                        'ended_at' => now(),
+                    ])->save();
+
+                    if (in_array($case->status, ['mediator_appointed', 'scheduled', 'under_mediation'], true)) {
+                        $before = ['status' => $case->status];
+                        $case->forceFill(['status' => 'mediator_selection'])->save();
+                        $audit->record($request, $case, 'mediator.appointment_ended', $before, [
+                            'appointment_id' => $appointment->id,
+                            'mediator_user_id' => $lockedMember->user_id,
+                            'reason' => 'case_membership_revoked',
+                        ]);
+                    }
+                }
+            }
+
+            PortalInvitation::query()
+                ->where('case_member_id', $lockedMember->id)
+                ->whereNull('accepted_at')
+                ->whereNull('revoked_at')
+                ->update(['revoked_at' => now()]);
+
+            $lockedMember->forceFill(['revoked_at' => now()])->save();
+
+            $audit->record($request, $case, 'case_member.revoked', [
+                'membership_role' => $lockedMember->membership_role,
+                'accepted_at' => $lockedMember->accepted_at?->toIso8601String(),
+                'revoked_at' => null,
+            ], [
+                'membership_role' => $lockedMember->membership_role,
+                'user_id' => $lockedMember->user_id,
+                'revoked_at' => $lockedMember->revoked_at?->toIso8601String(),
+            ]);
+        });
+
+        return response()->json(['message' => 'Case access has been revoked.']);
     }
 
 }
