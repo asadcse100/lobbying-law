@@ -63,6 +63,7 @@ Staff case-management requires an active account, MFA and a `super_admin`, `admi
 | POST | `/api/v1/admin/cases/{case}/institution-consent` | Record the institutional written-consent reference |
 | POST | `/api/v1/admin/cases/{case}/register` | Register after all evidence and consent gates pass |
 | POST | `/api/v1/admin/cases/{case}/mediator-appointments` | Propose a mediator after a no-conflict declaration |
+| POST | `/api/v1/admin/cases/{case}/commence` | Record commencement after accepted mediator appointment |
 | POST | `/api/v1/admin/cases/{case}/hearings` | Schedule after mediator acceptance |
 | PATCH | `/api/v1/admin/cases/{case}/hearings/{hearing}/status` | Complete or cancel a scheduled hearing |
 | POST | `/api/v1/admin/cases/{case}/documents` | Upload a scanned private document |
