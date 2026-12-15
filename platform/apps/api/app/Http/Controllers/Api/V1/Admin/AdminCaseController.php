@@ -683,7 +683,7 @@ class AdminCaseController extends Controller
             abort(503, 'Unable to calculate a secure document checksum.');
         }
 
-        $extension = strtolower($file->getClientOriginalExtension() ?: 'bin');
+        $extension = strtolower((string) ($file->guessExtension() ?: 'bin'));
         $storagePath = $file->storeAs(
             'case-documents/'.$case->id,
             Str::uuid()->toString().'.'.$extension,
