@@ -101,7 +101,7 @@ return new class extends Migration {
             $table->text('statement')->nullable();
             $table->timestamp('declared_at');
             $table->timestamps();
-            $table->unique(['mediation_case_id', 'mediator_user_id']);
+            $table->unique(['mediation_case_id', 'mediator_user_id'], 'mediator_case_user_unique');
         });
 
         Schema::create('mediator_appointments', function (Blueprint $table): void {
