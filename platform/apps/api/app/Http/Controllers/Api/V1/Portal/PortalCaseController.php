@@ -329,7 +329,7 @@ class PortalCaseController extends Controller
 
                 return $document;
             });
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             Storage::disk('local')->delete($path);
             report($exception);
             throw $exception;
