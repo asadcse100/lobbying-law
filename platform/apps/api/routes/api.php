@@ -75,6 +75,7 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/cases/{case}/consent', [PortalCaseController::class, 'submitConsent']);
             Route::post('/cases/{case}/conflict-declaration', [PortalCaseController::class, 'submitConflictDeclaration']);
             Route::post('/cases/{case}/appointment/accept', [PortalCaseController::class, 'acceptAppointment']);
+            Route::post('/cases/{case}/appointment/decline', [PortalCaseController::class, 'declineAppointment']);
             Route::post('/cases/{case}/documents', [PortalCaseController::class, 'uploadDocument']);
             Route::get('/cases/{case}/documents/{document}/download', [PortalCaseController::class, 'downloadDocument']);
         });
