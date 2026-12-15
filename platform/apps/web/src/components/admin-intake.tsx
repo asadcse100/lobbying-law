@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import { apiRequest } from "@/lib/api-client";
 
@@ -59,9 +59,7 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
     }
   }, [pageNumber, query, status]);
 
-  useEffect(() => { void load(); }, [load]);
-
-  async function searchSubmit(event: FormEvent<HTMLFormElement>) {
+  function searchSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPageNumber(1);
     setQuery(search.trim());
@@ -99,7 +97,7 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
   return <div className="admin-intake">
     <div className="dashboard-top">
       <div><span className="section-index">LLCA / INTAKE MANAGEMENT</span><h2>{bn ? "ADR intake queue" : "ADR intake queue"}</h2><p>{bn ? "প্রাথমিক অনুরোধের যাচাই ও পরবর্তী পদক্ষেপ পরিচালনা করুন।" : "Review initial requests and manage their screening status."}</p></div>
-      <span className="intake-total">{page?.total ?? "—"} {bn ? "টি রেকর্ড" : "records"}</span>
+      <div className="intake-heading-actions"><span className="intake-total">{page?.total ?? "—"} {bn ? "টি রেকর্ড" : "records"}</span><button className="button button-outline" type="button" onClick={() => void load()}>{bn ? "রিফ্রেশ" : "Refresh"} ↻</button></div>
     </div>
     <form className="intake-filters" onSubmit={searchSubmit}>
       <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={bn ? "Reference / applicant / organisation খুঁজুন" : "Search reference, applicant or organisation"} />
@@ -123,7 +121,7 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
             <td><span className="status-pill">{statusLabel(item.status)}</span><select aria-label={"Update status for " + item.reference} value={item.status} disabled={busyId === item.id} onChange={(event) => updateStatus(item.id, event.target.value)}>{allowedStatuses.map((value) => <option value={value} key={value}>{statusLabel(value)}</option>)}</select></td>
           </tr>)}
           {page && page.data.length === 0 && <tr><td colSpan={6}>{bn ? "কোনো রেকর্ড পাওয়া যায়নি।" : "No intake records found."}</td></tr>}
-          {!page && !error && <tr><td colSpan={6}>{bn ? "লোড হচ্ছে…" : "Loading intake queue…"}</td></tr>}
+          {!page && !error && <tr><td colSpan={6}>{bn ? "রেকর্ড দেখতে রিফ্রেশ চাপুন।" : "Select Refresh to load the intake queue."}</td></tr>}
         </tbody>
       </table>
     </div>
