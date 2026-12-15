@@ -60,6 +60,8 @@ class PortalCaseController extends Controller
             'reference' => $case->reference,
             'title' => $case->title,
             'status' => $case->status,
+            'registered_at' => $case->registered_at,
+            'mediation_started_at' => $case->mediation_started_at,
             'membership_role' => $member->membership_role,
             'summary' => $mediatorPending ? null : $case->summary,
             'dispute_category' => $case->dispute_category,
