@@ -69,7 +69,7 @@ class PortalCaseController extends Controller
                 ? $case->consents()->where('case_party_id', $member->case_party_id)->latest('signed_at')->first(['decision', 'terms_version', 'signed_at'])
                 : null,
             'hearings' => $this->visibleHearings($case),
-            'documents' => $mediatorPending ? [] : $this->visibleDocuments($case),
+            'documents' => ! $case->registered_at || $mediatorPending ? [] : $this->visibleDocuments($case),
             'mediator_conflict_declared' => $member->membership_role === 'mediator'
                 ? MediatorConflictDeclaration::query()->where('mediation_case_id', $case->id)->where('mediator_user_id', $request->user()->id)->exists()
                 : null,
@@ -249,8 +249,12 @@ class PortalCaseController extends Controller
         $member = $this->memberFor($case, $request);
         $this->assertMediatorAppointedForSensitiveAccess($case, $member);
 
-        if (in_array($case->status, ['closed', 'withdrawn'], true)) {
-            abort(409, 'Documents cannot be uploaded to a closed or withdrawn case.');
+        if (! $case->registered_at) {
+            abort(409, 'Case documents become available after formal case registration.');
+        }
+
+        if (in_array($case->status, ['settled', 'closed', 'withdrawn'], true)) {
+            abort(409, 'Documents cannot be uploaded to a closed case.');
         }
 
         $data = $request->validate([
@@ -334,6 +338,10 @@ class PortalCaseController extends Controller
         abort_unless($document->mediation_case_id === $case->id, 404);
         $member = $this->memberFor($case, $request);
         $this->assertMediatorAppointedForSensitiveAccess($case, $member);
+
+        if (! $case->registered_at) {
+            abort(404, 'Documents are unavailable before case registration.');
+        }
 
         if ($document->visibility === 'staff_only' && ! in_array($request->user()->role, ['super_admin', 'admin', 'case_manager'], true)) {
             abort(404);
