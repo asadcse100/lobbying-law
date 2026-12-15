@@ -19,16 +19,17 @@ export async function apiRequest<T>(
   }
 
   const token = xsrfToken();
+  const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
   const response = await fetch(apiBase + path, {
     method: options.method ?? "GET",
     credentials: "include",
     headers: {
       Accept: "application/json",
       "X-Requested-With": "XMLHttpRequest",
-      ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...(options.body && !isFormData ? { "Content-Type": "application/json" } : {}),
       ...(token ? { "X-XSRF-TOKEN": token } : {}),
     },
-    ...(options.body ? { body: JSON.stringify(options.body) } : {}),
+    ...(options.body ? { body: isFormData ? options.body as FormData : JSON.stringify(options.body) } : {}),
   });
 
   if (response.status === 204) return (options.twoFactorChallenge ? { two_factor: true } : {}) as T;
@@ -42,4 +43,8 @@ export async function apiRequest<T>(
   }
 
   return payload as T;
+}
+
+export function apiUrl(path: string): string {
+  return apiBase + path;
 }
