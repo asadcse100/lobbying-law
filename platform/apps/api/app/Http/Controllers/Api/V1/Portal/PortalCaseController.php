@@ -128,6 +128,7 @@ class PortalCaseController extends Controller
             'decision' => $data['decision'],
             'terms_version' => $termsVersion,
             'terms_sha256' => hash('sha256', $termsSnapshot),
+            'terms_snapshot' => $termsSnapshot,
             'signature_method' => 'authenticated_portal',
             'ip_address' => $request->ip(),
             'user_agent' => substr((string) $request->userAgent(), 0, 500),
