@@ -190,6 +190,25 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
     }
   }
 
+
+  async function revokeMember(memberId: number) {
+    if (!activeId || !window.confirm(bn ? "এই কেসে সদস্যের প্রবেশাধিকার প্রত্যাহার করবেন?" : "Revoke this member's access to the case?")) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await apiRequest("/api/v1/admin/cases/" + activeId + "/members/" + memberId, {
+        method: "DELETE",
+        body: {},
+        csrf: true,
+      });
+      setNotice(bn ? "কেসের প্রবেশাধিকার প্রত্যাহার করা হয়েছে।" : "Case access has been revoked.");
+      await refreshCase();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to revoke case access.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function recordInstitutionConsent(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!activeId) return;
@@ -451,7 +470,10 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
             <div className="admin-case-member-list">
               {detail.members.map((member) => <div key={member.id}>
                 <span><strong>{member.name}</strong><small>{member.email} · {stateLabel(member.role)}</small></span>
-                <span>{member.revoked_at ? (bn ? "প্রত্যাহার" : "Revoked") : member.accepted_at ? (bn ? "গ্রহণ করেছেন" : "Accepted") : (bn ? "অপেক্ষমাণ" : "Pending")}</span>
+                <span className="admin-case-member-actions">
+                  {member.revoked_at ? (bn ? "প্রত্যাহার" : "Revoked") : member.accepted_at ? (bn ? "গ্রহণ করেছেন" : "Accepted") : (bn ? "অপেক্ষমাণ" : "Pending")}
+                  {!member.revoked_at && <button className="text-link" type="button" disabled={busy} onClick={() => void revokeMember(member.id)}>{bn ? "প্রবেশাধিকার প্রত্যাহার" : "Revoke access"}</button>}
+                </span>
               </div>)}
             </div>
           </section>
