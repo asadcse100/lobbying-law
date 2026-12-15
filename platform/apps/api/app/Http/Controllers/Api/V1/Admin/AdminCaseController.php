@@ -561,6 +561,10 @@ class AdminCaseController extends Controller
             'visibility' => ['nullable', Rule::in(['case_members', 'staff_only'])],
         ]);
 
+        if (in_array($case->status, ['closed', 'withdrawn'], true)) {
+            abort(409, 'Documents cannot be uploaded to a closed or withdrawn case.');
+        }
+
         $file = $data['document'];
         $scan = $scanner->scan($file->getRealPath());
 
@@ -573,6 +577,11 @@ class AdminCaseController extends Controller
             abort($scan === 'infected' ? 422 : 503, $scan === 'infected'
                 ? 'The uploaded file failed malware scanning and was not stored.'
                 : 'Malware scanning is unavailable. The file was not stored.');
+        }
+
+        $sha256 = hash_file('sha256', $file->getRealPath());
+        if ($sha256 === false) {
+            abort(503, 'Unable to calculate a secure document checksum.');
         }
 
         $extension = strtolower($file->getClientOriginalExtension() ?: 'bin');
@@ -596,7 +605,7 @@ class AdminCaseController extends Controller
             'storage_path' => $storagePath,
             'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
             'size_bytes' => $file->getSize(),
-            'sha256' => hash_file('sha256', $file->getRealPath()),
+            'sha256' => $sha256,
             'document_type' => $data['document_type'] ?? 'supporting',
             'visibility' => $data['visibility'] ?? 'case_members',
             'scan_status' => 'clean',
@@ -650,7 +659,7 @@ class AdminCaseController extends Controller
     {
         $events = \App\Models\AdminAuditLog::query()
             ->with('user:id,name,email')
-            ->where('subject_type', MediationCase::class)
+            ->where('subject_type', class_basename(MediationCase::class))
             ->where('subject_id', $case->id)
             ->latest('created_at')
             ->limit(100)
