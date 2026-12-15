@@ -274,6 +274,11 @@ class PortalCaseController extends Controller
             abort(503, 'Malware scanning is unavailable. The file was not stored; contact the system administrator.');
         }
 
+        $sha256 = hash_file('sha256', $file->getRealPath());
+        if ($sha256 === false) {
+            abort(503, 'Unable to calculate a secure document checksum.');
+        }
+
         $extension = strtolower($file->getClientOriginalExtension() ?: 'bin');
         $path = $file->storeAs(
             'case-documents/'.$case->id,
@@ -298,7 +303,7 @@ class PortalCaseController extends Controller
             'storage_path' => $path,
             'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
             'size_bytes' => $file->getSize(),
-            'sha256' => hash_file('sha256', $file->getRealPath()),
+            'sha256' => $sha256,
             'document_type' => $data['document_type'] ?? 'supporting',
             'visibility' => $staffOnly ? 'staff_only' : 'case_members',
             'scan_status' => 'clean',
