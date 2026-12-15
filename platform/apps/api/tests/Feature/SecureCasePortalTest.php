@@ -176,6 +176,20 @@ class SecureCasePortalTest extends TestCase
             ])
             ->assertOk();
 
+        CaseDocument::query()->create([
+            'mediation_case_id' => $case->id,
+            'uploaded_by' => $staff->id,
+            'original_filename' => 'institution-consent.pdf',
+            'storage_path' => 'case-documents/'.$case->id.'/institution-consent.pdf',
+            'mime_type' => 'application/pdf',
+            'size_bytes' => 1024,
+            'sha256' => hash('sha256', 'institution consent'),
+            'document_type' => 'institution_consent',
+            'visibility' => 'staff_only',
+            'scan_status' => 'clean',
+            'scanned_at' => now(),
+        ]);
+
         CaseConsent::query()->create([
             'mediation_case_id' => $case->id,
             'case_party_id' => $borrowerParty->id,
