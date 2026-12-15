@@ -283,7 +283,21 @@ class SecureCasePortalTest extends TestCase
         $staff = $this->staff();
         $mediator = $this->portalUser('mediator@example.test', 'mediator');
         $case = $this->caseRecord($staff);
+        $case->forceFill(['status' => 'registered', 'registered_at' => now()])->save();
         $this->acceptedMember($case, $mediator, 'mediator');
+        CaseDocument::query()->create([
+            'mediation_case_id' => $case->id,
+            'uploaded_by' => $staff->id,
+            'original_filename' => 'confidential.pdf',
+            'storage_path' => 'case-documents/'.$case->id.'/confidential.pdf',
+            'mime_type' => 'application/pdf',
+            'size_bytes' => 100,
+            'sha256' => hash('sha256', 'confidential'),
+            'document_type' => 'supporting',
+            'visibility' => 'case_members',
+            'scan_status' => 'clean',
+            'scanned_at' => now(),
+        ]);
 
         $this->actingAs($mediator)->getJson('/api/v1/portal/cases/'.$case->id)
             ->assertOk()
@@ -293,8 +307,6 @@ class SecureCasePortalTest extends TestCase
         $this->postJson('/api/v1/portal/cases/'.$case->id.'/conflict-declaration', [
             'declaration' => 'no_conflict',
         ])->assertStatus(409);
-
-        $case->forceFill(['status' => 'registered', 'registered_at' => now()])->save();
 
         $this->postJson('/api/v1/portal/cases/'.$case->id.'/conflict-declaration', [
             'declaration' => 'no_conflict',
@@ -307,6 +319,7 @@ class SecureCasePortalTest extends TestCase
         $staff = $this->staff();
         $borrower = $this->portalUser();
         $case = $this->caseRecord($staff);
+        $case->forceFill(['status' => 'registered', 'registered_at' => now()])->save();
         $this->acceptedMember($case, $borrower, 'borrower');
 
         $this->mock(ClamAvDocumentScanner::class, function ($mock): void {
@@ -335,6 +348,7 @@ class SecureCasePortalTest extends TestCase
         $staff = $this->staff();
         $borrower = $this->portalUser();
         $case = $this->caseRecord($staff);
+        $case->forceFill(['status' => 'registered', 'registered_at' => now()])->save();
         $this->acceptedMember($case, $borrower, 'borrower');
 
         $this->mock(ClamAvDocumentScanner::class, function ($mock): void {
