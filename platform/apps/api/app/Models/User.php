@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
@@ -29,5 +31,27 @@ class User extends Authenticatable
             'is_active' => 'boolean',
             'two_factor_confirmed_at' => 'immutable_datetime',
         ];
+    }
+
+    public function caseMemberships(): HasMany
+    {
+        return $this->hasMany(CaseMember::class);
+    }
+
+    public function organizations(): BelongsToMany
+    {
+        return $this->belongsToMany(Organization::class)
+            ->withPivot(['membership_role', 'accepted_at', 'revoked_at'])
+            ->withTimestamps();
+    }
+
+    public function mediatorConflictDeclarations(): HasMany
+    {
+        return $this->hasMany(MediatorConflictDeclaration::class, 'mediator_user_id');
+    }
+
+    public function mediatorAppointments(): HasMany
+    {
+        return $this->hasMany(MediatorAppointment::class, 'mediator_user_id');
     }
 }
