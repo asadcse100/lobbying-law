@@ -13,6 +13,7 @@ type CaseSummary = {
   status: string;
   membership_role: string;
   registered_at: string | null;
+  mediation_started_at: string | null;
 };
 
 type Consent = { decision: string; terms_version: string; signed_at: string } | null;
@@ -293,6 +294,7 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
                 <span className="section-index">{detail.reference}</span>
                 <h3>{detail.title}</h3>
                 <span className="status-pill">{statusLabel(detail.status)}</span>
+                {detail.mediation_started_at && <small className="portal-muted">{bn ? "মধ্যস্থতা শুরু" : "Mediation commenced"}: {new Date(detail.mediation_started_at).toLocaleString(bn ? "bn-BD" : "en-GB")}</small>}
               </div>
               <span className="portal-role">{roleLabel(detail.membership_role)}</span>
             </div>
