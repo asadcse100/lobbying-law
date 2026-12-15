@@ -44,6 +44,7 @@ type PortalDetail = CaseSummary & {
   documents: Document[];
   mediator_conflict_declared: boolean | null;
   mediator_appointment_status: string | null;
+  outcome: { outcome_type: string; outcome_summary: string; agreement_reference: string | null; closed_at: string } | null;
 };
 
 export default function PortalWorkspace({ locale }: { locale: Locale }) {
@@ -352,6 +353,14 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
               </div>
             )}
 
+            {detail.outcome && <div className="portal-action-panel">
+              <h4>{bn ? "কেসের ফলাফল" : "Case outcome"}</h4>
+              <strong>{statusLabel(detail.outcome.outcome_type)}</strong>
+              <p>{detail.outcome.outcome_summary}</p>
+              {detail.outcome.agreement_reference && <small>{bn ? "সমঝোতা চুক্তির reference" : "Settlement agreement reference"}: {detail.outcome.agreement_reference}</small>}
+              <small>{bn ? "সমাপ্তির তারিখ" : "Closed"}: {new Date(detail.outcome.closed_at).toLocaleString(bn ? "bn-BD" : "en-GB")}</small>
+            </div>}
+
             {detail.hearings.length > 0 && <div className="portal-section">
               <h4>{bn ? "শুনানি ও সেশন" : "Hearings and sessions"}</h4>
               <div className="portal-record-list">
@@ -382,6 +391,7 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
                   <option value="supporting">{bn ? "সহায়ক নথি" : "Supporting document"}</option>
                   <option value="submission">{bn ? "লিখিত উপস্থাপনা" : "Submission"}</option>
                   <option value="correspondence">{bn ? "যোগাযোগ" : "Correspondence"}</option>
+                  <option value="settlement_agreement">{bn ? "সমঝোতা চুক্তি" : "Settlement agreement"}</option>
                   <option value="other">{bn ? "অন্যান্য" : "Other"}</option>
                 </select>
                 {fileName && <small>{fileName}</small>}
