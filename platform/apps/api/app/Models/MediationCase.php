@@ -49,6 +49,11 @@ class MediationCase extends Model
         return $this->hasMany(MediatorAppointment::class);
     }
 
+    public function conflictDeclarations(): HasMany
+    {
+        return $this->hasMany(MediatorConflictDeclaration::class);
+    }
+
     public function hearings(): HasMany
     {
         return $this->hasMany(CaseHearing::class);
