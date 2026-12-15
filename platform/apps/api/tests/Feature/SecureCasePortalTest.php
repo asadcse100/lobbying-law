@@ -176,6 +176,10 @@ class SecureCasePortalTest extends TestCase
             ])
             ->assertOk();
 
+        $this->postJson('/api/v1/admin/cases/'.$case->id.'/register')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['institution_consent_evidence']);
+
         CaseDocument::query()->create([
             'mediation_case_id' => $case->id,
             'uploaded_by' => $staff->id,
@@ -267,6 +271,11 @@ class SecureCasePortalTest extends TestCase
 
         $this->postJson('/api/v1/portal/invitations/accept', ['token' => $token])->assertNotFound();
         $this->assertNotNull($invitation->fresh()->accepted_at);
+        $this->assertDatabaseHas('admin_audit_logs', [
+            'action' => 'portal_invitation.accepted',
+            'subject_type' => 'MediationCase',
+            'subject_id' => $case->id,
+        ]);
     }
 
     public function test_mediator_cannot_see_case_summary_or_documents_before_appointment_acceptance(): void
@@ -364,4 +373,56 @@ class SecureCasePortalTest extends TestCase
             'subject_id' => $case->id,
         ]);
     }
+
+    public function test_settled_outcome_requires_clean_agreement_document_and_closes_case(): void
+    {
+        $staff = $this->staff();
+        $case = $this->caseRecord($staff);
+        $case->forceFill(['status' => 'registered', 'registered_at' => now()])->save();
+
+        $this->actingAs($staff)
+            ->postJson('/api/v1/admin/cases/'.$case->id.'/outcome', [
+                'outcome_type' => 'settled',
+                'outcome_summary' => 'The parties recorded a full settlement on mutually accepted terms.',
+                'agreement_reference' => 'SETTLEMENT-2026-001',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['agreement_reference']);
+
+        CaseDocument::query()->create([
+            'mediation_case_id' => $case->id,
+            'uploaded_by' => $staff->id,
+            'original_filename' => 'settlement-agreement.pdf',
+            'storage_path' => 'case-documents/'.$case->id.'/settlement-agreement.pdf',
+            'mime_type' => 'application/pdf',
+            'size_bytes' => 2048,
+            'sha256' => hash('sha256', 'signed settlement agreement'),
+            'document_type' => 'settlement_agreement',
+            'visibility' => 'case_members',
+            'scan_status' => 'clean',
+            'scanned_at' => now(),
+        ]);
+
+        $this->postJson('/api/v1/admin/cases/'.$case->id.'/outcome', [
+            'outcome_type' => 'settled',
+            'outcome_summary' => 'The parties recorded a full settlement on mutually accepted terms.',
+            'agreement_reference' => 'SETTLEMENT-2026-001',
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'settled');
+
+        $this->assertDatabaseHas('mediation_cases', ['id' => $case->id, 'status' => 'settled']);
+        $this->assertDatabaseHas('case_outcomes', [
+            'mediation_case_id' => $case->id,
+            'outcome_type' => 'settled',
+            'agreement_reference' => 'SETTLEMENT-2026-001',
+        ]);
+
+        $this->postJson('/api/v1/admin/cases/'.$case->id.'/outcome', [
+            'outcome_type' => 'settled',
+            'outcome_summary' => 'The parties recorded a full settlement on mutually accepted terms.',
+            'agreement_reference' => 'SETTLEMENT-2026-001',
+        ])->assertStatus(409);
+    }
+
 }
