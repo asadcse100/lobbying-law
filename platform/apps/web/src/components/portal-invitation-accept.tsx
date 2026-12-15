@@ -1,17 +1,31 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/lib/locale";
 import { apiRequest } from "@/lib/api-client";
 
 type Preview = { name: string; email: string; case_reference: string; password_required: boolean; expires_at: string };
 
-export default function PortalInvitationAccept({ locale, token }: { locale: Locale; token: string }) {
+function subscribeToInvitationHash(callback: () => void): () => void {
+  window.addEventListener("hashchange", callback);
+  return () => window.removeEventListener("hashchange", callback);
+}
+
+function invitationTokenSnapshot(): string {
+  return new URLSearchParams(window.location.hash.slice(1)).get("token") ?? "";
+}
+
+function invitationTokenServerSnapshot(): string {
+  return "";
+}
+
+export default function PortalInvitationAccept({ locale }: { locale: Locale }) {
   const bn = locale === "bn";
   const router = useRouter();
+  const token = useSyncExternalStore(subscribeToInvitationHash, invitationTokenSnapshot, invitationTokenServerSnapshot);
   const [preview, setPreview] = useState<Preview | null>(null);
-  const [loading, setLoading] = useState(Boolean(token));
+  const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [accepted, setAccepted] = useState(false);
@@ -19,7 +33,11 @@ export default function PortalInvitationAccept({ locale, token }: { locale: Loca
   useEffect(() => {
     if (!token) return;
     let active = true;
-    apiRequest<{ data: Preview }>("/api/v1/portal/invitations/preview?token=" + encodeURIComponent(token))
+    setLoading(true);
+    apiRequest<{ data: Preview }>("/api/v1/portal/invitations/preview", {
+      method: "POST",
+      body: { token },
+    })
       .then((result) => { if (active) setPreview(result.data); })
       .catch((caught) => { if (active) setError(caught instanceof Error ? caught.message : "Invitation unavailable."); })
       .finally(() => { if (active) setLoading(false); });
@@ -42,6 +60,7 @@ export default function PortalInvitationAccept({ locale, token }: { locale: Loca
         body: { token, ...(preview?.password_required ? { password, password_confirmation: confirmation } : {}) },
         csrf: true,
       });
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
       setAccepted(true);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Unable to accept invitation.");
@@ -49,7 +68,6 @@ export default function PortalInvitationAccept({ locale, token }: { locale: Loca
   }
 
   if (!token) return <div className="auth-card"><p className="form-error">{bn ? "আমন্ত্রণ লিংকটি অসম্পূর্ণ।" : "Invitation link is incomplete."}</p></div>;
-  if (!token) return <div className="auth-card"><p className="form-error">{bn ? "আমন্ত্রণ লিংকটি অসম্পূর্ণ।" : "The invitation link is incomplete."}</p></div>;
   if (loading) return <div className="auth-card"><p>{bn ? "আমন্ত্রণ যাচাই হচ্ছে…" : "Verifying invitation…"}</p></div>;
   if (accepted) return <div className="auth-card">
     <span className="section-index">INVITATION ACCEPTED</span>
