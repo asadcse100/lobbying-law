@@ -173,6 +173,26 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
     }
   }
 
+
+  async function declineAppointment() {
+    if (!activeId || !window.confirm(bn ? "এই মধ্যস্থতা নিয়োগ প্রস্তাব প্রত্যাখ্যান করবেন?" : "Decline this mediator appointment proposal?")) return;
+    setBusy(true);
+    setError("");
+    try {
+      await apiRequest("/api/v1/portal/cases/" + activeId + "/appointment/decline", {
+        method: "POST",
+        body: {},
+        csrf: true,
+      });
+      setNotice(bn ? "প্রস্তাব প্রত্যাখ্যান করা হয়েছে। কেস থেকে আপনার প্রবেশাধিকার বন্ধ হয়েছে।" : "The proposal was declined and your access to this case has ended.");
+      await loadCases();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to decline the appointment.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function uploadDocument(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!activeId) return;
@@ -351,7 +371,10 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
               <div className="portal-action-panel">
                 <h4>{bn ? "মধ্যস্থতাকারী নিয়োগ প্রস্তাব" : "Mediator appointment proposal"}</h4>
                 <p>{bn ? "আপনার no-conflict declaration-এর পর LLCA আপনাকে নিয়োগের প্রস্তাব দিয়েছে। নিয়োগ গ্রহণ করলে কেসের অনুমোদিত তথ্য ও নথিতে প্রবেশাধিকার পাবেন।" : "LLCA has proposed your appointment after your no-conflict declaration. Accepting confirms the appointment and enables the appropriate case access."}</p>
-                <button className="button" type="button" disabled={busy} onClick={() => void acceptAppointment()}>{bn ? "নিয়োগ গ্রহণ করুন" : "Accept appointment"} ↗</button>
+                <div className="portal-actions">
+                  <button className="button" type="button" disabled={busy} onClick={() => void acceptAppointment()}>{bn ? "নিয়োগ গ্রহণ করুন" : "Accept appointment"} ↗</button>
+                  <button className="button button-outline" type="button" disabled={busy} onClick={() => void declineAppointment()}>{bn ? "প্রস্তাব প্রত্যাখ্যান" : "Decline proposal"}</button>
+                </div>
               </div>
             )}
 
