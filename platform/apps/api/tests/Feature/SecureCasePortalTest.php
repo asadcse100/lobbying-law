@@ -257,9 +257,12 @@ class SecureCasePortalTest extends TestCase
             'expires_at' => now()->addHours(72),
         ]);
 
-        $this->getJson('/api/v1/portal/invitations/preview?token='.$token)
+        $preview = $this->postJson('/api/v1/portal/invitations/preview', ['token' => $token])
             ->assertOk()
             ->assertJsonPath('data.password_required', true);
+
+        $preview->assertHeader('Cache-Control', 'no-store, private, max-age=0')
+            ->assertHeader('Referrer-Policy', 'no-referrer');
 
         $this->postJson('/api/v1/portal/invitations/accept', [
             'token' => $token,
@@ -551,7 +554,7 @@ class SecureCasePortalTest extends TestCase
             ->assertCreated();
 
         $this->assertNotNull($oldInvitation->fresh()->revoked_at);
-        $this->getJson('/api/v1/portal/invitations/preview?token='.$oldToken)->assertNotFound();
+        $this->postJson('/api/v1/portal/invitations/preview', ['token' => $oldToken])->assertNotFound();
         $this->assertDatabaseHas('case_members', [
             'id' => $member->id,
             'revoked_at' => null,
