@@ -78,4 +78,13 @@ jobs:
           DB_PASSWORD: llca_ci_password
         run: php artisan migrate --force
       - name: Run feature tests
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: lobbying_law_adr
+          DB_USERNAME: llca_ci
+          DB_PASSWORD: llca_ci_password
         run: composer test
