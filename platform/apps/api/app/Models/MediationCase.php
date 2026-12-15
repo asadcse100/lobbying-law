@@ -12,7 +12,7 @@ class MediationCase extends Model
         'reference', 'adr_request_id', 'title', 'summary', 'dispute_category',
         'claim_amount_band', 'status', 'confidentiality_level',
         'institution_consent_at', 'institution_consent_by',
-        'institution_consent_reference', 'created_by', 'registered_at', 'closed_at',
+        'institution_consent_reference', 'created_by', 'registered_at', 'mediation_started_at', 'closed_at',
     ];
 
     protected function casts(): array
@@ -20,6 +20,7 @@ class MediationCase extends Model
         return [
             'institution_consent_at' => 'immutable_datetime',
             'registered_at' => 'immutable_datetime',
+            'mediation_started_at' => 'immutable_datetime',
             'closed_at' => 'immutable_datetime',
         ];
     }
