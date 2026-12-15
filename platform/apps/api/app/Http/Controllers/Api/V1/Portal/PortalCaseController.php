@@ -341,7 +341,7 @@ class PortalCaseController extends Controller
             abort(503, 'Unable to calculate a secure document checksum.');
         }
 
-        $extension = strtolower($file->getClientOriginalExtension() ?: 'bin');
+        $extension = strtolower((string) ($file->guessExtension() ?: 'bin'));
         $path = $file->storeAs(
             'case-documents/'.$case->id,
             Str::uuid()->toString().'.'.$extension,
