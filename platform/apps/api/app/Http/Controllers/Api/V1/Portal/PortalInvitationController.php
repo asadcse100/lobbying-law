@@ -47,6 +47,17 @@ class PortalInvitationController extends Controller
             $member = CaseMember::query()->lockForUpdate()->findOrFail($locked->case_member_id);
             $user = User::query()->lockForUpdate()->findOrFail($member->user_id);
 
+            if (
+                $locked->accepted_at
+                || $locked->revoked_at
+                || $locked->expires_at->isPast()
+                || $member->revoked_at
+            ) {
+                throw ValidationException::withMessages([
+                    'token' => ['This invitation is expired, revoked or already used.'],
+                ]);
+            }
+
             if (! $user->is_active) {
                 if (empty($validated['password'])) {
                     throw ValidationException::withMessages([
