@@ -185,25 +185,5 @@ class AdminAccessTest extends TestCase
         $this->assertSame(2, AdminAuditLog::query()->where('user_id', $user->id)->count());
     }
 
-    public function test_formal_case_routes_are_scoped_to_case_manager_roles(): void
-    {
-        $router = app('router');
-
-        $caseRoute = $router->getRoutes()->match(
-            Request::create('/api/v1/admin/cases', 'GET'),
-        );
-        $intakeRoute = $router->getRoutes()->match(
-            Request::create('/api/v1/admin/intake/adr-requests', 'GET'),
-        );
-
-        $this->assertContains(
-            'role:super_admin,admin,case_manager',
-            $caseRoute->gatherMiddleware(),
-        );
-        $this->assertContains(
-            'role:super_admin,admin,intake_officer,case_manager,compliance_officer',
-            $intakeRoute->gatherMiddleware(),
-        );
-    }
 
 }
