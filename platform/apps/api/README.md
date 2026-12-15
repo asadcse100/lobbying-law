@@ -44,7 +44,9 @@ Fortify handles sign-in, login/MFA throttling, authenticator enrolment and two-f
 
 - `POST /api/v1/auth/login`, `POST /api/v1/auth/two-factor-challenge`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`.
 - MFA endpoints: `POST /api/v1/auth/user/confirm-password`, `POST /api/v1/auth/user/two-factor-authentication`, `GET /api/v1/auth/user/two-factor-qr-code`, `GET /api/v1/auth/user/two-factor-recovery-codes`, `POST /api/v1/auth/confirmed-two-factor-authentication`.
-- Invitation endpoints: `GET /api/v1/portal/invitations/preview?token=...`, `POST /api/v1/portal/invitations/accept`.
+- Invitation endpoints: `POST /api/v1/portal/invitations/preview` (token in the JSON body), `POST /api/v1/portal/invitations/accept`.
+- The emailed invitation token is placed in the browser URL fragment (`#token=...`), not the query string or page path. The page reads it client-side and removes the fragment after acceptance; preview responses are no-store.
+- If SMTP delivery throws an error, the invitation and pending case membership are revoked and a delivery-failure audit event is written.
 
 There is no public staff registration. Provision the first administrator using `php artisan llca:create-admin`. Invited case users include bank representatives, finance-company representatives, borrowers, authorised representatives and mediators. Invitations use random tokens hashed at rest, expire after 72 hours and are single-use. Re-inviting a revoked member revokes unused prior tokens; token state is checked again under a database row lock during acceptance. Acceptance does not itself enable case access: the user must sign in and complete MFA.
 
@@ -60,12 +62,13 @@ Staff case-management requires an active account, MFA and a `super_admin`, `admi
 | GET / POST | `/api/v1/admin/cases` | List cases or create a draft from eligible ADR intake |
 | GET | `/api/v1/admin/cases/{case}` | Case detail including parties, consents, members, mediator, hearings, documents and outcome |
 | POST | `/api/v1/admin/cases/{case}/invitations` | Invite a party or mediator |
+| DELETE | `/api/v1/admin/cases/{case}/members/{member}` | Revoke a member's access and any unused invitation token |
 | POST | `/api/v1/admin/cases/{case}/institution-consent` | Record the institutional written-consent reference |
 | POST | `/api/v1/admin/cases/{case}/register` | Register after all evidence and consent gates pass |
 | POST | `/api/v1/admin/cases/{case}/mediator-appointments` | Propose a mediator after a no-conflict declaration |
 | POST | `/api/v1/admin/cases/{case}/commence` | Record commencement after accepted mediator appointment |
 | POST | `/api/v1/admin/cases/{case}/hearings` | Schedule after mediator acceptance |
-| PATCH | `/api/v1/admin/cases/{case}/hearings/{hearing}/status` | Complete or cancel a scheduled hearing |
+| PATCH | `/api/v1/admin/cases/{case}/hearings/{hearing}/status` | Complete or cancel a scheduled hearing; reconcile case status after the last scheduled hearing |
 | POST | `/api/v1/admin/cases/{case}/documents` | Upload a scanned private document |
 | GET | `/api/v1/admin/cases/{case}/documents/{document}/download` | Authenticated staff download |
 | GET | `/api/v1/admin/cases/{case}/audit` | Latest 100 audit events |
@@ -73,7 +76,7 @@ Staff case-management requires an active account, MFA and a `super_admin`, `admi
 
 A case can be created only from an ADR intake in `awaiting_mutual_consent`; one intake can be converted once. Registration requires (1) an institution consent reference, (2) a clean-scanned staff-only institutional consent evidence file, (3) at least two consent-required parties, and (4) each required party's latest authenticated mediation consent to be `granted`. Registration does not commence mediation.
 
-A mediator must accept a case invitation, submit an immutable no-conflict declaration, be proposed by a case manager and accept the appointment. A declared conflict revokes that mediator's case membership. Hearing scheduling requires an accepted mediator appointment.
+A case manager can revoke any case membership. Revoking a pending member invalidates unused invitation tokens immediately; revoking an appointed mediator ends that appointment and returns the case to mediator selection. A mediator must accept a case invitation, submit an immutable no-conflict declaration, be proposed by a case manager and accept the appointment. A declared conflict revokes that mediator's case membership. Hearing scheduling requires an accepted mediator appointment.
 
 A `settled` or `partially_settled` outcome requires a clean-scanned settlement-agreement document and reference. Other outcomes can record `not_settled`, `withdrawn` or `other`. Outcome and status changes are audited; closed cases cannot be reopened through the current API.
 
