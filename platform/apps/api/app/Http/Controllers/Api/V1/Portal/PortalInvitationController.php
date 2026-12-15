@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Portal;
 
 use App\Http\Controllers\Controller;
 use App\Models\CaseMember;
+use App\Services\CaseAuditRecorder;
 use App\Models\PortalInvitation;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -32,7 +33,7 @@ class PortalInvitationController extends Controller
         ]);
     }
 
-    public function accept(Request $request): JsonResponse
+    public function accept(Request $request, CaseAuditRecorder $audit): JsonResponse
     {
         $validated = $request->validate([
             'token' => ['required', 'string', 'size:64'],
@@ -41,7 +42,7 @@ class PortalInvitationController extends Controller
 
         $invitation = $this->findInvitation($validated['token']);
 
-        DB::transaction(function () use ($invitation, $validated): void {
+        DB::transaction(function () use ($request, $invitation, $validated, $audit): void {
             $locked = PortalInvitation::query()->lockForUpdate()->findOrFail($invitation->id);
             $member = CaseMember::query()->lockForUpdate()->findOrFail($locked->case_member_id);
             $user = User::query()->lockForUpdate()->findOrFail($member->user_id);
@@ -76,6 +77,13 @@ class PortalInvitationController extends Controller
                     ],
                 ]);
             }
+
+            $audit->record($request, $invitation->mediationCase, 'portal_invitation.accepted', [], [
+                'invitation_id' => $locked->id,
+                'case_member_id' => $member->id,
+                'user_id' => $user->id,
+                'membership_role' => $member->membership_role,
+            ]);
         });
 
         return response()->json([
