@@ -276,6 +276,7 @@ class SecureCasePortalTest extends TestCase
             'password' => 'a-random-temporary-password',
             'role' => 'borrower',
             'is_active' => false,
+            'portal_activation_pending' => true,
         ]);
         $case = $this->caseRecord($staff);
         $member = CaseMember::query()->create([
@@ -307,7 +308,11 @@ class SecureCasePortalTest extends TestCase
             'password_confirmation' => 'a-strong-new-password',
         ])->assertOk();
 
-        $this->assertDatabaseHas('users', ['id' => $user->id, 'is_active' => true]);
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'is_active' => true,
+            'portal_activation_pending' => false,
+        ]);
         $this->assertDatabaseHas('case_members', ['id' => $member->id, 'accepted_at' => $member->fresh()->accepted_at]);
 
         $this->postJson('/api/v1/portal/invitations/accept', ['token' => $token])->assertNotFound();
