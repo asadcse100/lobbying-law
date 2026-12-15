@@ -58,6 +58,7 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
   const [detailLoading, setDetailLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [conflictStatement, setConflictStatement] = useState("");
   const [fileName, setFileName] = useState("");
 
