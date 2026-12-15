@@ -89,8 +89,11 @@ A `settled` or `partially_settled` outcome requires a clean-scanned settlement-a
 | POST | `/api/v1/portal/cases/{case}/consent` | The signed-in party records its own consent decision |
 | POST | `/api/v1/portal/cases/{case}/conflict-declaration` | Mediator no-conflict/conflict declaration |
 | POST | `/api/v1/portal/cases/{case}/appointment/accept` | Mediator accepts proposed appointment |
+| POST | `/api/v1/portal/cases/{case}/appointment/decline` | Mediator declines the proposal and ends this case membership |
 | POST | `/api/v1/portal/cases/{case}/documents` | Upload scanned case document |
 | GET | `/api/v1/portal/cases/{case}/documents/{document}/download` | Case-member download after access checks |
+
+Each party's consent record stores the exact bilingual wording snapshot, version, SHA-256 hash and signature metadata. Both the case manager and the signed-in party can view the recorded snapshot for evidence. A settled/partially settled case requires a clean-scanned settlement agreement stored with case-member visibility. Mediators may accept or decline a proposed appointment; declining ends the proposal and revokes that mediator's case membership.
 
 Electronic mediation consent is deliberately disabled by default. It only becomes available when counsel-approved bilingual terms are configured and `ADR_CONSENT_TERMS_APPROVED=true` is set on the API host. Configure `ADR_CONSENT_TERMS_VERSION`, `ADR_CONSENT_TERMS_EN` and `ADR_CONSENT_TERMS_BN` with the approved text. Each consent records signer, decision, terms version/hash, timestamp, IP and user agent. The application record is not a substitute for legal approval of the process or wording.
 
