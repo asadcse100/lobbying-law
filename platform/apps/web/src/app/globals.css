@@ -142,3 +142,16 @@
 @media(max-width:1000px){.team-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.main-nav{gap:10px}}
 @media(max-width:850px){.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.contact-layout{grid-template-columns:1fr;gap:28px}.about-story{grid-template-columns:1fr;gap:14px}}
 @media(max-width:520px){.company-facts{padding:16px 5vw}.company-facts>div{padding:6px 10px}.company-facts strong{font-size:19px}.company-facts span{font-size:7px}.team-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.team-copy{padding:10px;min-height:100px}.team-copy h3{font-size:13px}.team-copy p{font-size:8px}.about-link-grid{grid-template-columns:1fr}}
+
+
+/* Accessible grouped navigation */
+.main-nav{gap:20px}
+.nav-dropdown{position:relative;font-size:10px;font-weight:600;color:#465761}
+.nav-dropdown>summary{cursor:pointer;list-style:none;white-space:nowrap}
+.nav-dropdown>summary::-webkit-details-marker{display:none}
+.nav-dropdown>summary span{margin-left:3px;color:#a18455}
+.nav-dropdown[open]>summary{color:var(--gold)}
+.nav-dropdown-menu{position:absolute;top:calc(100% + 17px);left:-18px;z-index:40;min-width:205px;padding:8px;background:#fff;border:1px solid var(--line);box-shadow:0 14px 30px rgba(17,36,50,.12);display:grid;gap:2px}
+.nav-dropdown-menu a{padding:10px 11px;color:#465761;font-size:10px;white-space:nowrap}
+.nav-dropdown-menu a:hover{background:#f4f0e7;color:var(--navy)}
+@media(max-width:850px){.nav-dropdown-menu{position:static;box-shadow:none;margin-top:8px;min-width:0}.nav-dropdown-menu a{white-space:normal}}
