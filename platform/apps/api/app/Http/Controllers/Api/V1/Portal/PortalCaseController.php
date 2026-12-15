@@ -76,6 +76,7 @@ class PortalCaseController extends Controller
             'mediator_appointment_status' => $member->membership_role === 'mediator'
                 ? $case->appointments()->where('mediator_user_id', $request->user()->id)->latest()->value('status')
                 : null,
+            'outcome' => $case->outcome()->first(['outcome_type', 'outcome_summary', 'agreement_reference', 'closed_at']),
             'consent_terms' => $member->case_party_id && config('adr.consent_terms_approved')
                 ? [
                     'version' => config('adr.consent_terms_version'),
