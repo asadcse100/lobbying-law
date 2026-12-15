@@ -807,4 +807,80 @@ class SecureCasePortalTest extends TestCase
         ]);
     }
 
+
+    public function test_administrator_disabled_user_cannot_be_reactivated_by_case_invitation(): void
+    {
+        Mail::fake();
+        $staff = $this->staff();
+        $disabled = User::query()->forceCreate([
+            'name' => 'Disabled Borrower',
+            'email' => 'disabled.borrower@example.test',
+            'password' => 'a-long-test-password',
+            'role' => 'borrower',
+            'is_active' => false,
+            'portal_activation_pending' => false,
+        ]);
+        $case = $this->caseRecord($staff);
+        $party = $this->party($case, $disabled->name, $disabled->email, 'borrower');
+
+        $this->actingAs($staff)
+            ->postJson('/api/v1/admin/cases/'.$case->id.'/invitations', [
+                'membership_role' => 'borrower',
+                'case_party_id' => $party->id,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['email']);
+
+        $this->assertDatabaseHas('users', [
+            'id' => $disabled->id,
+            'is_active' => false,
+            'portal_activation_pending' => false,
+        ]);
+        $this->assertDatabaseCount('portal_invitations', 0);
+        $this->assertDatabaseCount('case_members', 0);
+    }
+
+    public function test_legacy_invitation_cannot_reactivate_an_account_disabled_by_staff(): void
+    {
+        $staff = $this->staff();
+        $disabled = User::query()->forceCreate([
+            'name' => 'Disabled Existing Borrower',
+            'email' => 'disabled.existing@example.test',
+            'password' => 'a-long-test-password',
+            'role' => 'borrower',
+            'is_active' => false,
+            'portal_activation_pending' => false,
+        ]);
+        $case = $this->caseRecord($staff);
+        $member = CaseMember::query()->create([
+            'mediation_case_id' => $case->id,
+            'user_id' => $disabled->id,
+            'membership_role' => 'borrower',
+            'access_level' => 'standard',
+            'invited_at' => now(),
+        ]);
+        $token = str_repeat('d', 64);
+        $invitation = PortalInvitation::query()->create([
+            'mediation_case_id' => $case->id,
+            'case_member_id' => $member->id,
+            'created_by' => $staff->id,
+            'token_sha256' => hash('sha256', $token),
+            'expires_at' => now()->addHours(72),
+        ]);
+
+        $this->postJson('/api/v1/portal/invitations/accept', [
+            'token' => $token,
+            'password' => 'a-strong-new-password',
+            'password_confirmation' => 'a-strong-new-password',
+        ])->assertUnprocessable()->assertJsonValidationErrors(['token']);
+
+        $this->assertDatabaseHas('users', [
+            'id' => $disabled->id,
+            'is_active' => false,
+            'portal_activation_pending' => false,
+        ]);
+        $this->assertNull($member->fresh()->accepted_at);
+        $this->assertNull($invitation->fresh()->accepted_at);
+    }
+
 }
