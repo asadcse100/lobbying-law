@@ -269,7 +269,7 @@ class SecureCasePortalTest extends TestCase
 
         $this->postJson('/api/v1/portal/cases/'.$case->id.'/conflict-declaration', [
             'declaration' => 'no_conflict',
-        ])->assertUnprocessable();
+        ])->assertStatus(409);
 
         $case->forceFill(['status' => 'registered', 'registered_at' => now()])->save();
 
