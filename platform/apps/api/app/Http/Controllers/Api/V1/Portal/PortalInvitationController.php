@@ -66,6 +66,16 @@ class PortalInvitationController extends Controller
             ])->save();
 
             $locked->forceFill(['accepted_at' => now()])->save();
+
+            if ($member->organization_id) {
+                $user->organizations()->syncWithoutDetaching([
+                    $member->organization_id => [
+                        'membership_role' => $member->membership_role,
+                        'accepted_at' => now(),
+                        'revoked_at' => null,
+                    ],
+                ]);
+            }
         });
 
         return response()->json([
