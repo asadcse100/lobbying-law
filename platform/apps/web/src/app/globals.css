@@ -96,3 +96,13 @@
 .status-pill{display:inline-block;padding:5px 8px;background:#f2eee5;color:#806239;font-size:8px}
 @media(max-width:850px){.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-top{align-items:flex-start}}
 @media(max-width:520px){.auth-card{padding:22px}.dashboard-stats{grid-template-columns:1fr 1fr}.dashboard-top{flex-direction:column}.dashboard-table-heading{align-items:flex-start;flex-direction:column}.recovery-codes{grid-template-columns:1fr 1fr}}
+
+
+/* Legal notices and policy review state */
+.legal-draft{max-width:1050px;margin:0 auto}
+.legal-draft h2{margin:30px 0 9px;font:500 24px/1.25 var(--serif);color:var(--navy)}
+.legal-draft p{max-width:850px;margin:0;color:var(--muted);font-size:11px;line-height:1.95}
+.draft-label{display:inline-flex;padding:8px 11px;margin-bottom:18px;border:1px solid #c9b48b;background:#f4eee1;color:#81653b;font-size:8px;font-weight:700;letter-spacing:.14em}
+.legal-footer-links{display:flex;flex-wrap:wrap;gap:13px}
+.legal-footer-links a{color:#c1ccd1}
+.legal-footer-links a:hover{color:#e0c38e}
