@@ -697,7 +697,7 @@ class AdminCaseController extends Controller
 
                 return $document;
             });
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             Storage::disk('local')->delete($storagePath);
             report($exception);
             throw $exception;
