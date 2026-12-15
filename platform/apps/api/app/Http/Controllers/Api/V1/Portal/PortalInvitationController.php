@@ -60,6 +60,12 @@ class PortalInvitationController extends Controller
                 ]);
             }
 
+            if (! $user->is_active && ! $user->portal_activation_pending) {
+                throw ValidationException::withMessages([
+                    'token' => ['This account was disabled by an administrator. Contact the case manager before accepting an invitation.'],
+                ]);
+            }
+
             if (! $user->is_active) {
                 if (empty($validated['password'])) {
                     throw ValidationException::withMessages([
@@ -70,6 +76,7 @@ class PortalInvitationController extends Controller
                 $user->forceFill([
                     'password' => Hash::make($validated['password']),
                     'is_active' => true,
+                    'portal_activation_pending' => false,
                     'email_verified_at' => now(),
                 ])->save();
             }
