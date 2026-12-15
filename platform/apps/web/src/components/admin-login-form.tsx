@@ -17,12 +17,14 @@ export default function AdminLoginForm({ locale }: Props) {
   async function finishLogin() {
     const result = await apiRequest<{ data: { user: { role: string; mfa_enabled: boolean } } }>("/api/v1/auth/me");
     const user = result.data.user;
-    const roles = ["super_admin", "admin", "intake_officer", "case_manager", "compliance_officer"];
-    if (!roles.includes(user.role)) {
+    const staffRoles = ["super_admin", "admin", "intake_officer", "case_manager", "compliance_officer"];
+    const portalRoles = ["bank_representative", "finance_company_representative", "borrower", "authorised_representative", "mediator"];
+    if (!staffRoles.includes(user.role) && !portalRoles.includes(user.role)) {
       await apiRequest("/api/v1/auth/logout", { method: "POST", csrf: true });
-      throw new Error("This account is not authorised for administration.");
+      throw new Error("This account is not authorised for the secure portal.");
     }
-    router.push(user.mfa_enabled ? "/" + locale + "/admin/dashboard" : "/" + locale + "/admin/mfa");
+    const destination = staffRoles.includes(user.role) ? "/" + locale + "/admin/dashboard" : "/" + locale + "/portal";
+    router.push(user.mfa_enabled ? destination : "/" + locale + "/admin/mfa");
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
