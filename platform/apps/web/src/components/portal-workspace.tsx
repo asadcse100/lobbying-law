@@ -16,7 +16,7 @@ type CaseSummary = {
   mediation_started_at: string | null;
 };
 
-type Consent = { decision: string; terms_version: string; signed_at: string } | null;
+type Consent = { decision: string; terms_version: string; terms_sha256: string; terms_snapshot: string; signed_at: string } | null;
 type Hearing = {
   id: number;
   title: string;
@@ -351,6 +351,11 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
 
             {detail.consent && <div className="portal-notice-line">
               <strong>{bn ? "আপনার সর্বশেষ সম্মতি" : "Your latest consent"}:</strong> {statusLabel(detail.consent.decision)} · {new Date(detail.consent.signed_at).toLocaleString(bn ? "bn-BD" : "en-GB")}
+              <details className="portal-consent-evidence">
+                <summary>{bn ? "স্বাক্ষরিত সম্মতির শর্ত দেখুন" : "View the consent terms you signed"}</summary>
+                <p>{detail.consent.terms_snapshot}</p>
+                <small>{detail.consent.terms_version} · SHA-256 {detail.consent.terms_sha256}</small>
+              </details>
             </div>}
 
             {detail.membership_role === "mediator" && detail.mediator_conflict_declared === false && (
