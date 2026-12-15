@@ -1,0 +1,480 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\AdrRequest;
+use App\Models\CaseMember;
+use App\Models\CaseParty;
+use App\Models\CaseHearing;
+use App\Models\MediationCase;
+use App\Models\MediatorAppointment;
+use App\Models\MediatorConflictDeclaration;
+use App\Models\Organization;
+use App\Models\PortalInvitation;
+use App\Models\User;
+use App\Services\CaseAuditRecorder;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+class AdminCaseController extends Controller
+{
+    public function organizations(Request $request): JsonResponse
+    {
+        $items = Organization::query()
+            ->when($request->filled('search'), fn ($query) => $query->where('name', 'like', '%'.trim((string) $request->query('search')).'%'))
+            ->orderBy('name')
+            ->paginate(25);
+
+        return response()->json(['data' => $items]);
+    }
+
+    public function createOrganization(Request $request, CaseAuditRecorder $audit): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'min:2', 'max:190'],
+            'type' => ['required', Rule::in(['bank', 'finance_company', 'borrower', 'representative', 'other'])],
+            'registration_number' => ['nullable', 'string', 'max:100', 'unique:organizations,registration_number'],
+        ]);
+
+        $organization = Organization::query()->create($data);
+        $audit->record($request, $organization, 'organization.created', [], [
+            'name' => $organization->name,
+            'type' => $organization->type,
+        ]);
+
+        return response()->json(['data' => $organization], 201);
+    }
+
+    public function index(Request $request): JsonResponse
+    {
+        $filters = $request->validate([
+            'status' => ['nullable', Rule::in([
+                'consent_pending', 'registered', 'mediator_selection',
+                'mediator_appointed', 'scheduled', 'under_mediation',
+                'settled', 'closed', 'withdrawn',
+            ])],
+            'search' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        $query = MediationCase::query()
+            ->withCount(['parties', 'members', 'hearings'])
+            ->when($filters['status'] ?? null, fn ($builder, $status) => $builder->where('status', $status))
+            ->when($filters['search'] ?? null, function ($builder, $term): void {
+                $builder->where(function ($nested) use ($term): void {
+                    $nested->where('reference', 'like', '%'.$term.'%')
+                        ->orWhere('title', 'like', '%'.$term.'%');
+                });
+            })
+            ->latest();
+
+        return response()->json(['data' => $query->paginate(25)->withQueryString()]);
+    }
+
+    public function store(Request $request, CaseAuditRecorder $audit): JsonResponse
+    {
+        $data = $request->validate([
+            'adr_request_id' => ['required', 'integer', 'exists:adr_requests,id'],
+            'title' => ['required', 'string', 'min:5', 'max:190'],
+            'summary' => ['nullable', 'string', 'max:5000'],
+            'applicant_organization_id' => ['nullable', 'integer', 'exists:organizations,id'],
+            'counterparty_name' => ['required', 'string', 'min:2', 'max:190'],
+            'counterparty_email' => ['required', 'email:rfc', 'max:190'],
+            'counterparty_phone' => ['nullable', 'string', 'max:40'],
+            'counterparty_type' => ['required', Rule::in(['bank', 'finance_company', 'borrower', 'authorised_representative', 'other'])],
+            'counterparty_organization_id' => ['nullable', 'integer', 'exists:organizations,id'],
+        ]);
+
+        $adr = AdrRequest::query()->findOrFail($data['adr_request_id']);
+
+        if ($adr->status !== 'awaiting_mutual_consent') {
+            throw ValidationException::withMessages([
+                'adr_request_id' => ['Only an intake request in awaiting mutual consent status can be converted into a case.'],
+            ]);
+        }
+
+        $case = DB::transaction(function () use ($request, $data, $adr, $audit): MediationCase {
+            $case = MediationCase::query()->create([
+                'reference' => 'LLCA-'.now()->format('Y').'-'.Str::upper(Str::random(8)),
+                'adr_request_id' => $adr->id,
+                'title' => $data['title'],
+                'summary' => $data['summary'] ?? $adr->summary,
+                'dispute_category' => $adr->dispute_category,
+                'claim_amount_band' => $adr->claim_amount_band,
+                'status' => 'consent_pending',
+                'confidentiality_level' => 'confidential',
+                'created_by' => $request->user()->id,
+            ]);
+
+            $applicant = CaseParty::query()->create([
+                'mediation_case_id' => $case->id,
+                'organization_id' => $data['applicant_organization_id'] ?? null,
+                'party_type' => $adr->applicant_type,
+                'name' => $adr->applicant_name,
+                'email' => $adr->email,
+                'phone' => $adr->phone,
+                'consent_required' => true,
+            ]);
+
+            $counterparty = CaseParty::query()->create([
+                'mediation_case_id' => $case->id,
+                'organization_id' => $data['counterparty_organization_id'] ?? null,
+                'party_type' => $data['counterparty_type'],
+                'name' => $data['counterparty_name'],
+                'email' => mb_strtolower($data['counterparty_email']),
+                'phone' => $data['counterparty_phone'] ?? null,
+                'consent_required' => true,
+            ]);
+
+            $audit->record($request, $case, 'mediation_case.created', [], [
+                'reference' => $case->reference,
+                'status' => $case->status,
+                'party_ids' => [$applicant->id, $counterparty->id],
+            ]);
+
+            return $case;
+        });
+
+        return response()->json([
+            'message' => 'A draft mediation case has been created. It is not registered and mediation has not commenced.',
+            'data' => $case->load('parties'),
+        ], 201);
+    }
+
+    public function show(MediationCase $case): JsonResponse
+    {
+        return response()->json([
+            'data' => $case->load([
+                'parties.organization:id,name,type',
+                'parties.consents' => fn ($query) => $query->latest('signed_at'),
+                'members.user:id,name,email,role',
+                'appointments.mediator:id,name,email',
+                'hearings' => fn ($query) => $query->latest('starts_at'),
+                'documents.uploader:id,name',
+            ]),
+        ]);
+    }
+
+    public function invite(Request $request, MediationCase $case, CaseAuditRecorder $audit): JsonResponse
+    {
+        $data = $request->validate([
+            'membership_role' => ['required', Rule::in([
+                'bank_representative', 'finance_company_representative',
+                'borrower', 'authorised_representative', 'mediator',
+            ])],
+            'case_party_id' => ['nullable', 'integer', 'exists:case_parties,id'],
+            'name' => ['required_if:membership_role,mediator', 'nullable', 'string', 'min:2', 'max:160'],
+            'email' => ['required_if:membership_role,mediator', 'nullable', 'email:rfc', 'max:190'],
+        ]);
+
+        $party = null;
+        if ($data['membership_role'] === 'mediator') {
+            if (! empty($data['case_party_id'])) {
+                throw ValidationException::withMessages(['case_party_id' => ['A mediator is not a case party.']]);
+            }
+            $name = $data['name'];
+            $email = mb_strtolower($data['email']);
+            $organizationId = null;
+        } else {
+            if (empty($data['case_party_id'])) {
+                throw ValidationException::withMessages(['case_party_id' => ['Select the party this invitation belongs to.']]);
+            }
+            $party = $case->parties()->findOrFail($data['case_party_id']);
+            $expectedRole = match ($party->party_type) {
+                'bank' => 'bank_representative',
+                'finance_company' => 'finance_company_representative',
+                'borrower' => 'borrower',
+                default => 'authorised_representative',
+            };
+            if ($data['membership_role'] !== $expectedRole) {
+                throw ValidationException::withMessages(['membership_role' => ['The role must match the selected case party type.']]);
+            }
+            $name = $party->name;
+            $email = mb_strtolower($party->email);
+            $organizationId = $party->organization_id;
+        }
+
+        $token = Str::random(64);
+        $result = DB::transaction(function () use ($request, $case, $party, $data, $name, $email, $organizationId, $token, $audit): array {
+            $user = User::query()->where('email', $email)->lockForUpdate()->first();
+
+            if ($user && (! $user->is_active && $user->role !== $data['membership_role'])) {
+                throw ValidationException::withMessages(['email' => ['An inactive account exists with a different account role. Contact the platform administrator.']]);
+            }
+
+            if (! $user) {
+                $user = User::query()->create([
+                    'name' => $name,
+                    'email' => $email,
+                    'password' => Str::random(72),
+                    'role' => $data['membership_role'],
+                    'is_active' => false,
+                ]);
+            } elseif ($user->role !== $data['membership_role']) {
+                throw ValidationException::withMessages(['email' => ['This email is already registered with a different portal role.']]);
+            }
+
+            $existing = CaseMember::query()
+                ->where('mediation_case_id', $case->id)
+                ->where('user_id', $user->id)
+                ->first();
+
+            if ($existing && $existing->revoked_at === null) {
+                throw ValidationException::withMessages(['email' => ['This user already has an active or pending case invitation.']]);
+            }
+
+            $member = CaseMember::query()->updateOrCreate(
+                ['mediation_case_id' => $case->id, 'user_id' => $user->id],
+                [
+                    'case_party_id' => $party?->id,
+                    'organization_id' => $organizationId,
+                    'membership_role' => $data['membership_role'],
+                    'access_level' => $data['membership_role'] === 'mediator' ? 'conflict_screening' : 'standard',
+                    'invited_at' => now(),
+                    'accepted_at' => null,
+                    'revoked_at' => null,
+                ],
+            );
+
+            if ($party) {
+                $party->forceFill(['user_id' => $user->id])->save();
+            }
+
+            $invitation = PortalInvitation::query()->create([
+                'mediation_case_id' => $case->id,
+                'case_member_id' => $member->id,
+                'created_by' => $request->user()->id,
+                'token_sha256' => hash('sha256', $token),
+                'expires_at' => now()->addHours(72),
+            ]);
+
+            $audit->record($request, $case, 'portal_invitation.created', [], [
+                'member_id' => $member->id,
+                'membership_role' => $member->membership_role,
+                'invitation_id' => $invitation->id,
+                'expires_at' => $invitation->expires_at?->toIso8601String(),
+            ]);
+
+            return ['user' => $user, 'invitation' => $invitation];
+        });
+
+        $url = rtrim((string) env('WEB_APP_URL', 'http://localhost:3000'), '/').'/en/portal/accept?token='.urlencode($token);
+        Mail::raw(
+            "You have been invited to the LLCA secure case portal for case {$case->reference}.\n\nAccept this invitation within 72 hours:\n{$url}\n\nThis link is single-use. Do not forward it. After acceptance, sign in and complete authenticator MFA before viewing case information.",
+            function ($message) use ($email, $case): void {
+                $message->to($email)->subject('LLCA secure case portal invitation — '.$case->reference);
+            },
+        );
+
+        return response()->json([
+            'message' => 'Invitation sent. The recipient must accept it and complete MFA before accessing case information.',
+            'data' => [
+                'email' => $result['user']->email,
+                'expires_at' => $result['invitation']->expires_at,
+            ],
+        ], 201);
+    }
+
+    public function recordInstitutionConsent(Request $request, MediationCase $case, CaseAuditRecorder $audit): JsonResponse
+    {
+        $data = $request->validate([
+            'confirmation_reference' => ['required', 'string', 'min:3', 'max:120'],
+        ]);
+
+        if ($case->registered_at) {
+            abort(409, 'Institutional consent cannot be changed after case registration.');
+        }
+
+        $before = ['institution_consent_at' => $case->institution_consent_at?->toIso8601String()];
+        $case->forceFill([
+            'institution_consent_at' => now(),
+            'institution_consent_by' => $request->user()->id,
+            'institution_consent_reference' => $data['confirmation_reference'],
+        ])->save();
+
+        $audit->record($request, $case, 'mediation_case.institution_consent_recorded', $before, [
+            'institution_consent_at' => $case->institution_consent_at?->toIso8601String(),
+            'confirmation_reference' => $case->institution_consent_reference,
+        ]);
+
+        return response()->json(['message' => 'Institutional consent record saved.']);
+    }
+
+    public function registerCase(Request $request, MediationCase $case, CaseAuditRecorder $audit): JsonResponse
+    {
+        if ($case->registered_at || $case->status !== 'consent_pending') {
+            abort(409, 'This case is not awaiting initial registration.');
+        }
+
+        if (! $case->institution_consent_at || ! $case->institution_consent_by) {
+            throw ValidationException::withMessages([
+                'institution_consent' => ['Record the institution’s written consent before registration.'],
+            ]);
+        }
+
+        $parties = $case->parties()->where('consent_required', true)->get();
+        if ($parties->count() < 2) {
+            throw ValidationException::withMessages(['parties' => ['At least two disputing parties are required.']]);
+        }
+
+        $missing = [];
+        foreach ($parties as $party) {
+            $latest = $party->consents()->where('consent_type', 'mediation')->latest('signed_at')->first();
+            if (! $latest || $latest->decision !== 'granted') {
+                $missing[] = $party->name;
+            }
+        }
+
+        if ($missing !== []) {
+            throw ValidationException::withMessages([
+                'mutual_consent' => ['Required authenticated consent is not recorded for: '.implode(', ', $missing)],
+            ]);
+        }
+
+        $before = ['status' => $case->status];
+        $case->forceFill([
+            'status' => 'registered',
+            'registered_at' => now(),
+        ])->save();
+
+        $audit->record($request, $case, 'mediation_case.registered', $before, [
+            'status' => $case->status,
+            'registered_at' => $case->registered_at?->toIso8601String(),
+        ]);
+
+        return response()->json([
+            'message' => 'Case registered after recording institutional and all required party consents. Mediation has not yet commenced.',
+            'data' => ['reference' => $case->reference, 'status' => $case->status],
+        ]);
+    }
+
+    public function appointMediator(Request $request, MediationCase $case, CaseAuditRecorder $audit): JsonResponse
+    {
+        $data = $request->validate([
+            'mediator_user_id' => ['required', 'integer', 'exists:users,id'],
+        ]);
+
+        if (! in_array($case->status, ['registered', 'mediator_selection'], true)) {
+            abort(409, 'A mediator can only be proposed after case registration.');
+        }
+
+        $member = $case->members()
+            ->where('user_id', $data['mediator_user_id'])
+            ->where('membership_role', 'mediator')
+            ->whereNotNull('accepted_at')
+            ->whereNull('revoked_at')
+            ->firstOrFail();
+
+        $declaration = MediatorConflictDeclaration::query()
+            ->where('mediation_case_id', $case->id)
+            ->where('mediator_user_id', $member->user_id)
+            ->first();
+
+        if (! $declaration || $declaration->declaration !== 'no_conflict') {
+            throw ValidationException::withMessages([
+                'mediator_user_id' => ['A recorded no-conflict declaration is required before proposing this mediator.'],
+            ]);
+        }
+
+        $activeAppointment = $case->appointments()
+            ->whereIn('status', ['proposed', 'accepted'])
+            ->exists();
+
+        if ($activeAppointment) {
+            abort(409, 'An active mediator appointment already exists for this case.');
+        }
+
+        $appointment = MediatorAppointment::query()->create([
+            'mediation_case_id' => $case->id,
+            'mediator_user_id' => $member->user_id,
+            'proposed_by_user_id' => $request->user()->id,
+            'status' => 'proposed',
+            'conflict_cleared_at' => $declaration->declared_at,
+        ]);
+
+        $before = ['status' => $case->status];
+        $case->forceFill(['status' => 'mediator_selection'])->save();
+
+        $audit->record($request, $case, 'mediator.appointment_proposed', $before, [
+            'mediator_user_id' => $member->user_id,
+            'appointment_id' => $appointment->id,
+        ]);
+
+        return response()->json([
+            'message' => 'Mediator appointment proposed. The mediator must accept before appointment is confirmed.',
+            'data' => $appointment,
+        ], 201);
+    }
+
+    public function createHearing(Request $request, MediationCase $case, CaseAuditRecorder $audit): JsonResponse
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'min:3', 'max:190'],
+            'starts_at' => ['required', 'date', 'after:now'],
+            'duration_minutes' => ['required', 'integer', 'min:15', 'max:480'],
+            'channel' => ['required', Rule::in(['in_person', 'video', 'hybrid'])],
+            'venue_or_join_instructions' => ['nullable', 'string', 'max:3000'],
+            'internal_notes' => ['nullable', 'string', 'max:5000'],
+        ]);
+
+        $appointment = $case->appointments()->where('status', 'accepted')->latest()->first();
+        if (! $appointment) {
+            throw ValidationException::withMessages([
+                'mediator' => ['An accepted mediator appointment is required before scheduling a hearing.'],
+            ]);
+        }
+
+        if (in_array($case->status, ['closed', 'withdrawn', 'settled'], true)) {
+            abort(409, 'Hearings cannot be scheduled for a closed case.');
+        }
+
+        $hearing = CaseHearing::query()->create([
+            ...$data,
+            'mediation_case_id' => $case->id,
+            'created_by' => $request->user()->id,
+        ]);
+
+        $before = ['status' => $case->status];
+        $case->forceFill(['status' => 'scheduled'])->save();
+
+        $audit->record($request, $case, 'case_hearing.scheduled', $before, [
+            'hearing_id' => $hearing->id,
+            'starts_at' => $hearing->starts_at?->toIso8601String(),
+        ]);
+
+        return response()->json(['data' => $hearing], 201);
+    }
+
+    public function updateHearingStatus(Request $request, MediationCase $case, CaseHearing $hearing, CaseAuditRecorder $audit): JsonResponse
+    {
+        abort_unless($hearing->mediation_case_id === $case->id, 404);
+
+        $data = $request->validate([
+            'status' => ['required', Rule::in(['completed', 'cancelled'])],
+            'internal_notes' => ['nullable', 'string', 'max:5000'],
+        ]);
+
+        if ($hearing->status !== 'scheduled') {
+            abort(409, 'Only a scheduled hearing can be completed or cancelled.');
+        }
+
+        $before = ['status' => $hearing->status];
+        $hearing->forceFill([
+            'status' => $data['status'],
+            'internal_notes' => $data['internal_notes'] ?? $hearing->internal_notes,
+            'completed_at' => $data['status'] === 'completed' ? now() : null,
+        ])->save();
+
+        $audit->record($request, $case, 'case_hearing.status_updated', $before, [
+            'hearing_id' => $hearing->id,
+            'status' => $hearing->status,
+        ]);
+
+        return response()->json(['data' => $hearing]);
+    }
+}
