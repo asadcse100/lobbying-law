@@ -69,7 +69,7 @@ class PortalCaseController extends Controller
             'claim_amount_band' => $mediatorPending ? null : $case->claim_amount_band,
             'parties' => $parties,
             'consent' => $member->case_party_id
-                ? $case->consents()->where('case_party_id', $member->case_party_id)->latest('signed_at')->first(['decision', 'terms_version', 'signed_at'])
+                ? $case->consents()->where('case_party_id', $member->case_party_id)->latest('signed_at')->first(['decision', 'terms_version', 'terms_sha256', 'terms_snapshot', 'signed_at'])
                 : null,
             'hearings' => $mediatorPending ? [] : $this->visibleHearings($case),
             'documents' => ! $case->registered_at || $mediatorPending ? [] : $this->visibleDocuments($case),
