@@ -423,82 +423,104 @@ class AdminCaseController extends Controller
             'confirmation_reference' => ['required', 'string', 'min:3', 'max:120'],
         ]);
 
-        if ($case->registered_at) {
-            abort(409, 'Institutional consent cannot be changed after case registration.');
-        }
+        DB::transaction(function () use ($request, $case, $audit, $data): void {
+            $lockedCase = MediationCase::query()->lockForUpdate()->findOrFail($case->id);
 
-        $before = ['institution_consent_at' => $case->institution_consent_at?->toIso8601String()];
-        $case->forceFill([
-            'institution_consent_at' => now(),
-            'institution_consent_by' => $request->user()->id,
-            'institution_consent_reference' => $data['confirmation_reference'],
-        ])->save();
+            if ($lockedCase->registered_at || $lockedCase->status !== 'consent_pending') {
+                abort(409, 'Institutional consent cannot be changed after case registration.');
+            }
 
-        $audit->record($request, $case, 'mediation_case.institution_consent_recorded', $before, [
-            'institution_consent_at' => $case->institution_consent_at?->toIso8601String(),
-            'confirmation_reference' => $case->institution_consent_reference,
-        ]);
+            $before = ['institution_consent_at' => $lockedCase->institution_consent_at?->toIso8601String()];
+            $lockedCase->forceFill([
+                'institution_consent_at' => now(),
+                'institution_consent_by' => $request->user()->id,
+                'institution_consent_reference' => $data['confirmation_reference'],
+            ])->save();
+
+            $audit->record($request, $lockedCase, 'mediation_case.institution_consent_recorded', $before, [
+                'institution_consent_at' => $lockedCase->institution_consent_at?->toIso8601String(),
+                'confirmation_reference' => $lockedCase->institution_consent_reference,
+            ]);
+        });
 
         return response()->json(['message' => 'Institutional consent record saved.']);
     }
 
     public function registerCase(Request $request, MediationCase $case, CaseAuditRecorder $audit): JsonResponse
     {
-        if ($case->registered_at || $case->status !== 'consent_pending') {
-            abort(409, 'This case is not awaiting initial registration.');
-        }
+        $result = DB::transaction(function () use ($request, $case, $audit): array {
+            $lockedCase = MediationCase::query()->lockForUpdate()->findOrFail($case->id);
 
-        if (! $case->institution_consent_at || ! $case->institution_consent_by) {
-            throw ValidationException::withMessages([
-                'institution_consent' => ['Record the institution’s written consent before registration.'],
-            ]);
-        }
-
-        $institutionEvidence = $case->documents()
-            ->where('document_type', 'institution_consent')
-            ->where('visibility', 'staff_only')
-            ->where('scan_status', 'clean')
-            ->exists();
-
-        if (! $institutionEvidence) {
-            throw ValidationException::withMessages([
-                'institution_consent_evidence' => ['Upload a clean-scanned staff-only institutional consent record before registration.'],
-            ]);
-        }
-
-        $parties = $case->parties()->where('consent_required', true)->get();
-        if ($parties->count() < 2) {
-            throw ValidationException::withMessages(['parties' => ['At least two disputing parties are required.']]);
-        }
-
-        $missing = [];
-        foreach ($parties as $party) {
-            $latest = $party->consents()->where('consent_type', 'mediation')->latest('signed_at')->first();
-            if (! $latest || $latest->decision !== 'granted') {
-                $missing[] = $party->name;
+            if ($lockedCase->registered_at || $lockedCase->status !== 'consent_pending') {
+                abort(409, 'This case is not awaiting initial registration.');
             }
-        }
 
-        if ($missing !== []) {
-            throw ValidationException::withMessages([
-                'mutual_consent' => ['Required authenticated consent is not recorded for: '.implode(', ', $missing)],
+            if (! $lockedCase->institution_consent_at || ! $lockedCase->institution_consent_by) {
+                throw ValidationException::withMessages([
+                    'institution_consent' => ['Record the institution’s written consent before registration.'],
+                ]);
+            }
+
+            $institutionEvidence = $lockedCase->documents()
+                ->where('document_type', 'institution_consent')
+                ->where('visibility', 'staff_only')
+                ->where('scan_status', 'clean')
+                ->exists();
+
+            if (! $institutionEvidence) {
+                throw ValidationException::withMessages([
+                    'institution_consent_evidence' => ['Upload a clean-scanned staff-only institutional consent record before registration.'],
+                ]);
+            }
+
+            $parties = $lockedCase->parties()
+                ->where('consent_required', true)
+                ->lockForUpdate()
+                ->get();
+
+            if ($parties->count() < 2) {
+                throw ValidationException::withMessages(['parties' => ['At least two disputing parties are required.']]);
+            }
+
+            $missing = [];
+            foreach ($parties as $party) {
+                $latest = $party->consents()
+                    ->where('consent_type', 'mediation')
+                    ->lockForUpdate()
+                    ->latest('signed_at')
+                    ->first();
+
+                if (! $latest || $latest->decision !== 'granted') {
+                    $missing[] = $party->name;
+                }
+            }
+
+            if ($missing !== []) {
+                throw ValidationException::withMessages([
+                    'mutual_consent' => ['Required authenticated consent is not recorded for: '.implode(', ', $missing)],
+                ]);
+            }
+
+            $before = ['status' => $lockedCase->status];
+            $lockedCase->forceFill([
+                'status' => 'registered',
+                'registered_at' => now(),
+            ])->save();
+
+            $audit->record($request, $lockedCase, 'mediation_case.registered', $before, [
+                'status' => $lockedCase->status,
+                'registered_at' => $lockedCase->registered_at?->toIso8601String(),
             ]);
-        }
 
-        $before = ['status' => $case->status];
-        $case->forceFill([
-            'status' => 'registered',
-            'registered_at' => now(),
-        ])->save();
-
-        $audit->record($request, $case, 'mediation_case.registered', $before, [
-            'status' => $case->status,
-            'registered_at' => $case->registered_at?->toIso8601String(),
-        ]);
+            return [
+                'reference' => $lockedCase->reference,
+                'status' => $lockedCase->status,
+            ];
+        });
 
         return response()->json([
             'message' => 'Case registered after recording institutional and all required party consents. Mediation has not yet commenced.',
-            'data' => ['reference' => $case->reference, 'status' => $case->status],
+            'data' => $result,
         ]);
     }
 
