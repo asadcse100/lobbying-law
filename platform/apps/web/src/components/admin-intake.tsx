@@ -78,8 +78,32 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
   }, [pageNumber, query, queue, status]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let active = true;
+    const params = new URLSearchParams({ page: String(pageNumber) });
+    if (status) params.set("status", status);
+    if (query) params.set("search", query);
+
+    async function fetchInitialQueue() {
+      try {
+        const result = await apiRequest<{ data: Page }>(
+          "/api/v1/admin/intake/" + endpoints[queue] + "?" + params.toString(),
+        );
+        if (active) {
+          setPage(result.data);
+          setError("");
+        }
+      } catch (caught) {
+        if (active) {
+          setError(caught instanceof Error ? caught.message : "Unable to load intake queue.");
+        }
+      }
+    }
+
+    void fetchInitialQueue();
+    return () => {
+      active = false;
+    };
+  }, [pageNumber, query, queue, status]);
 
   function changeQueue(nextQueue: Queue) {
     setQueue(nextQueue);
