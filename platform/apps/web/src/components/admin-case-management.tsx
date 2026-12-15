@@ -306,6 +306,27 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
   }
 
 
+
+  async function updateHearingStatus(hearingId: number, status: "completed" | "cancelled") {
+    if (!activeId) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await apiRequest("/api/v1/admin/cases/" + activeId + "/hearings/" + hearingId + "/status", {
+        method: "PATCH",
+        body: { status },
+        csrf: true,
+      });
+      setNotice(bn
+        ? status === "completed" ? "শুনানি সম্পন্ন হিসেবে রেকর্ড হয়েছে।" : "শুনানি বাতিল করা হয়েছে।"
+        : status === "completed" ? "Hearing marked completed." : "Hearing cancelled.");
+      await refreshCase();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to update the hearing.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function recordOutcome(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!activeId) return;
@@ -508,7 +529,12 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
           <section className="admin-case-panel">
             <h4>{bn ? "শুনানি ও সেশন" : "Hearings and sessions"}</h4>
             {detail.hearings.map((hearing) => <div className="admin-case-party" key={hearing.id}>
-              <div><strong>{hearing.title}</strong><span>{new Date(hearing.starts_at).toLocaleString()} · {hearing.duration_minutes} min · {stateLabel(hearing.status)}</span><small>{hearing.venue_or_join_instructions}</small></div>
+              <div><strong>{hearing.title}</strong><span>{new Date(hearing.starts_at).toLocaleString()} · {hearing.duration_minutes} min · {stateLabel(hearing.status)}</span><small>{hearing.venue_or_join_instructions}</small>
+                {hearing.status === "scheduled" && <div className="admin-hearing-actions">
+                  <button className="text-link" type="button" disabled={busy} onClick={() => void updateHearingStatus(hearing.id, "completed")}>{bn ? "সম্পন্ন" : "Mark completed"}</button>
+                  <button className="text-link" type="button" disabled={busy} onClick={() => void updateHearingStatus(hearing.id, "cancelled")}>{bn ? "বাতিল" : "Cancel hearing"}</button>
+                </div>}
+              </div>
             </div>)}
             <form className="request-form admin-case-form" onSubmit={createHearing}>
               <label>{bn ? "শুনানির শিরোনাম" : "Hearing title"}<input name="title" required maxLength={190} /></label>
