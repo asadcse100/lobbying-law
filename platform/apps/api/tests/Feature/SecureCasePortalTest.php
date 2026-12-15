@@ -501,6 +501,8 @@ class SecureCasePortalTest extends TestCase
             'conflict_cleared_at' => now(),
         ]);
 
+        $case->forceFill(['status' => 'mediator_selection'])->save();
+
         $this->actingAs($mediator)
             ->postJson('/api/v1/portal/cases/'.$case->id.'/appointment/accept')
             ->assertOk()
