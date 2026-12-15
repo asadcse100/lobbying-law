@@ -370,13 +370,40 @@ class AdminCaseController extends Controller
             return ['user' => $user, 'invitation' => $invitation];
         });
 
-        $url = rtrim((string) config('adr.web_app_url', 'http://localhost:3000'), '/').'/en/portal/accept?token='.urlencode($token);
-        Mail::raw(
-            "You have been invited to the LLCA secure case portal for case {$case->reference}.\n\nAccept this invitation within 72 hours:\n{$url}\n\nThis link is single-use. Do not forward it. After acceptance, sign in and complete authenticator MFA before viewing case information.",
-            function ($message) use ($email, $case): void {
-                $message->to($email)->subject('LLCA secure case portal invitation — '.$case->reference);
-            },
-        );
+        $url = rtrim((string) config('adr.web_app_url', 'http://localhost:3000'), '/').'/en/portal/accept#token='.urlencode($token);
+
+        try {
+            Mail::raw(
+                "You have been invited to the LLCA secure case portal for case {$case->reference}.\n\nAccept this invitation within 72 hours:\n{$url}\n\nThis link is single-use. Do not forward it. After acceptance, sign in and complete authenticator MFA before viewing case information.",
+                function ($message) use ($email, $case): void {
+                    $message->to($email)->subject('LLCA secure case portal invitation — '.$case->reference);
+                },
+            );
+        } catch (\\Throwable $exception) {
+            DB::transaction(function () use ($request, $result, $audit): void {
+                $invitation = PortalInvitation::query()->lockForUpdate()->find($result['invitation']->id);
+                $member = CaseMember::query()->lockForUpdate()->find($result['invitation']->case_member_id);
+
+                if ($invitation && ! $invitation->accepted_at) {
+                    $invitation->forceFill(['revoked_at' => now()])->save();
+                }
+
+                if ($member && ! $member->accepted_at) {
+                    $member->forceFill(['revoked_at' => now()])->save();
+                }
+
+                $audit->record($request, MediationCase::query()->findOrFail($result['invitation']->mediation_case_id), 'portal_invitation.delivery_failed', [], [
+                    'invitation_id' => $result['invitation']->id,
+                    'case_member_id' => $result['invitation']->case_member_id,
+                ]);
+            });
+
+            report($exception);
+
+            return response()->json([
+                'message' => 'Invitation email delivery failed. The invitation has been revoked; please retry after checking mail configuration.',
+            ], 503);
+        }
 
         return response()->json([
             'message' => 'Invitation sent. The recipient must accept it and complete MFA before accessing case information.',
