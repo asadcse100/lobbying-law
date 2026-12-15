@@ -1,101 +1,112 @@
-# Laravel 13 ADR API
+# Laravel 13 ADR API and Secure Case Portal
 
-## Requirements
-- PHP 8.3+
-- Composer 2
-- MySQL 8.4+
-- PHP extensions: Ctype, cURL, DOM, Fileinfo, Filter, Hash, Mbstring, OpenSSL, PCRE, PDO, PDO MySQL, Session, Tokenizer and XML.
-- Docker Compose for the bundled local MySQL / Redis services (or a compatible local database installation).
+## Requirements and local installation
 
-## Local installation
+Requirements: PHP 8.3+, Composer 2, MySQL 8.4+, required Laravel PHP extensions, Node 22 / pnpm 12 for the web app, and ClamAV `clamdscan` on any API host that accepts case documents.
 
-From the `platform/` directory, start the database services:
+From `platform/` start the database services:
 
 ```bash
 docker compose up -d mysql redis
 ```
 
-The Compose stack binds MySQL to `127.0.0.1:3307` and Redis to `127.0.0.1:6380`. It persists data in Docker volumes.
-
-Then configure and start the API:
+Then from `platform/apps/api`:
 
 ```bash
-cd apps/api
 cp .env.example .env
 composer install
 php artisan key:generate
 php artisan migrate
 php artisan serve --host=127.0.0.1 --port=8000
-```
-
-The supplied API `.env.example` is aligned with the Compose database. For an existing local MySQL installation, change the DB host, port, database, username and password in your private `.env`.
-
-Set `CORS_ALLOWED_ORIGINS=http://localhost:3000` for local web development. Do not commit `.env` or production secrets.
-
-Create the first administrator through the interactive server-shell command. The password is prompted securely and is never stored in the command history:
-
-```bash
 php artisan llca:create-admin
-```
-
-There is no public staff registration endpoint and no default admin password. The first staff login must confirm the current password and complete authenticator MFA enrolment before admin routes are available.
-
-Run feature tests:
-
-```bash
 composer test
 ```
 
-## Public API v1
+The supplied `.env.example` targets Compose MySQL at `127.0.0.1:3307`. Configure the Next.js frontend from `platform/` using `apps/web/.env.local.example`, then run `pnpm install` and `pnpm dev`.
 
-All public submission endpoints are rate-limited to 10 requests per minute per IP.
+The Compose stack contains MySQL and Redis only. It does not install ClamAV. Document uploads fail closed until the API host has a working `clamdscan` executable and daemon. Do not disable scanning to make uploads work.
+
+## Public intake
+
+All public submissions are rate-limited to 10 requests per minute per IP.
 
 | Method | Endpoint | Purpose |
 |---|---|---|
 | POST | `/api/v1/public/enquiries` | General contact enquiry |
-| POST | `/api/v1/public/fee-quote-requests` | ADR fee quotation request |
+| POST | `/api/v1/public/fee-quote-requests` | Fee quotation request |
 | POST | `/api/v1/public/adr-requests` | Initial ADR expression of interest |
 
-Success responses return a unique public reference and no personal information. Validation failures return JSON 422 responses.
+An ADR request is only initial intake. Contact consent is separate from mediation consent. Screening, institutional consent, the required party consents and registration controls must be completed before mediation can commence.
 
-An ADR request is only an initial expression of interest. Contact consent is recorded separately from mediation consent. Screening, required mutual written consent and case-registration controls are still required before mediation can commence.
+## Identity, roles and invitations
 
-## Authentication and admin APIs
+Fortify handles sign-in, login/MFA throttling, authenticator enrolment and two-factor challenges. Sanctum provides the stateful session used by Next.js.
 
-Laravel Fortify handles login, login / MFA throttling, two-factor login challenges, authenticator enrolment, QR codes and recovery codes. Laravel Sanctum provides the stateful session/API authentication used by the Next.js frontend.
+- `POST /api/v1/auth/login`, `POST /api/v1/auth/two-factor-challenge`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`.
+- MFA endpoints: `POST /api/v1/auth/user/confirm-password`, `POST /api/v1/auth/user/two-factor-authentication`, `GET /api/v1/auth/user/two-factor-qr-code`, `GET /api/v1/auth/user/two-factor-recovery-codes`, `POST /api/v1/auth/confirmed-two-factor-authentication`.
+- Invitation endpoints: `GET /api/v1/portal/invitations/preview?token=...`, `POST /api/v1/portal/invitations/accept`.
 
-- `POST /api/v1/auth/login` — Fortify login
-- `POST /api/v1/auth/two-factor-challenge` — Fortify MFA challenge
-- `POST /api/v1/auth/user/confirm-password` — re-confirm the current password for sensitive security actions
-- `POST /api/v1/auth/user/two-factor-authentication` — begin MFA enrolment
-- `GET /api/v1/auth/user/two-factor-qr-code` — QR SVG
-- `GET /api/v1/auth/user/two-factor-recovery-codes` — recovery codes
-- `POST /api/v1/auth/confirmed-two-factor-authentication` — confirm enrolment
-- `POST /api/v1/auth/logout` — Fortify logout
-- `GET /api/v1/auth/me` — current active session details
-- `GET /api/v1/admin/dashboard` — intake summary
-- `GET /api/v1/admin/intake/adr-requests` — searchable ADR request queue
-- `PATCH /api/v1/admin/intake/adr-requests/{id}/status` — constrained ADR intake transition
-- `GET /api/v1/admin/intake/enquiries` — searchable general enquiry queue
-- `PATCH /api/v1/admin/intake/enquiries/{id}/status` — constrained enquiry transition
-- `GET /api/v1/admin/intake/fee-quotes` — searchable fee quotation queue
-- `PATCH /api/v1/admin/intake/fee-quotes/{id}/status` — constrained quotation transition
+There is no public staff registration. Provision the first administrator using `php artisan llca:create-admin`. Invited case users include bank representatives, finance-company representatives, borrowers, authorised representatives and mediators. Invitations use random tokens hashed at rest, expire after 72 hours and are single-use. Re-inviting a revoked member revokes unused prior tokens; token state is checked again under a database row lock during acceptance. Acceptance does not itself enable case access: the user must sign in and complete MFA.
 
-Admin endpoints require an active authenticated account, an allowed staff role and confirmed MFA. Login rejects inactive users. Status changes are performed transactionally and written to the audit log with actor, subject, previous/new status, IP address and user agent. Terminal statuses cannot be reopened through the intake API.
+Each portal request requires an active account, supported portal role, confirmed MFA and an accepted, non-revoked `case_members` record for that exact case. Organisation membership is stored separately and does not replace the per-case access check.
 
-The intake status workflow is not a formal mediation case. It does not record or infer the required mutual written consent and does not permit staff to claim mediation has commenced.
+## Staff case-management API
 
-## Production security
+Staff case-management requires an active account, MFA and a `super_admin`, `admin` or `case_manager` role. Intake roles retain access to intake management but do not receive formal case-management endpoints.
 
-- Set `APP_ENV=production`, `APP_DEBUG=false`, a strong generated `APP_KEY`, and production database credentials.
-- Configure exact HTTPS web origins; never use wildcard CORS origins with credentialed sessions.
-- Configure secure cookies, the appropriate parent cookie domain and Sanctum stateful domains for the deployed web/API hostnames.
-- Put the API behind HTTPS and Cloudflare WAF/rate limiting.
-- Keep MySQL private; never expose port 3306 publicly.
-- Use managed secrets, encrypted backups and tested restore procedures.
-- No case-document upload endpoint is enabled in this release. When added, documents must use private object storage, per-case ACLs, malware scanning and download audit.
-- Do not expose debug pages, logs, internal database IDs, personal data or case documents in public responses.
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET / POST | `/api/v1/admin/organizations` | List or create organisations |
+| GET / POST | `/api/v1/admin/cases` | List cases or create a draft from eligible ADR intake |
+| GET | `/api/v1/admin/cases/{case}` | Case detail including parties, consents, members, mediator, hearings, documents and outcome |
+| POST | `/api/v1/admin/cases/{case}/invitations` | Invite a party or mediator |
+| POST | `/api/v1/admin/cases/{case}/institution-consent` | Record the institutional written-consent reference |
+| POST | `/api/v1/admin/cases/{case}/register` | Register after all evidence and consent gates pass |
+| POST | `/api/v1/admin/cases/{case}/mediator-appointments` | Propose a mediator after a no-conflict declaration |
+| POST | `/api/v1/admin/cases/{case}/hearings` | Schedule after mediator acceptance |
+| PATCH | `/api/v1/admin/cases/{case}/hearings/{hearing}/status` | Complete or cancel a scheduled hearing |
+| POST | `/api/v1/admin/cases/{case}/documents` | Upload a scanned private document |
+| GET | `/api/v1/admin/cases/{case}/documents/{document}/download` | Authenticated staff download |
+| GET | `/api/v1/admin/cases/{case}/audit` | Latest 100 audit events |
+| POST | `/api/v1/admin/cases/{case}/outcome` | Record the formal outcome and close the case |
 
-## Not yet enabled
+A case can be created only from an ADR intake in `awaiting_mutual_consent`; one intake can be converted once. Registration requires (1) an institution consent reference, (2) a clean-scanned staff-only institutional consent evidence file, (3) at least two consent-required parties, and (4) each required party's latest authenticated mediation consent to be `granted`. Registration does not commence mediation.
 
-Organisation membership and per-bank case segregation, formal mediation case registration, mutual-consent evidence and signatures, mediator conflict checks and appointment, private document exchange, hearing tracking, outcome/order management, content CMS and regulatory reporting remain later implementation scope and must pass security/UAT gates before production use.
+A mediator must accept a case invitation, submit an immutable no-conflict declaration, be proposed by a case manager and accept the appointment. A declared conflict revokes that mediator's case membership. Hearing scheduling requires an accepted mediator appointment.
+
+A `settled` or `partially_settled` outcome requires a clean-scanned settlement-agreement document and reference. Other outcomes can record `not_settled`, `withdrawn` or `other`. Outcome and status changes are audited; closed cases cannot be reopened through the current API.
+
+## Portal API
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/v1/portal/cases` | Only the authenticated user's accepted cases |
+| GET | `/api/v1/portal/cases/{case}` | Authorised case details, consent, hearings and outcome |
+| POST | `/api/v1/portal/cases/{case}/consent` | The signed-in party records its own consent decision |
+| POST | `/api/v1/portal/cases/{case}/conflict-declaration` | Mediator no-conflict/conflict declaration |
+| POST | `/api/v1/portal/cases/{case}/appointment/accept` | Mediator accepts proposed appointment |
+| POST | `/api/v1/portal/cases/{case}/documents` | Upload scanned case document |
+| GET | `/api/v1/portal/cases/{case}/documents/{document}/download` | Case-member download after access checks |
+
+Electronic mediation consent is deliberately disabled by default. It only becomes available when counsel-approved bilingual terms are configured and `ADR_CONSENT_TERMS_APPROVED=true` is set on the API host. Configure `ADR_CONSENT_TERMS_VERSION`, `ADR_CONSENT_TERMS_EN` and `ADR_CONSENT_TERMS_BN` with the approved text. Each consent records signer, decision, terms version/hash, timestamp, IP and user agent. The application record is not a substitute for legal approval of the process or wording.
+
+## Private documents and scanning
+
+Documents are stored on Laravel's private `local` disk at `storage/app/private`, not the public disk or web root. There is no public document URL and no `storage:link` for case documents.
+
+Uploads are limited to 20 MB and PDF, DOCX, XLSX, JPG or PNG. `clamdscan` runs before storage. Clean files receive a random storage name, SHA-256 hash and audit event. Infected files are rejected; scanner outages return HTTP 503 and fail closed. Downloads re-check case membership, visibility and scan status and return an attachment with `nosniff` and `private, no-store` headers.
+
+CI mocks the scanner to test fail-closed behaviour; that does not prove ClamAV is installed or running on a production host. Before accepting documents, install and operate ClamAV on every API node, set `CLAMDSCAN_BINARY` to the executable and verify PHP can scan uploaded temporary files. Production private storage must be on an encrypted, access-restricted volume or private encrypted object storage. The local private disk is not application-level encrypted; never switch case documents to the public disk.
+
+## Production and release gates
+
+- `APP_ENV=production`, `APP_DEBUG=false`, strong generated `APP_KEY`, production DB credentials.
+- Exact HTTPS CORS origins, Secure session cookies, correct parent cookie domain and Sanctum stateful domains.
+- HTTPS end-to-end, Cloudflare WAF/rate limits, private MySQL port.
+- Production SMTP and invitation delivery/bounce tests; protect tokens in logs.
+- Counsel-approved bilingual consent terms and evidence policy before enabling electronic consent.
+- Verified ClamAV operation and encrypted private document storage before real files.
+- Managed secrets, encrypted backups and tested restore procedures.
+- Role-matrix UAT, penetration testing, rollback rehearsal and written go-live approval.
+
+This branch contains Phase 3 code, UI and automated checks; it has not been deployed to staging, independently penetration-tested or legally approved for live mediation. Do not use real case documents until all release gates pass.
