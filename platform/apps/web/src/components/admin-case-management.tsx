@@ -55,6 +55,7 @@ type CaseDetail = CaseRow & {
   appointments: Appointment[];
   hearings: Hearing[];
   documents: Document[];
+  outcome: { outcome_type: string; outcome_summary: string; agreement_reference: string | null; recorded_by: string | null; closed_at: string } | null;
 };
 
 export default function AdminCaseManagement({ locale }: { locale: Locale }) {
@@ -265,6 +266,31 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
     }
   }
 
+
+  async function recordOutcome(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!activeId) return;
+    const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await apiRequest("/api/v1/admin/cases/" + activeId + "/outcome", {
+        method: "POST",
+        body: {
+          outcome_type: values.outcome_type,
+          outcome_summary: values.outcome_summary,
+          agreement_reference: values.agreement_reference || undefined,
+        },
+        csrf: true,
+      });
+      setNotice(bn ? "কেসের ফলাফল রেকর্ড হয়েছে এবং কেস বন্ধ করা হয়েছে।" : "The case outcome has been recorded and the case is closed.");
+      await refreshCase();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to record the case outcome.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function uploadStaffDocument(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!activeId) return;
@@ -444,6 +470,34 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
           </section>
 
           <section className="admin-case-panel">
+            <h4>{bn ? "কেসের ফলাফল ও সমাপ্তি" : "Case outcome and closure"}</h4>
+            {detail.outcome ? <div className="admin-case-outcome">
+              <strong>{stateLabel(detail.outcome.outcome_type)}</strong>
+              <p>{detail.outcome.outcome_summary}</p>
+              {detail.outcome.agreement_reference && <small>{bn ? "সমঝোতা চুক্তির reference" : "Settlement agreement reference"}: {detail.outcome.agreement_reference}</small>}
+              <small>{bn ? "বন্ধের তারিখ" : "Closed"}: {new Date(detail.outcome.closed_at).toLocaleString()}</small>
+            </div> : <form className="request-form admin-case-form" onSubmit={recordOutcome}>
+              <label>{bn ? "ফলাফলের ধরন" : "Outcome type"}
+                <select name="outcome_type" defaultValue="settled">
+                  <option value="settled">Settled</option>
+                  <option value="partially_settled">Partially settled</option>
+                  <option value="not_settled">Not settled</option>
+                  <option value="withdrawn">Withdrawn</option>
+                  <option value="other">Other closure</option>
+                </select>
+              </label>
+              <label>{bn ? "ফলাফলের সারসংক্ষেপ" : "Outcome summary"}
+                <textarea name="outcome_summary" required minLength={30} maxLength={5000} rows={3} />
+              </label>
+              <label>{bn ? "সমঝোতা চুক্তির reference (যদি প্রযোজ্য)" : "Settlement agreement reference (when applicable)"}
+                <input name="agreement_reference" maxLength={120} />
+              </label>
+              <small>{bn ? "Settled / Partially settled বেছে নিলে আগে clean-scanned Settlement Agreement document আপলোড করতে হবে।" : "Settled / Partially settled outcomes require a clean-scanned Settlement Agreement document to be uploaded first."}</small>
+              <button className="button button-outline" type="submit" disabled={busy || !detail.registered_at || ["settled","closed","withdrawn"].includes(detail.status)}>{bn ? "ফলাফল রেকর্ড ও কেস বন্ধ" : "Record outcome and close case"} ↗</button>
+            </form>}
+          </section>
+
+          <section className="admin-case-panel">
             <h4>{bn ? "নথি ও audit history" : "Documents and audit history"}</h4>
             <div className="admin-case-member-list">
               {detail.documents.map((document) => <div key={document.id}>
@@ -457,7 +511,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
                 <input name="document" type="file" required accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png" />
               </label>
               <div className="form-grid">
-                <select name="document_type" defaultValue="supporting"><option value="supporting">Supporting</option><option value="submission">Submission</option><option value="correspondence">Correspondence</option><option value="order">Order</option><option value="other">Other</option></select>
+                <select name="document_type" defaultValue="supporting"><option value="supporting">Supporting</option><option value="submission">Submission</option><option value="correspondence">Correspondence</option><option value="order">Order</option><option value="institution_consent">Institution consent (staff only)</option><option value="settlement_agreement">Settlement agreement</option><option value="other">Other</option></select>
                 <select name="visibility" defaultValue="case_members"><option value="case_members">Case members</option><option value="staff_only">Staff only</option></select>
               </div>
               <button className="button button-outline" type="submit" disabled={busy}>{bn ? "স্ক্যান করে আপলোড" : "Scan and upload"} ↗</button>
