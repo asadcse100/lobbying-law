@@ -1,45 +1,42 @@
-# Security and release checklist
+# Phase 3 Secure ADR Case Portal — security and release checklist
 
-## Identity and sessions
-- [ ] No public staff registration endpoint.
-- [ ] Provision first admin only through `php artisan llca:create-admin`.
-- [ ] Inactive staff cannot log in or continue using an existing session.
-- [ ] MFA is enrolled, confirmed and required on every admin API.
-- [ ] Enforce strong unique passwords, login throttling and secure reset workflow.
-- [ ] Production cookies are Secure, HttpOnly, SameSite=Lax/Strict as validated, and scoped to the required application domains.
-- [ ] CORS has exact HTTPS origins only; credentialed wildcard origins are prohibited.
+This checklist distinguishes controls implemented and covered by code/tests from production activities that still require operators, counsel or independent testing.
 
-## Authorization and case confidentiality
-- [ ] Staff roles are mapped to least-privilege permissions and tested.
-- [ ] Every formal case belongs to an organisation and parties are linked explicitly.
-- [ ] Every portal read/write checks case membership on the server.
-- [ ] Never trust case IDs, organisation IDs or role claims supplied by the browser.
-- [ ] Separate staff, bank, borrower, representative and mediator access scopes.
-- [ ] Conflict checks and declarations are recorded before a mediator appointment.
-- [ ] Required mutual written consent is verified and retained before mediation is commenced.
+## Implemented in code / automated checks
+- [x] No public staff registration; first administrator is provisioned through the interactive CLI.
+- [x] Inactive accounts are rejected at login and protected endpoints.
+- [x] MFA is required on staff and case-portal APIs.
+- [x] Login, public intake and invitation endpoints are rate-limited.
+- [x] Case reads/writes require an accepted, non-revoked case membership for the authenticated user.
+- [x] A party can record consent only for its own linked case-party account.
+- [x] Registration requires each required party's latest consent to be granted.
+- [x] Registration requires an institutional consent reference and clean-scanned staff-only evidence.
+- [x] Mediator conflict declarations are recorded; a declared conflict revokes that case membership.
+- [x] Mediator appointment requires no-conflict declaration and acceptance.
+- [x] Hearing scheduling requires an accepted mediator appointment.
+- [x] Settled/partially settled outcomes require a clean-scanned settlement agreement and reference.
+- [x] Private document uploads are allowlisted, size-limited, SHA-256 hashed and fail-closed on scanner error/infection.
+- [x] Downloads check membership, visibility and scan status; download events are audited.
+- [x] Case creation, consent, invitation acceptance, mediator actions, hearings, documents, registration and outcomes are audited.
+- [x] CI tests MySQL 8.4 migrations, Laravel feature workflows, TypeScript, ESLint and Next.js production build.
 
-## Documents and audit
-- [ ] Documents are stored outside the public web root in private encrypted object storage.
-- [ ] MIME/type allowlist, size limits, malware scanning and quarantine are enabled.
-- [ ] Downloads use short-lived signed links after case-level authorization.
-- [ ] Document access, downloads, changes, exports and status transitions are audited.
-- [ ] Audit records are append-only for ordinary admins and retained according to policy.
-- [ ] Logs redact credentials, tokens, full bank information and confidential document contents.
+## Required before staging with real data
+- [ ] Install/operate ClamAV on every API host; verify PHP access and test with a recognised test signature.
+- [ ] Use an encrypted private volume or private encrypted object storage; configure ACLs, key management and retention.
+- [ ] Configure production SMTP; test invitation delivery, expiry, bounce handling and token redaction.
+- [ ] Configure end-to-end HTTPS, Secure cookies, exact CORS origins, Sanctum stateful domains and Cloudflare WAF.
+- [ ] Obtain legal approval for bilingual consent wording, evidence standards, consent/withdrawal process and retention policy; keep electronic consent disabled until approval.
+- [ ] Approve institutional consent evidence policy and independent verification responsibility.
+- [ ] Finalise staff/mediator/party role matrix, organisation onboarding, recovery and support procedures.
+- [ ] Monitor scanner failure, invitation events, sign-in anomalies, privileged changes and document downloads.
+- [ ] Configure encrypted database/document backups and perform a restore test.
 
-## Infrastructure and operations
-- [ ] TLS is enforced end-to-end; API/database ports are not publicly exposed.
-- [ ] Secrets are injected from a secret manager, not committed to Git.
-- [ ] Database and object storage backups are encrypted and restore-tested.
-- [ ] Queue failures, login anomalies and privileged changes alert an operator.
-- [ ] Dependency, container and source scans are clean or documented.
-- [ ] Penetration test / independent security review has been completed.
+## Independent validation and production cutover
+- [ ] Perform role-by-role UAT with synthetic bank, borrower, representative and mediator accounts, including cross-case access attempts.
+- [ ] Penetration-test authentication, MFA, invitation replay/concurrency, IDOR, CSRF/CORS, upload/download, malware scanning and audit controls.
+- [ ] Review privacy notice, retention schedule, legal consent wording, signature validity, mediation Rules and case-handling policy with counsel.
+- [ ] Confirm audit-log retention, restricted access and tamper-resistance for the institution's requirements.
+- [ ] Complete staging restore/rollback rehearsal and incident-response exercise.
+- [ ] Receive written operational, security and legal go-live approval.
 
-## Production cutover
-- [ ] Client-approved public copy, regulatory references and institutional marks.
-- [ ] Data protection notice, retention schedule and consent copy approved by counsel.
-- [ ] Staff acceptance tests and role-matrix signoff completed.
-- [ ] Staging restore drill and rollback rehearsal passed.
-- [ ] Named operational owner, incident process and support contact are ready.
-- [ ] Written go-live approval received.
-
-The current branch delivers a protected public-intake and initial staff-intake workflow. It does not yet deliver a complete formal case portal or private evidence exchange. Keep those capabilities disabled until all relevant checks above are complete.
+The branch is not deployed, has not been independently penetration-tested and is not production certification. The private local disk is not application-level encrypted. Keep real documents and live electronic consent disabled until production prerequisites are met.
