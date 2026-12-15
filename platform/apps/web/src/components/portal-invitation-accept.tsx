@@ -25,7 +25,7 @@ export default function PortalInvitationAccept({ locale }: { locale: Locale }) {
   const router = useRouter();
   const token = useSyncExternalStore(subscribeToInvitationHash, invitationTokenSnapshot, invitationTokenServerSnapshot);
   const [preview, setPreview] = useState<Preview | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loadedToken, setLoadedToken] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [accepted, setAccepted] = useState(false);
@@ -33,14 +33,13 @@ export default function PortalInvitationAccept({ locale }: { locale: Locale }) {
   useEffect(() => {
     if (!token) return;
     let active = true;
-    setLoading(true);
     apiRequest<{ data: Preview }>("/api/v1/portal/invitations/preview", {
       method: "POST",
       body: { token },
     })
       .then((result) => { if (active) setPreview(result.data); })
       .catch((caught) => { if (active) setError(caught instanceof Error ? caught.message : "Invitation unavailable."); })
-      .finally(() => { if (active) setLoading(false); });
+      .finally(() => { if (active) setLoadedToken(token); });
     return () => { active = false; };
   }, [token]);
 
@@ -68,7 +67,7 @@ export default function PortalInvitationAccept({ locale }: { locale: Locale }) {
   }
 
   if (!token) return <div className="auth-card"><p className="form-error">{bn ? "আমন্ত্রণ লিংকটি অসম্পূর্ণ।" : "Invitation link is incomplete."}</p></div>;
-  if (loading) return <div className="auth-card"><p>{bn ? "আমন্ত্রণ যাচাই হচ্ছে…" : "Verifying invitation…"}</p></div>;
+  if (loadedToken !== token) return <div className="auth-card"><p>{bn ? "আমন্ত্রণ যাচাই হচ্ছে…" : "Verifying invitation…"}</p></div>;
   if (accepted) return <div className="auth-card">
     <span className="section-index">INVITATION ACCEPTED</span>
     <h2>{bn ? "আমন্ত্রণ গ্রহণ করা হয়েছে" : "Invitation accepted"}</h2>
