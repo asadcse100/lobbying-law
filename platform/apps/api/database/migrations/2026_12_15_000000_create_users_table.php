@@ -15,9 +15,9 @@ return new class extends Migration {
             $table->string('password');
             $table->string('role', 40)->default('public')->index();
             $table->boolean('is_active')->default(true)->index();
-            $table->text('mfa_secret')->nullable();
-            $table->boolean('mfa_enabled')->default(false);
-            $table->timestamp('mfa_verified_at')->nullable();
+            $table->text('two_factor_secret')->nullable();
+            $table->text('two_factor_recovery_codes')->nullable();
+            $table->timestamp('two_factor_confirmed_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

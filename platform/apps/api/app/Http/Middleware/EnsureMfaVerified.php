@@ -12,9 +12,9 @@ class EnsureMfaVerified
     {
         $user = $request->user();
 
-        if (! $user || ! $user->mfa_enabled || ! $user->mfa_verified_at) {
+        if (! $user || ! $user->hasEnabledTwoFactorAuthentication()) {
             return response()->json([
-                'message' => 'Multi-factor authentication must be enrolled and verified before accessing the administration or case portal.',
+                'message' => 'Two-factor authentication must be enrolled and confirmed before accessing the administration or case portal.',
                 'code' => 'MFA_ENROLLMENT_REQUIRED',
             ], 403);
         }

@@ -2,12 +2,17 @@
   "name": "lobbying-law/adr-api",
   "type": "project",
   "description": "Private ADR intake and case administration API for Lobbying and The Law.",
-  "keywords": ["laravel", "adr", "mediation"],
+  "keywords": [
+    "laravel",
+    "adr",
+    "mediation"
+  ],
   "license": "proprietary",
   "require": {
     "php": "^8.3",
     "laravel/framework": "^13.0",
-    "laravel/sanctum": "^4.2"
+    "laravel/sanctum": "^4.2",
+    "laravel/fortify": "^1.45"
   },
   "require-dev": {
     "fakerphp/faker": "^1.23",
