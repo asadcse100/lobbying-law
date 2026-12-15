@@ -71,6 +71,46 @@ class SecureCasePortalTest extends TestCase
         ]);
     }
 
+
+    private function addInstitutionConsentEvidence(User $staff, MediationCase $case): void
+    {
+        $this->actingAs($staff)
+            ->postJson('/api/v1/admin/cases/'.$case->id.'/institution-consent', [
+                'confirmation_reference' => 'LLCA-BOARD-CONSENT-001',
+            ])
+            ->assertOk();
+
+        CaseDocument::query()->create([
+            'mediation_case_id' => $case->id,
+            'uploaded_by' => $staff->id,
+            'original_filename' => 'institution-consent.pdf',
+            'storage_path' => 'case-documents/'.$case->id.'/institution-consent.pdf',
+            'mime_type' => 'application/pdf',
+            'size_bytes' => 1024,
+            'sha256' => hash('sha256', 'institution consent'),
+            'document_type' => 'institution_consent',
+            'visibility' => 'staff_only',
+            'scan_status' => 'clean',
+            'scanned_at' => now(),
+        ]);
+    }
+
+    private function addPartyConsent(MediationCase $case, CaseParty $party, User $signer): void
+    {
+        CaseConsent::query()->create([
+            'mediation_case_id' => $case->id,
+            'case_party_id' => $party->id,
+            'signed_by_user_id' => $signer->id,
+            'consent_type' => 'mediation',
+            'decision' => 'granted',
+            'terms_version' => 'test-v1',
+            'terms_sha256' => hash('sha256', 'test terms'),
+            'terms_snapshot' => 'Test bilingual consent text.',
+            'signature_method' => 'authenticated_portal',
+            'signed_at' => now(),
+        ]);
+    }
+
     private function acceptedMember(MediationCase $case, User $user, string $role, ?CaseParty $party = null): CaseMember
     {
         return CaseMember::query()->create([
@@ -163,14 +203,10 @@ class SecureCasePortalTest extends TestCase
         $this->assertDatabaseCount('case_consents', 0);
     }
 
-    public function test_case_registration_requires_institution_and_all_party_consents(): void
+    public function test_case_registration_requires_institution_consent_evidence(): void
     {
         $staff = $this->staff();
-        $borrower = $this->portalUser();
-        $bank = $this->portalUser('bank@example.test', 'bank_representative');
         $case = $this->caseRecord($staff);
-        $borrowerParty = $this->party($case, 'Example Borrower', $borrower->email, 'borrower', $borrower);
-        $bankParty = $this->party($case, 'Example Bank', $bank->email, 'bank', $bank);
 
         $this->actingAs($staff)
             ->postJson('/api/v1/admin/cases/'.$case->id.'/institution-consent', [
@@ -182,53 +218,53 @@ class SecureCasePortalTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['institution_consent_evidence']);
 
-        CaseDocument::query()->create([
-            'mediation_case_id' => $case->id,
-            'uploaded_by' => $staff->id,
-            'original_filename' => 'institution-consent.pdf',
-            'storage_path' => 'case-documents/'.$case->id.'/institution-consent.pdf',
-            'mime_type' => 'application/pdf',
-            'size_bytes' => 1024,
-            'sha256' => hash('sha256', 'institution consent'),
-            'document_type' => 'institution_consent',
-            'visibility' => 'staff_only',
-            'scan_status' => 'clean',
-            'scanned_at' => now(),
-        ]);
+        $this->assertSame('consent_pending', $case->fresh()->status);
+    }
 
-        CaseConsent::query()->create([
-            'mediation_case_id' => $case->id,
-            'case_party_id' => $borrowerParty->id,
-            'signed_by_user_id' => $borrower->id,
-            'consent_type' => 'mediation',
-            'decision' => 'granted',
-            'terms_version' => 'test-v1',
-            'terms_sha256' => hash('sha256', 'test terms'),
-            'signature_method' => 'authenticated_portal',
-            'signed_at' => now(),
-        ]);
+    public function test_case_registration_requires_every_party_consent(): void
+    {
+        $staff = $this->staff();
+        $borrower = $this->portalUser();
+        $bank = $this->portalUser('bank@example.test', 'bank_representative');
+        $case = $this->caseRecord($staff);
+        $borrowerParty = $this->party($case, 'Example Borrower', $borrower->email, 'borrower', $borrower);
+        $bankParty = $this->party($case, 'Example Bank', $bank->email, 'bank', $bank);
 
-        $this->postJson('/api/v1/admin/cases/'.$case->id.'/register')
+        $this->addInstitutionConsentEvidence($staff, $case);
+        $this->addPartyConsent($case, $borrowerParty, $borrower);
+
+        $this->actingAs($staff)
+            ->postJson('/api/v1/admin/cases/'.$case->id.'/register')
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['mutual_consent']);
 
-        CaseConsent::query()->create([
-            'mediation_case_id' => $case->id,
-            'case_party_id' => $bankParty->id,
-            'signed_by_user_id' => $bank->id,
-            'consent_type' => 'mediation',
-            'decision' => 'granted',
-            'terms_version' => 'test-v1',
-            'terms_sha256' => hash('sha256', 'test terms'),
-            'signature_method' => 'authenticated_portal',
-            'signed_at' => now(),
-        ]);
+        $this->assertSame('consent_pending', $case->fresh()->status);
+    }
 
-        $this->postJson('/api/v1/admin/cases/'.$case->id.'/register')
+    public function test_case_registers_after_institution_evidence_and_all_party_consents(): void
+    {
+        $staff = $this->staff();
+        $borrower = $this->portalUser();
+        $bank = $this->portalUser('bank@example.test', 'bank_representative');
+        $case = $this->caseRecord($staff);
+        $borrowerParty = $this->party($case, 'Example Borrower', $borrower->email, 'borrower', $borrower);
+        $bankParty = $this->party($case, 'Example Bank', $bank->email, 'bank', $bank);
+
+        $this->addInstitutionConsentEvidence($staff, $case);
+        $this->addPartyConsent($case, $borrowerParty, $borrower);
+        $this->addPartyConsent($case, $bankParty, $bank);
+
+        $this->actingAs($staff)
+            ->postJson('/api/v1/admin/cases/'.$case->id.'/register')
             ->assertOk()
             ->assertJsonPath('data.status', 'registered');
 
         $this->assertNotNull($case->fresh()->registered_at);
+        $this->assertDatabaseHas('admin_audit_logs', [
+            'action' => 'mediation_case.registered',
+            'subject_type' => 'MediationCase',
+            'subject_id' => $case->id,
+        ]);
     }
 
     public function test_invitation_acceptance_activates_account_and_is_single_use(): void
