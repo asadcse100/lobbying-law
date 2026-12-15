@@ -17,7 +17,7 @@ class User extends Authenticatable
     use Notifiable;
     use TwoFactorAuthenticatable;
 
-    protected $fillable = ['name', 'email', 'password', 'role', 'is_active'];
+    protected $fillable = ['name', 'email', 'password', 'role', 'is_active', 'portal_activation_pending'];
 
     protected $hidden = [
         'password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes',
@@ -29,6 +29,7 @@ class User extends Authenticatable
             'email_verified_at' => 'immutable_datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'portal_activation_pending' => 'boolean',
             'two_factor_confirmed_at' => 'immutable_datetime',
         ];
     }
