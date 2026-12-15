@@ -176,6 +176,7 @@ class AdminCaseController extends Controller
                 'claim_amount_band' => $case->claim_amount_band,
                 'status' => $case->status,
                 'registered_at' => $case->registered_at,
+                'mediation_started_at' => $case->mediation_started_at,
                 'institution_consent_at' => $case->institution_consent_at,
                 'institution_consent_reference' => $case->institution_consent_reference,
                 'outcome' => $case->outcome ? [
@@ -790,6 +791,62 @@ class AdminCaseController extends Controller
 
         return response()->json([
             'message' => 'Case outcome recorded and the case has been closed.',
+            'data' => $result,
+        ]);
+    }
+
+
+    public function commenceMediation(Request $request, MediationCase $case, CaseAuditRecorder $audit): JsonResponse
+    {
+        if (! $case->registered_at) {
+            throw ValidationException::withMessages([
+                'registration' => ['The case must be formally registered before mediation can commence.'],
+            ]);
+        }
+
+        if (! $case->appointments()->where('status', 'accepted')->exists()) {
+            throw ValidationException::withMessages([
+                'mediator' => ['An accepted mediator appointment is required before mediation can commence.'],
+            ]);
+        }
+
+        if (! in_array($case->status, ['mediator_appointed', 'scheduled'], true)) {
+            abort(409, 'This case is not ready to commence mediation.');
+        }
+
+        $result = DB::transaction(function () use ($request, $case, $audit): array {
+            $locked = MediationCase::query()->lockForUpdate()->findOrFail($case->id);
+
+            if (! $locked->registered_at || ! $locked->appointments()->where('status', 'accepted')->exists()) {
+                throw ValidationException::withMessages([
+                    'mediator' => ['Registration and accepted mediator appointment are required.'],
+                ]);
+            }
+
+            if (! in_array($locked->status, ['mediator_appointed', 'scheduled'], true)) {
+                abort(409, 'This case is no longer ready to commence mediation.');
+            }
+
+            $before = ['status' => $locked->status];
+            $locked->forceFill([
+                'status' => 'under_mediation',
+                'mediation_started_at' => now(),
+            ])->save();
+
+            $audit->record($request, $locked, 'mediation_case.commenced', $before, [
+                'status' => $locked->status,
+                'mediation_started_at' => $locked->mediation_started_at?->toIso8601String(),
+            ]);
+
+            return [
+                'reference' => $locked->reference,
+                'status' => $locked->status,
+                'mediation_started_at' => $locked->mediation_started_at,
+            ];
+        });
+
+        return response()->json([
+            'message' => 'Mediation commencement has been recorded.',
             'data' => $result,
         ]);
     }
