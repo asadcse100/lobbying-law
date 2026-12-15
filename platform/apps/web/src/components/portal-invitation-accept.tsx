@@ -49,6 +49,7 @@ export default function PortalInvitationAccept({ locale, token }: { locale: Loca
   }
 
   if (!token) return <div className="auth-card"><p className="form-error">{bn ? "আমন্ত্রণ লিংকটি অসম্পূর্ণ।" : "Invitation link is incomplete."}</p></div>;
+  if (!token) return <div className="auth-card"><p className="form-error">{bn ? "আমন্ত্রণ লিংকটি অসম্পূর্ণ।" : "The invitation link is incomplete."}</p></div>;
   if (loading) return <div className="auth-card"><p>{bn ? "আমন্ত্রণ যাচাই হচ্ছে…" : "Verifying invitation…"}</p></div>;
   if (accepted) return <div className="auth-card">
     <span className="section-index">INVITATION ACCEPTED</span>
