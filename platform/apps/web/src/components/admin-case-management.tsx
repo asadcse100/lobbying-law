@@ -93,7 +93,6 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
   useEffect(() => {
     if (!activeId) return;
     let active = true;
-    setDetailLoading(true);
     Promise.all([
       apiRequest<{ data: CaseDetail }>("/api/v1/admin/cases/" + activeId),
       apiRequest<{ data: AuditEvent[] }>("/api/v1/admin/cases/" + activeId + "/audit"),
@@ -151,6 +150,8 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
       });
       form.reset();
       await refreshWorkspace();
+      setDetail(null);
+      setDetailLoading(true);
       setActiveId(result.data.id);
       setNotice(bn ? "খসড়া কেস তৈরি হয়েছে। এখনো নিবন্ধিত বা mediation শুরু হয়নি।" : "Draft case created. It is not registered and mediation has not commenced.");
     } catch (caught) {
@@ -346,7 +347,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
     <div className="admin-case-layout">
       <aside className="admin-case-list">
         <h3>{bn ? "কেস তালিকা" : "Case register"} <small>{cases.length}</small></h3>
-        {cases.map((item) => <button key={item.id} type="button" className={activeId === item.id ? "admin-case-choice active" : "admin-case-choice"} onClick={() => setActiveId(item.id)}>
+        {cases.map((item) => <button key={item.id} type="button" className={activeId === item.id ? "admin-case-choice active" : "admin-case-choice"} onClick={() => { setDetail(null); setDetailLoading(true); setActiveId(item.id); }}>
           <strong>{item.reference}</strong><span>{item.title}</span><small>{stateLabel(item.status)}</small>
         </button>)}
         {cases.length === 0 && <p>{bn ? "এখনো কোনো কেস তৈরি হয়নি।" : "No formal cases have been created yet."}</p>}
