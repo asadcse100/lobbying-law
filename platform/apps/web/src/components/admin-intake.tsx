@@ -64,7 +64,6 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
     if (status) params.set("status", status);
     if (query) params.set("search", query);
 
-    setLoading(true);
     try {
       const result = await apiRequest<{ data: Page }>(
         "/api/v1/admin/intake/" + endpoints[queue] + "?" + params.toString(),
@@ -90,16 +89,19 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
     setPageNumber(1);
     setPage(null);
     setError("");
+    setLoading(true);
   }
 
   function searchSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPageNumber(1);
     setQuery(search.trim());
+    setLoading(true);
   }
 
   async function updateStatus(id: number, nextStatus: string) {
     setBusyId(id);
+    setLoading(true);
     setError("");
     try {
       const endpoint = endpoints[queue];
@@ -147,7 +149,7 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
   return <div className="admin-intake">
     <div className="dashboard-top">
       <div><span className="section-index">LLCA / INTAKE MANAGEMENT</span><h2>{queueTitle}</h2><p>{bn ? "প্রাথমিক অনুরোধ, সাধারণ enquiry ও fee quote পরিচালনা করুন।" : "Review and manage ADR requests, general enquiries and fee quotations."}</p></div>
-      <div className="intake-heading-actions"><span className="intake-total">{page?.total ?? "—"} {bn ? "টি রেকর্ড" : "records"}</span><button className="button button-outline" type="button" onClick={() => void load()} disabled={loading}>{loading ? (bn ? "লোড হচ্ছে…" : "Loading…") : (bn ? "রিফ্রেশ" : "Refresh")} ↻</button></div>
+      <div className="intake-heading-actions"><span className="intake-total">{page?.total ?? "—"} {bn ? "টি রেকর্ড" : "records"}</span><button className="button button-outline" type="button" onClick={() => { setLoading(true); void load(); }} disabled={loading}>{loading ? (bn ? "লোড হচ্ছে…" : "Loading…") : (bn ? "রিফ্রেশ" : "Refresh")} ↻</button></div>
     </div>
 
     <div className="admin-queue-tabs" role="tablist" aria-label={bn ? "ইনটেক তালিকা" : "Intake queues"}>
@@ -158,7 +160,7 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
 
     <form className="intake-filters" onSubmit={searchSubmit}>
       <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={bn ? "Reference / নাম / প্রতিষ্ঠান খুঁজুন" : "Search reference, name or organisation"} />
-      <select value={status} onChange={(event) => { setStatus(event.target.value); setPageNumber(1); }}>
+      <select value={status} onChange={(event) => { setStatus(event.target.value); setPageNumber(1); setLoading(true); }}>
         <option value="">{bn ? "সব অবস্থা" : "All statuses"}</option>
         {statusOptions[queue].map((item) => <option key={item} value={item}>{statusLabel(item)}</option>)}
       </select>
@@ -207,8 +209,8 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
     </div>
 
     <div className="intake-pagination"><span>{bn ? "পৃষ্ঠা" : "Page"} {page?.current_page ?? 1} / {page?.last_page ?? 1}</span><div>
-      <button className="button button-outline" type="button" disabled={!page || page.current_page <= 1 || loading} onClick={() => setPageNumber((value) => Math.max(1, value - 1))}>{bn ? "আগের" : "Previous"}</button>
-      <button className="button button-outline" type="button" disabled={!page || page.current_page >= page.last_page || loading} onClick={() => setPageNumber((value) => value + 1)}>{bn ? "পরের" : "Next"}</button>
+      <button className="button button-outline" type="button" disabled={!page || page.current_page <= 1 || loading} onClick={() => { setLoading(true); setPageNumber((value) => Math.max(1, value - 1)); }}>{bn ? "আগের" : "Previous"}</button>
+      <button className="button button-outline" type="button" disabled={!page || page.current_page >= page.last_page || loading} onClick={() => { setLoading(true); setPageNumber((value) => value + 1); }}>{bn ? "পরের" : "Next"}</button>
     </div></div>
     <p className="intake-disclaimer">{bn ? "ADR status update কেবল প্রাথমিক intake পরিচালনার জন্য। এটি mutual consent যাচাই, formal case registration বা mediation শুরু হওয়ার প্রমাণ নয়।" : "ADR status updates manage initial intake only. They do not verify mutual consent, register a formal case or commence mediation."}</p>
   </div>;
