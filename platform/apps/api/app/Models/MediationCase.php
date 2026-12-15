@@ -59,11 +59,6 @@ class MediationCase extends Model
         return $this->hasOne(CaseOutcome::class);
     }
 
-    public function outcome(): \Illuminate\Database\Eloquent\Relations\HasOne
-    {
-        return $this->hasOne(CaseOutcome::class);
-    }
-
     public function hearings(): HasMany
     {
         return $this->hasMany(CaseHearing::class);
