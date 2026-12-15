@@ -90,7 +90,7 @@ return new class extends Migration {
             $table->string('user_agent', 500)->nullable();
             $table->timestamp('signed_at');
             $table->timestamps();
-            $table->index(['mediation_case_id', 'case_party_id', 'consent_type', 'signed_at']);
+            $table->index(['mediation_case_id', 'case_party_id', 'consent_type', 'signed_at'], 'case_consent_party_type_signed_idx');
         });
 
         Schema::create('mediator_conflict_declarations', function (Blueprint $table): void {
