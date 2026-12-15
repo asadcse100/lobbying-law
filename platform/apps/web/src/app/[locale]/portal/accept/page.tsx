@@ -6,17 +6,15 @@ export function generateStaticParams() { return locales.map((locale) => ({ local
 
 export default async function PortalInvitationAcceptPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ token?: string }>;
 }) {
-  const [{ locale }, query] = await Promise.all([params, searchParams]);
+  const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
   return <div className="inner-page admin-auth-page">
     <section className="section-block">
-      <PortalInvitationAccept locale={locale} token={query.token ?? ""} />
+      <PortalInvitationAccept locale={locale} />
     </section>
   </div>;
 }
