@@ -249,6 +249,10 @@ class AdminCaseController extends Controller
 
     public function invite(Request $request, MediationCase $case, CaseAuditRecorder $audit): JsonResponse
     {
+        if (in_array($case->status, ['settled', 'closed', 'withdrawn'], true)) {
+            abort(409, 'Invitations cannot be created for a closed case.');
+        }
+
         $data = $request->validate([
             'membership_role' => ['required', Rule::in([
                 'bank_representative', 'finance_company_representative',
@@ -261,6 +265,13 @@ class AdminCaseController extends Controller
 
         $party = null;
         if ($data['membership_role'] === 'mediator') {
+            if (! $case->registered_at) {
+                abort(409, 'A mediator can only be invited after formal case registration.');
+            }
+
+            if ($case->appointments()->whereIn('status', ['proposed', 'accepted'])->exists()) {
+                abort(409, 'An active mediator appointment already exists for this case.');
+            }
             if (! empty($data['case_party_id'])) {
                 throw ValidationException::withMessages(['case_party_id' => ['A mediator is not a case party.']]);
             }
