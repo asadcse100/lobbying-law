@@ -81,7 +81,7 @@ export default function AdminMfaSetup({ locale }: { locale: Locale }) {
     setBusy(true); setError("");
     const code = new FormData(event.currentTarget).get("code");
     try {
-      await apiRequest("/api/v1/auth/confirmed-two-factor-authentication", {
+      await apiRequest("/api/v1/auth/user/confirmed-two-factor-authentication", {
         method: "POST", body: { code }, csrf: true,
       });
       router.push(portalAccount ? "/" + locale + "/portal" : "/" + locale + "/admin/dashboard");
