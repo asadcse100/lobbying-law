@@ -13,7 +13,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return <>
     <section className="hero-section"><div className="hero-copy"><div className="eyebrow"><span className="eyebrow-line" />{t.eyebrow}</div><p className="hero-overline">LLCA · LOBBYING AND THE LAW CENTER FOR ADR</p><h1>{t.headlineA}<br /><em>{t.headlineB}</em></h1><p className="hero-intro">{t.intro}</p><div className="hero-buttons"><Link className="button" href={`/${locale}/apply`}>{t.primary} ↗</Link><Link className="button button-outline" href={`/${locale}/bank-recovery-adr`}>{t.secondary} →</Link></div><div className="hero-note"><span className="note-mark">●</span><span>{t.disclaimer}</span></div></div>
       <div className="home-hero-visual">
-        <Image src="/images/home-hero-visual.svg" alt={bn ? "Lobbying and The Law-এর ঐতিহ্যবাহী স্থাপত্য ও পরিচিতির নকশা" : "Architectural heritage and corporate identity of Lobbying and The Law"} width={1000} height={774} priority sizes="(max-width: 850px) 92vw, 44vw" />
+        <Image src="/images/home-hero-building.webp" alt={bn ? "Lobbying and The Law-এর স্থাপত্যিক পরিচিতি" : "Architectural columns and lantern at the heart of Lobbying and The Law"} width={1000} height={1500} priority sizes="(max-width: 850px) 92vw, 44vw" />
+        <span className="home-hero-seal">L&amp;L<small>EST. 2001</small></span>
+        <div className="home-hero-caption"><span>01</span><strong>{bn ? "আইনের ভিত্তিতে কৌশলগত প্রতিনিধিত্ব" : "STRATEGIC ADVOCACY ROOTED IN LAW"}</strong></div>
       </div>
     </section>
     <section className="trust-band"><div className="trust-symbol">✓</div><div><strong>{t.trust}</strong><span>{t.trustSub}</span></div><a href="https://www.bb.org.bd/mediaroom/circulars/brpd-2/nov292026brpd-2l19.pdf" target="_blank" rel="noreferrer">{bn ? "সার্কুলার দেখুন" : "View official circular"} ↗</a></section>

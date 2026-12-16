@@ -15,22 +15,24 @@ export default function AdminMfaSetup({ locale }: { locale: Locale }) {
   const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
   const [confirmedPassword, setConfirmedPassword] = useState(false);
-  const [portalAccount, setPortalAccount] = useState(false);
+  const [workspace, setWorkspace] = useState<"admin" | "partner" | "portal">("admin");
 
   useEffect(() => {
     let active = true;
     apiRequest<{ data: { user: { mfa_enabled: boolean; role: string } } }>("/api/v1/auth/me")
       .then(({ data }) => {
         if (!active) return;
-        const staffRoles = ["super_admin", "admin", "intake_officer", "case_manager", "compliance_officer"];
-        const portalRoles = ["bank_representative", "finance_company_representative", "borrower", "authorised_representative", "mediator"];
-        if (!staffRoles.includes(data.user.role) && !portalRoles.includes(data.user.role)) {
+        const staffRoles = ["super_admin", "admin", "intake_officer", "case_manager", "compliance_officer", "content_manager", "user_manager", "partner_manager", "finance_manager", "mediator_coordinator"];
+        const partnerRoles = ["partner_user"];
+        const portalRoles = ["client", "bank_representative", "finance_company_representative", "borrower", "authorised_representative", "mediator"];
+        if (!staffRoles.includes(data.user.role) && !portalRoles.includes(data.user.role) && !partnerRoles.includes(data.user.role)) {
           router.replace("/" + locale + "/admin/login");
           return;
         }
-        setPortalAccount(portalRoles.includes(data.user.role));
+        const destination = staffRoles.includes(data.user.role) ? "admin" : partnerRoles.includes(data.user.role) ? "partner" : "portal";
+        setWorkspace(destination);
         if (data.user.mfa_enabled) {
-          router.replace("/" + locale + "/admin/dashboard");
+          router.replace("/" + locale + (destination === "admin" ? "/admin/dashboard" : destination === "partner" ? "/partner" : "/portal"));
           return;
         }
         setReady(true);
@@ -84,7 +86,7 @@ export default function AdminMfaSetup({ locale }: { locale: Locale }) {
       await apiRequest("/api/v1/auth/user/confirmed-two-factor-authentication", {
         method: "POST", body: { code }, csrf: true,
       });
-      router.push(portalAccount ? "/" + locale + "/portal" : "/" + locale + "/admin/dashboard");
+      router.push("/" + locale + (workspace === "admin" ? "/admin/dashboard" : workspace === "partner" ? "/partner" : "/portal"));
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "The code could not be verified.");
     } finally {

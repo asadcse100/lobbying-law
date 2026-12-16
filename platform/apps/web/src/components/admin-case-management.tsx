@@ -673,7 +673,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
               </label>
               <div className="form-grid">
                 <select name="document_type" defaultValue="supporting"><option value="supporting">Supporting</option><option value="submission">Submission</option><option value="correspondence">Correspondence</option><option value="order">Order</option><option value="institution_consent">Institution consent (staff only)</option><option value="settlement_agreement">Settlement agreement</option><option value="other">Other</option></select>
-                <select name="visibility" defaultValue="case_members"><option value="case_members">Case members</option><option value="staff_only">Staff only</option></select>
+                <select name="visibility" defaultValue="case_members"><option value="case_members">Case members</option><option value="partner_shared">Partner shared</option><option value="staff_only">Staff only</option></select>
               </div>
               <button className="button button-outline" type="submit" disabled={busy}>{bn ? "স্ক্যান করে আপলোড" : "Scan and upload"} ↗</button>
             </form>

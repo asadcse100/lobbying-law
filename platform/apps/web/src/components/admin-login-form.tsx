@@ -17,13 +17,14 @@ export default function AdminLoginForm({ locale }: Props) {
   async function finishLogin() {
     const result = await apiRequest<{ data: { user: { role: string; mfa_enabled: boolean } } }>("/api/v1/auth/me");
     const user = result.data.user;
-    const staffRoles = ["super_admin", "admin", "intake_officer", "case_manager", "compliance_officer"];
-    const portalRoles = ["bank_representative", "finance_company_representative", "borrower", "authorised_representative", "mediator"];
-    if (!staffRoles.includes(user.role) && !portalRoles.includes(user.role)) {
+    const staffRoles = ["super_admin", "admin", "intake_officer", "case_manager", "compliance_officer", "content_manager", "user_manager", "partner_manager", "finance_manager", "mediator_coordinator"];
+    const partnerRoles = ["partner_user"];
+    const portalRoles = ["client", "bank_representative", "finance_company_representative", "borrower", "authorised_representative", "mediator"];
+    if (!staffRoles.includes(user.role) && !portalRoles.includes(user.role) && !partnerRoles.includes(user.role)) {
       await apiRequest("/api/v1/auth/logout", { method: "POST", csrf: true });
       throw new Error("This account is not authorised for the secure portal.");
     }
-    const destination = staffRoles.includes(user.role) ? "/" + locale + "/admin/dashboard" : "/" + locale + "/portal";
+    const destination = staffRoles.includes(user.role) ? "/" + locale + "/admin/dashboard" : partnerRoles.includes(user.role) ? "/" + locale + "/partner" : "/" + locale + "/portal";
     router.push(user.mfa_enabled ? destination : "/" + locale + "/admin/mfa");
   }
 
