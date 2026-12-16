@@ -23,10 +23,19 @@ class PartnerPortalController extends Controller {
  }
  public function accept(Request $request,CasePartnerAssignment $assignment):JsonResponse {
   abort_unless($assignment->partner_user_id===$request->user()->id,404);
-  abort_if($assignment->revoked_at||$assignment->status!=='pending',409,'This partner assignment is no longer pending.');
-  $member=DB::table('organization_user')->where('organization_id',$assignment->organization_id)->where('user_id',$request->user()->id)->whereNotNull('accepted_at')->whereNull('revoked_at')->exists();
-  abort_unless($member,403);
-  $assignment->forceFill(['status'=>'accepted','accepted_at'=>now()])->save();
+  DB::transaction(function()use($request,$assignment):void {
+   $locked=CasePartnerAssignment::query()->lockForUpdate()->findOrFail($assignment->id);
+   abort_if($locked->revoked_at||$locked->status!=='pending',409,'This partner assignment is no longer pending.');
+   $member=DB::table('organization_user')->where('organization_id',$locked->organization_id)->where('user_id',$request->user()->id)->whereNotNull('accepted_at')->whereNull('revoked_at')->exists();
+   $orgActive=DB::table('organizations')->where('id',$locked->organization_id)->where('status','active')->exists();
+   abort_unless($member&&$orgActive,403);
+   $locked->forceFill(['status'=>'accepted','accepted_at'=>now()])->save();
+   \\App\\Models\\AdminAuditLog::query()->create([
+    'user_id'=>$request->user()->id,'action'=>'partner.case_assignment.accepted','subject_type'=>'MediationCase','subject_id'=>$locked->mediation_case_id,
+    'after_payload'=>['assignment_id'=>$locked->id,'organization_id'=>$locked->organization_id],
+    'ip_address'=>$request->ip(),'user_agent'=>substr((string)$request->userAgent(),0,500),'created_at'=>now()
+   ]);
+  });
   return response()->json(['message'=>'Partner assignment accepted.']);
  }
  public function show(Request $request,MediationCase $case):JsonResponse {

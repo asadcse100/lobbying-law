@@ -51,6 +51,7 @@ class AdminPartnerController extends Controller {
   return response()->json(['data'=>['cases'=>$cases,'organizations'=>$organizations,'assignments'=>$assignments]]);
  }
  public function assign(Request $request,MediationCase $case):JsonResponse {
+  abort_if(in_array($case->status,['settled','closed','withdrawn'],true),409,'Partner access cannot be assigned to a closed case.');
   $data=$request->validate([
    'organization_id'=>['required','integer',Rule::exists('organizations','id')->where('type','partner')->where('status','active')],
    'partner_user_id'=>['required','integer',Rule::exists('users','id')->where('role','partner_user')->where('is_active',true)],
@@ -58,11 +59,15 @@ class AdminPartnerController extends Controller {
   ]);
   $member=DB::table('organization_user')->where('organization_id',$data['organization_id'])->where('user_id',$data['partner_user_id'])->whereNotNull('accepted_at')->whereNull('revoked_at')->exists();
   if(!$member)return response()->json(['message'=>'The selected partner user is not an active member of this organisation.'],422);
-  $assignment=CasePartnerAssignment::query()->updateOrCreate(
-   ['mediation_case_id'=>$case->id,'partner_user_id'=>$data['partner_user_id']],
-   ['organization_id'=>$data['organization_id'],'assigned_by'=>$request->user()->id,'access_level'=>$data['access_level'],'status'=>'pending','accepted_at'=>null,'revoked_at'=>null]
-  );
-  $this->audit($request,'partner.case_assignment.created',$case,[],['partner_user_id'=>$assignment->partner_user_id,'organization_id'=>$assignment->organization_id,'access_level'=>$assignment->access_level]);
+  $assignment=CasePartnerAssignment::query()->where('mediation_case_id',$case->id)->where('partner_user_id',$data['partner_user_id'])->first();
+  $before=$assignment?->only(['organization_id','access_level','status','accepted_at','revoked_at'])??[];
+  $assignment??=new CasePartnerAssignment();
+  $assignment->fill([
+   'mediation_case_id'=>$case->id,'organization_id'=>$data['organization_id'],'partner_user_id'=>$data['partner_user_id'],
+   'assigned_by'=>$request->user()->id,'access_level'=>$data['access_level'],'status'=>'pending','accepted_at'=>null,'revoked_at'=>null
+  ]);
+  $assignment->save();
+  $this->audit($request,'partner.case_assignment.created',$case,$before,['partner_user_id'=>$assignment->partner_user_id,'organization_id'=>$assignment->organization_id,'access_level'=>$assignment->access_level,'status'=>'pending']);
   return response()->json(['data'=>$assignment],201);
  }
  public function revoke(Request $request,MediationCase $case,CasePartnerAssignment $assignment):JsonResponse {
