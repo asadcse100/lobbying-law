@@ -1,8 +1,8 @@
 <?php
 
-namespace App\\Http\\Requests\\Api\\V1\\PublicApi;
+namespace App\Http\Requests\Api\V1\PublicApi;
 
-use Illuminate\\Foundation\\Http\\FormRequest;
+use Illuminate\Foundation\Http\FormRequest;
 
 class StoreEnquiryRequest extends FormRequest
 {
