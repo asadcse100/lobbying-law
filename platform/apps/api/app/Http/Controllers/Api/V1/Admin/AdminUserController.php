@@ -45,10 +45,13 @@ class AdminUserController extends Controller
         return response()->json(['data' => $users]);
     }
 
-    public function roles(): JsonResponse
+    public function roles(Request $request): JsonResponse
     {
+        $privilegedManager = in_array($request->user()->role, ['super_admin', 'admin'], true);
         $roles = Role::query()->with('permissions:id,code,module,name')->orderBy('category')->orderBy('name')->get()
-            ->filter(fn (Role $role) => $role->category === 'staff' || in_array($role->code, ['partner_user', 'client'], true))
+            ->filter(fn (Role $role) => $privilegedManager
+                ? ($role->category === 'staff' || in_array($role->code, ['partner_user', 'client'], true))
+                : in_array($role->code, ['partner_user', 'client'], true))
             ->map(fn (Role $role): array => [
                 'code' => $role->code, 'name' => $role->name, 'category' => $role->category,
                 'description' => $role->description, 'permissions' => $role->permissions->pluck('code')->values(),
@@ -57,6 +60,17 @@ class AdminUserController extends Controller
         $partnerOrganizations = Organization::query()->where('type', 'partner')->where('status', 'active')->orderBy('name')->get(['id', 'name']);
         $clientOrganizations = Organization::query()->where('status', 'active')->where('type', '!=', 'partner')->orderBy('name')->get(['id', 'name']);
         return response()->json(['data' => $roles, 'partner_organizations' => $partnerOrganizations, 'client_organizations' => $clientOrganizations]);
+    }
+
+    private function assertCanAssignRole(User $actor, Role $target): void
+    {
+        if ($actor->role === 'super_admin') return;
+        if (in_array($target->code, ['super_admin', 'admin'], true)) {
+            abort(403, 'Only a super administrator can assign privileged administrator roles.');
+        }
+        if ($actor->role === 'admin') return;
+        if ($actor->role === 'user_manager' && in_array($target->code, ['client', 'partner_user'], true)) return;
+        abort(403, 'Your role is not authorised to assign this account type.');
     }
 
     public function store(Request $request): JsonResponse
@@ -72,9 +86,7 @@ class AdminUserController extends Controller
         $role = Role::query()->where('code', $data['role'])->firstOrFail();
         $actor = $request->user();
 
-        if (in_array($role->code, ['super_admin', 'admin'], true) && $actor->role !== 'super_admin') {
-            abort(403, 'Only a super administrator can assign privileged administrator roles.');
-        }
+        $this->assertCanAssignRole($actor, $role);
 
         if ($role->code === 'partner_user') {
             if (empty($data['organization_id'])) {
@@ -118,6 +130,9 @@ class AdminUserController extends Controller
         if ($request->user()->is($user)) {
             abort(409, 'You cannot change your own role or disable your own account.');
         }
+        if ($request->user()->role !== 'super_admin' && in_array($user->role, ['super_admin', 'admin'], true)) {
+            abort(403, 'Only a super administrator may modify a privileged administrator account.');
+        }
 
         $data = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'min:2', 'max:160'],
@@ -129,9 +144,8 @@ class AdminUserController extends Controller
         $before = ['role' => $user->role, 'is_active' => $user->is_active, 'name' => $user->name];
         $newRole = $data['role'] ?? $user->role;
 
-        if (in_array($newRole, ['super_admin', 'admin'], true) && $request->user()->role !== 'super_admin') {
-            abort(403, 'Only a super administrator can assign privileged administrator roles.');
-        }
+        $targetRole = Role::query()->where('code', $newRole)->firstOrFail();
+        $this->assertCanAssignRole($request->user(), $targetRole);
 
         DB::transaction(function () use ($request, $user, $data, $newRole, $before): void {
             if (
