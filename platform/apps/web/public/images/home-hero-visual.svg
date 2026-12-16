@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 774" role="img" aria-labelledby="title desc">
+<title id="title">Lobbying and The Law — heritage architecture</title>
+<desc id="desc">Classical stone columns, a hanging lantern and the Lobbying and The Law seal set in a framed heritage composition.</desc>
+<defs>
+  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ead9b8"/><stop offset=".5" stop-color="#f5e8cc"/><stop offset="1" stop-color="#dbc39a"/></linearGradient>
+  <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#68645b"/><stop offset=".48" stop-color="#a69b84"/><stop offset="1" stop-color="#514b42"/></linearGradient>
+  <pattern id="blocks" width="150" height="76" patternUnits="userSpaceOnUse">
+    <rect width="150" height="76" fill="none" stroke="#332f29" stroke-opacity=".45" stroke-width="3"/>
+    <path d="M70 0V38M0 38H150M130 38V76" fill="none" stroke="#39342d" stroke-opacity=".5" stroke-width="3"/>
+    <path d="M8 8H60M80 8H140M8 48H118" stroke="#e0d4bc" stroke-opacity=".17" stroke-width="3"/>
+  </pattern>
+  <linearGradient id="stone" x1="0" y1="0" x2="1" y2="0">
+    <stop stop-color="#4c4941"/><stop offset=".12" stop-color="#aca28d"/><stop offset=".28" stop-color="#e0d5bd"/>
+    <stop offset=".43" stop-color="#8e8574"/><stop offset=".6" stop-color="#d7ccb4"/><stop offset=".78" stop-color="#8a8170"/><stop offset="1" stop-color="#37352f"/>
+  </linearGradient>
+  <linearGradient id="capital" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ddd1b8"/><stop offset=".45" stop-color="#7d7568"/><stop offset=".6" stop-color="#c6baa2"/><stop offset="1" stop-color="#5b554c"/></linearGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#131918"/><stop offset=".45" stop-color="#343b37"/><stop offset="1" stop-color="#090d0c"/></linearGradient>
+  <radialGradient id="vignette"><stop offset=".48" stop-color="#100f0c" stop-opacity="0"/><stop offset="1" stop-color="#17140f" stop-opacity=".56"/></radialGradient>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="17"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .12"/></feComponentTransfer></filter>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+  <g id="column">
+    <rect x="0" y="0" width="150" height="42" rx="2" fill="url(#capital)"/>
+    <path d="M-10 10H160M-4 29H154M10 38H140" stroke="#37332d" stroke-opacity=".55" stroke-width="4"/>
+    <path d="M8 40Q0 53 4 64H146Q150 53 142 40Z" fill="url(#capital)"/>
+    <rect x="12" y="58" width="126" height="500" fill="url(#stone)"/>
+    <g stroke="#332f29" stroke-opacity=".35" stroke-width="3">
+      <path d="M27 62V553M42 62V553M58 62V553M75 62V553M92 62V553M108 62V553M123 62V553"/>
+    </g>
+    <g stroke="#f4ead7" stroke-opacity=".32" stroke-width="3">
+      <path d="M33 62V553M66 62V553M99 62V553M132 62V553"/>
+    </g>
+    <path d="M4 560H146V581H4Z" fill="url(#capital)"/>
+    <path d="M-5 581H155V599H-5Z" fill="#6d665a"/>
+  </g>
+</defs>
+<rect width="1000" height="774" fill="url(#paper)"/>
+<rect x="56" y="26" width="888" height="720" fill="#3e382f" opacity=".2" filter="url(#shadow)"/>
+<rect x="62" y="20" width="876" height="724" fill="#d8c59f" stroke="#87734f" stroke-width="2"/>
+<rect x="70" y="28" width="860" height="708" fill="#151613" stroke="#f1e3c4" stroke-width="5"/>
+<rect x="78" y="36" width="844" height="692" fill="url(#wall)"/>
+<rect x="78" y="36" width="844" height="692" fill="url(#blocks)" opacity=".7"/>
+<path d="M78 36H922V728H78Z" fill="url(#vignette)"/>
+<g opacity=".96">
+  <use href="#column" x="130" y="74"/>
+  <use href="#column" x="328" y="25" transform="scale(1.08 1.12) translate(-24 -2)"/>
+  <use href="#column" x="615" y="69" transform="scale(1.02 1.02)"/>
+</g>
+<g opacity=".72" fill="none" stroke="#282722" stroke-width="13">
+  <path d="M99 155Q105 77 194 65Q228 63 246 87"/>
+  <path d="M722 132Q744 64 831 58Q876 59 901 91"/>
+</g>
+<g opacity=".68" fill="#282820">
+  <path d="M795 47C850 62 842 112 900 122C864 136 853 109 819 115C784 123 765 106 750 82C775 88 785 70 795 47Z"/>
+  <path d="M870 152C906 175 886 217 925 237C886 246 862 222 841 239C819 255 797 244 780 223C818 221 841 201 870 152Z"/>
+  <path d="M850 289C902 306 892 355 932 363C893 388 856 366 838 389C816 410 793 396 782 371C818 359 836 333 850 289Z"/>
+</g>
+<g fill="none" stroke="#25251f" stroke-width="9" opacity=".9">
+  <path d="M560 38V330"/>
+  <path d="M546 313H574"/>
+</g>
+<g>
+  <path d="M522 330Q567 304 612 330L598 349H536Z" fill="#1b201d" stroke="#827c6e" stroke-width="4"/>
+  <path d="M534 348H600L588 365H547Z" fill="url(#glass)" stroke="#181d1a" stroke-width="5"/>
+  <path d="M544 365H590L582 422H552Z" fill="url(#glass)" stroke="#9a8e76" stroke-width="4"/>
+  <path d="M554 375H578L575 411H557Z" fill="#b4a27d" opacity=".15"/>
+  <path d="M547 422H589L597 433H539Z" fill="#1d211e"/>
+  <path d="M556 432V450M580 432V450" stroke="#171a18" stroke-width="5"/>
+  <path d="M543 450H593" stroke="#171a18" stroke-width="7"/>
+  <circle cx="567" cy="324" r="7" fill="#1b201d"/>
+</g>
+<g fill="none" stroke="#2f342d" stroke-width="7" stroke-linecap="round">
+  <path d="M912 40C876 96 901 140 884 199S925 296 890 352 907 450 874 508 908 613 889 682"/>
+  <path d="M900 105C858 135 853 180 832 208M895 245C858 265 838 302 827 327M892 408C858 433 844 467 820 491M895 550C856 573 845 606 822 628"/>
+</g>
+<g fill="#33412f" stroke="#1e2b22" stroke-width="2">
+  <path d="M886 95Q848 52 839 91Q850 119 886 95Z"/><path d="M910 141Q936 101 904 92Q882 113 910 141Z"/>
+  <path d="M865 189Q823 170 824 205Q846 226 865 189Z"/><path d="M900 221Q937 198 913 176Q885 182 900 221Z"/>
+  <path d="M866 278Q829 250 817 282Q830 308 866 278Z"/><path d="M904 317Q939 288 915 267Q890 279 904 317Z"/>
+  <path d="M865 377Q822 355 815 388Q836 411 865 377Z"/><path d="M895 428Q939 401 916 381Q888 390 895 428Z"/>
+  <path d="M856 484Q819 462 807 492Q826 515 856 484Z"/><path d="M892 541Q932 515 908 496Q884 504 892 541Z"/>
+  <path d="M858 589Q818 571 809 603Q831 624 858 589Z"/><path d="M898 653Q934 620 909 606Q881 620 898 653Z"/>
+</g>
+<g fill="#d9cfb7" stroke="#8f7951" stroke-width="2">
+  <circle cx="114" cy="171" r="56"/>
+  <circle cx="114" cy="171" r="49" fill="none" stroke="#8f7951" stroke-opacity=".7"/>
+</g>
+<text x="114" y="166" text-anchor="middle" font-family="Georgia,serif" font-size="25" font-style="italic" fill="#544936">L&amp;L</text>
+<text x="114" y="188" text-anchor="middle" font-family="Georgia,serif" font-size="8" letter-spacing="2.4" fill="#766443">EST. 2001</text>
+<rect x="94" y="667" width="812" height="48" fill="#211c17" opacity=".83"/>
+<text x="118" y="697" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="2" fill="#f4ead4">01</text>
+<text x="882" y="697" text-anchor="end" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1.5" fill="#f4ead4">STRATEGIC ADVOCACY ROOTED IN LAW</text>
+<rect width="1000" height="774" fill="#8b785b" filter="url(#grain)" opacity=".16"/>
+<rect x="70" y="28" width="860" height="708" fill="none" stroke="#efe2c5" stroke-width="2" opacity=".8"/>
+</svg>

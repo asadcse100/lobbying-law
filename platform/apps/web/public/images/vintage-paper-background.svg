@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+<defs>
+  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5e6c8"/><stop offset=".42" stop-color="#ead7b2"/><stop offset="1" stop-color="#f0dfbd"/></linearGradient>
+  <radialGradient id="light" cx="50%" cy="43%" r="75%"><stop offset="0" stop-color="#fff8e9" stop-opacity=".62"/><stop offset=".72" stop-color="#f4e4c4" stop-opacity=".12"/><stop offset="1" stop-color="#8e653c" stop-opacity=".16"/></radialGradient>
+  <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9d7144" stop-opacity=".15"/><stop offset=".18" stop-color="#fff7e5" stop-opacity="0"/><stop offset=".82" stop-color="#fff7e5" stop-opacity="0"/><stop offset="1" stop-color="#9d7144" stop-opacity=".12"/></linearGradient>
+  <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".68" numOctaves="3" seed="12" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .20"/></feComponentTransfer></filter>
+  <filter id="fibres" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".012 .42" numOctaves="2" seed="27" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .12"/></feComponentTransfer></filter>
+</defs>
+<rect width="1600" height="1000" fill="url(#paper)"/><rect width="1600" height="1000" fill="url(#light)"/>
+<rect width="1600" height="1000" fill="#80603e" filter="url(#grain)" opacity=".18"/><rect width="1600" height="1000" fill="#8f704b" filter="url(#fibres)" opacity=".12"/>
+<rect width="1600" height="1000" fill="url(#edge)"/>
+<g fill="none" stroke="#9b754c" stroke-opacity=".10">
+<path d="M-40 170 C180 110 220 225 420 165 S760 90 960 140 1300 215 1640 120"/>
+<path d="M-20 760 C180 700 310 820 520 755 S900 690 1110 745 1400 820 1620 750"/>
+<path d="M170 -20 C110 200 235 330 180 520 S120 790 220 1030"/>
+<path d="M1280 -30 C1350 190 1260 350 1330 530 S1440 810 1360 1030"/>
+</g></svg>
