@@ -53,7 +53,8 @@ class AdminUserController extends Controller
             ])->values();
 
         $partnerOrganizations = Organization::query()->where('type', 'partner')->where('status', 'active')->orderBy('name')->get(['id', 'name']);
-        return response()->json(['data' => $roles, 'partner_organizations' => $partnerOrganizations]);
+        $clientOrganizations = Organization::query()->where('status', 'active')->where('type', '!=', 'partner')->orderBy('name')->get(['id', 'name']);
+        return response()->json(['data' => $roles, 'partner_organizations' => $partnerOrganizations, 'client_organizations' => $clientOrganizations]);
     }
 
     public function store(Request $request): JsonResponse
