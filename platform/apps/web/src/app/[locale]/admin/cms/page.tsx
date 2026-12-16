@@ -1,1 +1,12 @@
-import {notFound} from "next/navigation";import {isLocale,locales} from "@/lib/locale";import AdminWorkspaceShell from "@/components/admin-workspace-shell";import AdminCmsManager from "@/components/admin-cms-manager";export function generateStaticParams(){return locales.map(locale=>({locale}));}export default async function Page({params}:{params:Promise<{locale:string}>}){const {locale}=await params;if(!isLocale(locale))notFound();return <AdminWorkspaceShell locale={locale} active="cms"><AdminCmsManager locale={locale}/></AdminWorkspaceShell>;}
+import {notFound} from "next/navigation";
+import {isLocale,locales} from "@/lib/locale";
+import AdminWorkspaceShell from "@/components/admin-workspace-shell";
+import AdminCmsManager from "@/components/admin-cms-manager";
+const allowedTypes=["page","insight","faq","announcement"];
+export function generateStaticParams(){return locales.map(locale=>({locale}));}
+export default async function Page({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<{type?:string}>}){
+ const [{locale},{type}]=await Promise.all([params,searchParams]);
+ if(!isLocale(locale))notFound();
+ const initialType=allowedTypes.includes(type??"")?(type??""):"";
+ return <AdminWorkspaceShell locale={locale} active="cms"><AdminCmsManager key={initialType||"all"} locale={locale} initialType={initialType}/></AdminWorkspaceShell>;
+}

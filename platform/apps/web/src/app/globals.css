@@ -952,3 +952,17 @@ body{font-family:var(--sans);font-size:16px;line-height:1.65;color:var(--ink)}
  .team-copy h3{font-size:12px}
  .team-copy p{font-size:10px}
 }
+
+.admin-nav-entry{display:grid;gap:4px}
+.admin-nav-subitems{display:grid;gap:2px;padding:2px 0 4px 36px}
+.admin-nav-subitems a{display:block;padding:7px 9px;border-left:1px solid #d5dde6;color:#aab7c5;font-size:10px;line-height:1.45;text-decoration:none;transition:color .18s,border-color .18s}
+.admin-nav-subitems a:hover{color:#fff;border-left-color:#c7a46e}
+.admin-nav-subitems a:focus-visible{outline:2px solid #c7a46e;outline-offset:2px}
+.admin-role-matrix{display:grid}
+.admin-role-matrix article{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,2fr);gap:18px;padding:17px 20px;border-bottom:1px solid #edf0f4}
+.admin-role-matrix article:last-child{border-bottom:0}
+.admin-role-matrix article>div:first-child strong{display:block;color:#243850;font-size:12px}
+.admin-role-matrix article>div:first-child small{display:block;margin-top:5px;color:#8491a0;font-size:10px;line-height:1.6}
+.admin-role-permissions{display:flex;flex-wrap:wrap;gap:6px}
+.admin-role-permissions span{padding:4px 7px;border-radius:5px;background:#f1f4f7;color:#596b7e;font:500 9px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(max-width:760px){.admin-role-matrix article{grid-template-columns:1fr;gap:10px}}
