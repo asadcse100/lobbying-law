@@ -733,7 +733,7 @@ class AdminCaseController extends Controller
         $data = $request->validate([
             'document' => ['required', 'file', 'max:20480', 'mimes:pdf,docx,xlsx,jpg,jpeg,png'],
             'document_type' => ['nullable', Rule::in(['supporting', 'submission', 'correspondence', 'order', 'institution_consent', 'settlement_agreement', 'other'])],
-            'visibility' => ['nullable', Rule::in(['case_members', 'staff_only'])],
+            'visibility' => ['nullable', Rule::in(['case_members', 'staff_only', 'partner_shared'])],
         ]);
 
         if (in_array($case->status, ['settled', 'closed', 'withdrawn'], true)) {

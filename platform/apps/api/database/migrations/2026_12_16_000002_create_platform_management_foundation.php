@@ -68,7 +68,7 @@ return new class extends Migration {
    'super_admin'=>$all,
    'admin'=>array_values(array_diff($all,['roles.manage','settings.security.manage'])),
    'intake_officer'=>['dashboard.view','intake.view','intake.manage','clients.view'],
-   'case_manager'=>['dashboard.view','cases.view','cases.manage','cases.documents.manage','clients.view','partners.view','calendar.view','calendar.manage','mediators.manage'],
+   'case_manager'=>['dashboard.view','cases.view','cases.manage','cases.documents.manage','clients.view','partners.view','partners.manage','calendar.view','calendar.manage','mediators.manage'],
    'compliance_officer'=>['dashboard.view','cases.view','cases.documents.manage','clients.view','partners.view','audit.view'],
    'content_manager'=>['dashboard.view','cms.pages.manage','cms.content.manage','cms.navigation.manage','cms.media.manage','cms.seo.manage'],
    'user_manager'=>['dashboard.view','users.view','users.manage','roles.view','roles.assign'],

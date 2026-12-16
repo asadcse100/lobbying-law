@@ -78,8 +78,10 @@ class AdminUserController extends Controller
                 return response()->json(['message' => 'A partner organisation is required.', 'errors' => ['organization_id' => ['Select a partner organisation.']]], 422);
             }
             Organization::query()->whereKey($data['organization_id'])->where('type', 'partner')->where('status', 'active')->firstOrFail();
+        } elseif ($role->code === 'client' && ! empty($data['organization_id'])) {
+            Organization::query()->whereKey($data['organization_id'])->where('status', 'active')->firstOrFail();
         } elseif (! empty($data['organization_id'])) {
-            return response()->json(['message' => 'Organisation linking is only available for partner accounts.', 'errors' => ['organization_id' => ['Remove the organisation for this role.']]], 422);
+            return response()->json(['message' => 'Organisation linking is available only for client or partner accounts.', 'errors' => ['organization_id' => ['Remove the organisation for this role.']]], 422);
         }
 
         $user = DB::transaction(function () use ($request, $data, $role): User {
@@ -91,10 +93,10 @@ class AdminUserController extends Controller
                 'is_active' => true,
             ]);
 
-            if ($role->code === 'partner_user') {
+            if (in_array($role->code, ['partner_user', 'client'], true) && ! empty($data['organization_id'])) {
                 DB::table('organization_user')->updateOrInsert(
                     ['organization_id' => $data['organization_id'], 'user_id' => $user->id],
-                    ['membership_role' => 'partner_user', 'accepted_at' => now(), 'revoked_at' => null, 'created_at' => now(), 'updated_at' => now()],
+                    ['membership_role' => $role->code, 'accepted_at' => now(), 'revoked_at' => null, 'created_at' => now(), 'updated_at' => now()],
                 );
             }
 
@@ -139,18 +141,20 @@ class AdminUserController extends Controller
                 }
             }
 
-            if ($newRole === 'partner_user') {
+            if (in_array($newRole, ['partner_user', 'client'], true)) {
                 $organizationId = $data['organization_id'] ?? DB::table('organization_user')
                     ->where('user_id', $user->id)->whereNull('revoked_at')->value('organization_id');
                 if (! $organizationId) {
                     abort(422, 'A partner organisation is required for partner accounts.');
                 }
-                Organization::query()->whereKey($organizationId)->where('type', 'partner')->where('status', 'active')->firstOrFail();
+                $organizationQuery = Organization::query()->whereKey($organizationId)->where('status', 'active');
+                if ($newRole === 'partner_user') $organizationQuery->where('type', 'partner');
+                $organizationQuery->firstOrFail();
                 DB::table('organization_user')->updateOrInsert(
                     ['organization_id' => $organizationId, 'user_id' => $user->id],
-                    ['membership_role' => 'partner_user', 'accepted_at' => now(), 'revoked_at' => null, 'created_at' => now(), 'updated_at' => now()],
+                    ['membership_role' => $newRole, 'accepted_at' => now(), 'revoked_at' => null, 'created_at' => now(), 'updated_at' => now()],
                 );
-            } elseif ($user->role === 'partner_user') {
+            } elseif (in_array($user->role, ['partner_user', 'client'], true)) {
                 DB::table('organization_user')->where('user_id', $user->id)->whereNull('revoked_at')->update(['revoked_at' => now(), 'updated_at' => now()]);
             }
 
