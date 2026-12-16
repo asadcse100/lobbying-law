@@ -1,20 +1,24 @@
 {
-  "$schema": "https://getcomposer.org/schema.json",
   "name": "lobbying-law/adr-api",
   "type": "project",
-  "description": "Laravel API for Lobbying and The Law ADR platform",
+  "description": "Private ADR intake and case administration API for Lobbying and The Law.",
+  "keywords": [
+    "laravel",
+    "adr",
+    "mediation"
+  ],
   "license": "proprietary",
   "require": {
     "php": "^8.3",
     "laravel/framework": "^13.0",
-    "laravel/sanctum": "^4.0"
+    "laravel/sanctum": "^4.2",
+    "laravel/fortify": "^1.45"
   },
   "require-dev": {
-    "fakerphp/faker": "^1.24",
+    "fakerphp/faker": "^1.23",
     "laravel/pail": "^1.2",
-    "laravel/pint": "^1.24",
     "mockery/mockery": "^1.6",
-    "nunomaduro/collision": "^8.8",
+    "nunomaduro/collision": "^8.6",
     "phpunit/phpunit": "^12.0"
   },
   "autoload": {
@@ -34,10 +38,12 @@
       "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
       "@php artisan package:discover --ansi"
     ],
-    "post-create-project-cmd": [
-      "@php artisan key:generate --ansi"
+    "post-update-cmd": [
+      "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
     ],
-    "test": "@php artisan test"
+    "test": "@php artisan test",
+    "post-root-package-install": "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
+    "post-create-project-cmd": "@php artisan key:generate --ansi"
   },
   "config": {
     "optimize-autoloader": true,

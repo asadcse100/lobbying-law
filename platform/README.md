@@ -1,37 +1,35 @@
 # Lobbying and The Law — ADR Platform
 
-Staging-first rebuild foundation for Lobbying and The Law (Bangladesh) Company Limited.
+The current public Vite website remains at the repository root. The Next.js + Laravel ADR platform is isolated under `platform/`; the private public-source AI drafting service is under `apps/ai-service/`.
 
-## Why this is separate
-The existing root React/Vite site is preserved. The replacement is prepared under /platform so the current production deployment is not changed before staging acceptance.
+## Architecture
+- Public website: existing React 19 + Vite 7 site, retained for the current Cloudflare Pages deployment.
+- New bilingual platform: Next.js 16 App Router + TypeScript.
+- API and system of record: Laravel 13 / PHP 8.3+ / Sanctum / MySQL 8.4.
+- Cache and queue foundation: Redis 7.
+- AI: separate Python 3.12 / FastAPI service for public-source policy research drafts only.
+- Edge: Cloudflare DNS, CDN, WAF and TLS; application/data services run privately.
 
-## Target architecture
-- Next.js 16 App Router + TypeScript, bilingual public site
-- Laravel 13 API (PHP 8.3+)
-- MySQL 8.4 LTS and Redis
-- Separate public website, staff CRM and secure case portal
-- Cloudflare DNS / CDN / WAF in front of controlled application services
+## Local setup
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the exact Windows PowerShell commands and release gates.
 
-## Companion source archive
-The full initial source tree and local setup files are supplied as the companion ZIP in this project handoff. This Git branch currently contains the architecture, research and workspace / package manifests; it is not yet the complete source-code mirror.
+The API project is in `apps/api/`; the Next.js app is in `apps/web/`. The private AI service is independent and must not be exposed publicly.
 
-## Local run
-See [DEPLOYMENT.md](DEPLOYMENT.md) for Windows PowerShell requirements, Docker setup, Laravel / Next.js commands and staging release gates.
+## Included workflows
+- Public enquiry, fee quote and ADR intake.
+- Staff authentication, MFA and role-gated CRM.
+- ADR case administration, consent and mediator workflows.
+- Case-member invitations and access revocation.
+- Private document handling with fail-closed malware scanning.
+- Bilingual party/mediator portal.
+- Public-source AI drafting with internal bearer authentication and a strict source-domain allowlist.
 
-## Initial public endpoints
-- GET /api/v1/health
-- POST /api/v1/public/inquiries
-- POST /api/v1/public/fee-quotes
-- POST /api/v1/public/adr-applications
+## Public enquiry contract
+The root Vite contact form and Next.js forms submit to the Laravel API. The public enquiry endpoint stores contact details, service category, country, preferred language, privacy consent and source path, and returns a reference. Do not send confidential case attachments through public forms.
 
-Public forms accept basic contact and matter-intake metadata only. They do not accept confidential case attachments.
+## Security and production
+Electronic mediation consent remains disabled until counsel-approved bilingual terms are configured. Do not accept live case evidence until private encrypted storage, operational ClamAV, verified mail, correct TLS/cookie settings, role-matrix UAT, independent security testing and encrypted backup/restore tests are complete.
 
-## Regulatory communication
-Bangladesh Bank's BRPD-2 Circular Letter No. 19 dated 29 November 2026 lists Lobbying and the Law (Bangladesh) Company Limited (RJSC C-79496/09) among five mediation institutions for ADR relating to defaulted loans of banks and finance companies. This is a regulatory listing, not Bangladesh Bank endorsement, a case-specific mandate or an outcome guarantee; the circular's conditions and directions apply.
+The AI service accepts only supplied public-source excerpts. It must not receive client identities, case documents, legal strategy or restricted data. AI output is an internal draft requiring human review. See [AI Data Access Policy](../docs/security/ai-data-access-policy.md).
 
-Official circular: https://www.bb.org.bd/mediaroom/circulars/brpd-2/nov292026brpd-2l19.pdf
-
-## Security gate before real case data
-Do not enable portal or case-document routes until MFA, organisation and case-membership authorization, server-side permissions, private encrypted storage, malware scanning, signed download links, audit logging, tested backups and a security review are complete.
-
-Production remains unchanged until staging UAT, content approval, restore test, security review and rollback rehearsal pass.
+Production remains unchanged until staging UAT, compliance approval, security review, restore test and rollback rehearsal pass.

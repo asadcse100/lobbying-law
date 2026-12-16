@@ -22,3 +22,19 @@ The project remains compatible with Vite, Cloudflare Pages and cPanel/Apache. Th
 ## Notes on ADR panels
 
 The supplied handwritten reference contains member lists for Panels 1–3 only. Panels 4 and 5 are displayed as roster-pending placeholders rather than inventing names. One ambiguous member entry in Panels 2 and 3 is also marked for confirmation.
+
+
+## New ADR Platform (development)
+
+A separate Laravel API + Next.js + MySQL platform is being developed without replacing the existing live Vite website.
+
+- Development branch: [staging/adr-platform-foundation](https://github.com/asadcse100/lobbying-law/tree/feature/adr-platform-foundation)
+- Product architecture: [platform/PRODUCT-ARCHITECTURE.md](platform/PRODUCT-ARCHITECTURE.md)
+- Local setup: [platform/README.md](platform/README.md)
+- Laravel API setup and public endpoints: [platform/apps/api/README.md](platform/apps/api/README.md)
+
+The staging branch is the active integration branch. The root Vite website remains the current public site; the ADR API, Next.js platform and private public-source AI drafting service are separate runtime components. Do not change production until staging, security and business acceptance tests are complete.
+
+
+## Private AI Research Service
+The isolated `apps/ai-service` service drafts bilingual internal research briefs from supplied, allowlisted public-source excerpts. It is private-network only and cannot browse, publish, send messages or process case documents. Human review is mandatory.

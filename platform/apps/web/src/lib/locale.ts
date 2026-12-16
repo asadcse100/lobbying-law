@@ -1,0 +1,24 @@
+export const locales = ["en", "bn"] as const;
+export type Locale = (typeof locales)[number];
+export function isLocale(value: string): value is Locale { return (locales as readonly string[]).includes(value); }
+
+export const copy = {
+  en: {
+    home:"Home", adr:"ADR Centre", bank:"Bank Recovery ADR", programmes:"Programmes", about:"About", resources:"Resources", contact:"Contact", apply:"Apply for ADR", portal:"Case portal",
+    eyebrow:"ALTERNATIVE DISPUTE RESOLUTION · BANGLADESH", headlineA:"A clearer path", headlineB:"through complex disputes.",
+    intro:"Independent, structured mediation services for banks, finance companies, businesses and parties seeking a practical route to resolve disputes.",
+    primary:"Start an ADR request", secondary:"Explore Bank Recovery ADR", trust:"Bangladesh Bank-listed ADR intermediary institution", trustSub:"Listed under BRPD-2 Circular Letter No. 19 · 29 November 2026",
+    programmesTitle:"Three programmes. One institutional platform.", programmesIntro:"Specialist services across dispute resolution, business recovery research and lawful public affairs.",
+    processTitle:"A transparent process. Human-led at every decision.", processIntro:"The procedure is governed by applicable directions, approved Rules and the written agreement of the parties.",
+    disclaimer:"Mediation is voluntary and depends on the required written consent of the disputing parties. No recovery, settlement or outcome is guaranteed."
+  },
+  bn: {
+    home:"হোম", adr:"এডিআর সেন্টার", bank:"ব্যাংক ঋণ পুনরুদ্ধার ADR", programmes:"কার্যক্রম", about:"আমাদের সম্পর্কে", resources:"রিসোর্স", contact:"যোগাযোগ", apply:"ADR আবেদন", portal:"কেস পোর্টাল",
+    eyebrow:"বিকল্প বিরোধ নিষ্পত্তি · বাংলাদেশ", headlineA:"জটিল বিরোধে", headlineB:"সমাধানের সুস্পষ্ট পথ।",
+    intro:"ব্যাংক, ফাইন্যান্স কোম্পানি, ব্যবসা প্রতিষ্ঠান এবং সংশ্লিষ্ট পক্ষের জন্য নিরপেক্ষ ও কাঠামোবদ্ধ মধ্যস্থতা সেবা।",
+    primary:"ADR অনুরোধ শুরু করুন", secondary:"ব্যাংক ঋণ পুনরুদ্ধার ADR", trust:"বাংলাদেশ ব্যাংকের তালিকাভুক্ত ADR মধ্যস্থতাকারী প্রতিষ্ঠান", trustSub:"BRPD-2 সার্কুলার লেটার নং ১৯ · ২৯ নভেম্বর ২০২৬",
+    programmesTitle:"তিনটি কার্যক্রম। একটি সমন্বিত প্ল্যাটফর্ম।", programmesIntro:"বিরোধ নিষ্পত্তি, ব্যবসা পুনর্গঠন গবেষণা এবং আইনসম্মত জন-সম্পর্ক কার্যক্রমে বিশেষায়িত সেবা।",
+    processTitle:"স্বচ্ছ প্রক্রিয়া। প্রতিটি সিদ্ধান্তে মানুষের তত্ত্বাবধান।", processIntro:"প্রযোজ্য নির্দেশনা, অনুমোদিত বিধিমালা এবং পক্ষসমূহের লিখিত সম্মতির ভিত্তিতে প্রক্রিয়া পরিচালিত হবে।",
+    disclaimer:"মধ্যস্থতা স্বেচ্ছামূলক এবং বিরোধী পক্ষসমূহের প্রয়োজনীয় লিখিত সম্মতির ওপর নির্ভরশীল। ঋণ আদায়, সমঝোতা বা কোনো ফলাফলের নিশ্চয়তা দেওয়া হয় না。"
+  }
+} as const;

@@ -610,3 +610,76 @@ h2, .hero h1, .lead-quote, .service-body h3, .distinction-item h3, .team-info h3
   .why-card, .program-cta { padding:34px 24px; }
   .program-cta .button { justify-self:start; }
 }
+
+
+/* Phase 1 public enquiry form additions */
+.contact-form select {
+  display: block;
+  width: 100%;
+  margin-top: 9px;
+  padding: 14px 0;
+  border: 0;
+  border-bottom: 1px solid rgba(71,45,24,.35);
+  background: rgba(255,246,227,.72);
+  color: #26160b;
+  outline: none;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 15px;
+}
+.contact-form select:focus { border-bottom-color: #614324; }
+.contact-form label.form-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 22px;
+  font: 11px/1.6 Arial, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #624a31;
+}
+.contact-form .form-consent input {
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  margin: 1px 0 0;
+  padding: 0;
+  accent-color: #614324;
+}
+.contact-form label.form-honeypot {
+  position: absolute !important;
+  left: -10000px !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+}
+.form-error {
+  margin: 12px 0 0;
+  font: 11px/1.6 Arial, sans-serif;
+  color: #9b3027;
+}
+.contact-form .form-button:disabled {
+  cursor: wait;
+  opacity: .65;
+}
+
+
+/* English / Bangla language switcher */
+.language-toggle {
+  flex: 0 0 auto;
+  min-width: 58px;
+  padding: 9px 12px;
+  border: 1px solid rgba(232, 207, 158, .52);
+  border-radius: 2px;
+  background: transparent;
+  color: #f4e7cf;
+  font: 11px Arial, sans-serif;
+  letter-spacing: .03em;
+  transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+.language-toggle:hover,
+.language-toggle:focus-visible {
+  background: #e8cf9e;
+  border-color: #e8cf9e;
+  color: #24170e;
+  outline: none;
+}

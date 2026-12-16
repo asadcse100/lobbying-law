@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "pnpm --filter @ll/web dev",
     "build": "pnpm --filter @ll/web build",
-    "lint": "pnpm --filter @ll/web lint"
+    "start": "pnpm --filter @ll/web start",
+    "lint": "pnpm --filter @ll/web lint",
+    "typecheck": "pnpm --filter @ll/web typecheck"
   }
 }

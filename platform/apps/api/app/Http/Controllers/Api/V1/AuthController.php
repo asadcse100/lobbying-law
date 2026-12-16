@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class AuthController extends Controller
+{
+    public function me(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if (! $user || ! $user->is_active) {
+            return response()->json(['message' => 'This account is inactive.'], 403);
+        }
+
+        return response()->json([
+            'data' => [
+                'user' => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'role' => $user->role,
+                    'mfa_enabled' => $user->hasEnabledTwoFactorAuthentication()
+                        && $user->two_factor_confirmed_at !== null,
+                ],
+            ],
+        ]);
+    }
+}
