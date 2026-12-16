@@ -12,7 +12,9 @@ class PartnerPortalController extends Controller {
  public function index(Request $request):JsonResponse {
   $items=CasePartnerAssignment::query()->with(['mediationCase:id,reference,title,status,created_at','organization:id,name'])
    ->where('partner_user_id',$request->user()->id)->whereNull('revoked_at')
-   ->whereHas('organization',fn($q)=>$q->where('status','active'))->latest()->get();
+   ->whereHas('organization',fn($q)=>$q->where('status','active'))
+   ->whereExists(fn($q)=>$q->selectRaw('1')->from('organization_user as ou')->whereColumn('ou.organization_id','case_partner_assignments.organization_id')->whereColumn('ou.user_id','case_partner_assignments.partner_user_id')->whereNotNull('ou.accepted_at')->whereNull('ou.revoked_at'))
+   ->latest()->get();
   return response()->json(['data'=>$items->map(fn(CasePartnerAssignment $a)=>[
    'id'=>$a->id,'case_id'=>$a->mediation_case_id,'reference'=>$a->mediationCase->reference,
    'title'=>$a->mediationCase->title,'case_status'=>$a->mediationCase->status,
