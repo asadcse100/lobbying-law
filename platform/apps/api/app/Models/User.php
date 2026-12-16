@@ -34,6 +34,17 @@ class User extends Authenticatable
         ];
     }
 
+    public function roleDefinition(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Role::class, 'role', 'code');
+    }
+
+    public function hasPermissionTo(string $permission): bool
+    {
+        if ($this->role === 'super_admin') return true;
+        return $this->roleDefinition()->whereHas('permissions', fn ($query) => $query->where('permissions.code', $permission))->exists();
+    }
+
     public function caseMemberships(): HasMany
     {
         return $this->hasMany(CaseMember::class);

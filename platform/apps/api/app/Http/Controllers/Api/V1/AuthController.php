@@ -23,6 +23,7 @@ class AuthController extends Controller
                     'name' => $user->name,
                     'email' => $user->email,
                     'role' => $user->role,
+                    'permissions' => $user->role === 'super_admin' ? \\App\\Models\\Permission::query()->pluck('code') : ($user->roleDefinition?->permissions()->pluck('permissions.code') ?? collect()),
                     'mfa_enabled' => $user->hasEnabledTwoFactorAuthentication()
                         && $user->two_factor_confirmed_at !== null,
                 ],
