@@ -10,9 +10,22 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Fortify;
+use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
+use Laravel\Fortify\Contracts\TwoFactorLoginResponse as TwoFactorLoginResponseContract;
+use Laravel\Fortify\Contracts\LogoutResponse as LogoutResponseContract;
+use App\Http\Responses\ApiLoginResponse;
+use App\Http\Responses\ApiTwoFactorLoginResponse;
+use App\Http\Responses\ApiLogoutResponse;
 
 class FortifyServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        $this->app->singleton(LoginResponseContract::class, ApiLoginResponse::class);
+        $this->app->singleton(TwoFactorLoginResponseContract::class, ApiTwoFactorLoginResponse::class);
+        $this->app->singleton(LogoutResponseContract::class, ApiLogoutResponse::class);
+    }
+
     public function boot(): void
     {
         Fortify::authenticateUsing(function (Request $request): ?User {

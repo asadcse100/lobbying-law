@@ -1,4 +1,5 @@
-const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+// Browser requests stay on this origin; Next.js proxies /api and /sanctum to Laravel.
+const apiBase = "";
 
 function xsrfToken(): string {
   if (typeof document === "undefined") return "";

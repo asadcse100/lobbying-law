@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/lib/locale";
 import { apiRequest } from "@/lib/api-client";
@@ -11,21 +11,40 @@ export default function AdminLoginForm({ locale }: Props) {
   const router = useRouter();
   const bn = locale === "bn";
   const [busy, setBusy] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
   const [challenge, setChallenge] = useState(false);
   const [error, setError] = useState("");
+
+  function destinationFor(role: string): string | null {
+    const staff = ["super_admin", "admin", "intake_officer", "case_manager", "compliance_officer", "content_manager", "user_manager", "partner_manager", "finance_manager", "mediator_coordinator"];
+    if (staff.includes(role)) return "/" + locale + "/admin/dashboard";
+    if (role === "partner_user") return "/" + locale + "/partner";
+    const portal = ["client", "bank_representative", "finance_company_representative", "borrower", "authorised_representative", "mediator"];
+    return portal.includes(role) ? "/" + locale + "/portal" : null;
+  }
+
+  useEffect(() => {
+    let active = true;
+    apiRequest<{ data: { user: { role: string; mfa_enabled: boolean } } }>("/api/v1/auth/me")
+      .then(({ data }) => {
+        if (!active) return;
+        const destination = destinationFor(data.user.role);
+        if (destination) router.replace(data.user.mfa_enabled ? destination : "/" + locale + "/admin/mfa");
+      })
+      .catch(() => undefined)
+      .finally(() => { if (active) setCheckingSession(false); });
+    return () => { active = false; };
+  }, [locale, router]);
 
   async function finishLogin() {
     const result = await apiRequest<{ data: { user: { role: string; mfa_enabled: boolean } } }>("/api/v1/auth/me");
     const user = result.data.user;
-    const staffRoles = ["super_admin", "admin", "intake_officer", "case_manager", "compliance_officer", "content_manager", "user_manager", "partner_manager", "finance_manager", "mediator_coordinator"];
-    const partnerRoles = ["partner_user"];
-    const portalRoles = ["client", "bank_representative", "finance_company_representative", "borrower", "authorised_representative", "mediator"];
-    if (!staffRoles.includes(user.role) && !portalRoles.includes(user.role) && !partnerRoles.includes(user.role)) {
+    const destination = destinationFor(user.role);
+    if (!destination) {
       await apiRequest("/api/v1/auth/logout", { method: "POST", csrf: true });
       throw new Error("This account is not authorised for the secure portal.");
     }
-    const destination = staffRoles.includes(user.role) ? "/" + locale + "/admin/dashboard" : partnerRoles.includes(user.role) ? "/" + locale + "/partner" : "/" + locale + "/portal";
-    router.push(user.mfa_enabled ? destination : "/" + locale + "/admin/mfa");
+    router.replace(user.mfa_enabled ? destination : "/" + locale + "/admin/mfa");
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -83,7 +102,7 @@ export default function AdminLoginForm({ locale }: Props) {
         <label>{bn ? "Authenticator code" : "Authenticator code"}<input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={10} /></label>
         <label>{bn ? "Recovery code (ঐচ্ছিক)" : "Recovery code (optional)"}<input name="recovery_code" autoComplete="one-time-code" /></label>
       </>}
-      <button className="button" type="submit" disabled={busy}>{busy ? (bn ? "যাচাই হচ্ছে…" : "Verifying…") : (challenge ? (bn ? "যাচাই করুন" : "Verify") : (bn ? "লগইন" : "Sign in"))} ↗</button>
+      <button className="button" type="submit" disabled={busy || checkingSession}>{checkingSession ? (bn ? "সেশন যাচাই হচ্ছে…" : "Checking session…") : busy ? (bn ? "যাচাই হচ্ছে…" : "Verifying…") : (challenge ? (bn ? "যাচাই করুন" : "Verify") : (bn ? "লগইন" : "Sign in"))} ↗</button>
       {error && <p className="form-error" role="alert">{error}</p>}
     </form>
     <small className="auth-security-note">{bn ? "আপনার access ও কার্যক্রম audit করা হয়।" : "Access is role-restricted and security events are audited."}</small>
