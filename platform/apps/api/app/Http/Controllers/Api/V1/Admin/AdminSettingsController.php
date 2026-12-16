@@ -23,7 +23,11 @@ class AdminSettingsController extends Controller
     public function index(Request $request): JsonResponse
     {
         $allowedGroups = array_keys(array_filter(self::GROUP_PERMISSIONS, fn (string $permission): bool => $request->user()->hasPermissionTo($permission)));
-        $permissions = array_values(array_unique(array_filter(self::GROUP_PERMISSIONS, fn (string $permission): bool => $request->user()->hasPermissionTo($permission)));
+        $permissions = [];
+        foreach (self::GROUP_PERMISSIONS as $permission) {
+            if ($request->user()->hasPermissionTo($permission)) $permissions[] = $permission;
+        }
+        $permissions = array_values(array_unique($permissions));
         $settings = SiteSetting::query()
             ->whereIn('group', $allowedGroups)
             ->orderBy('group')->orderBy('setting_key')->get()
