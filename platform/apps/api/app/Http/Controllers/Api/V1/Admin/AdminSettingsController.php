@@ -51,8 +51,8 @@ class AdminSettingsController extends Controller
             foreach ($data['settings'] as $key => $value) {
                 $setting = SiteSetting::query()->where('setting_key', $key)->lockForUpdate()->first();
                 abort_unless($setting, 404, 'Unknown site setting.');
-                $requiredPermission = self::GROUP_PERMISSIONS[$setting->group] ?? 'settings.general.manage';
-                abort_unless($request->user()->hasPermissionTo($requiredPermission), 403, 'You do not have permission to update this settings group.');
+                $requiredPermission = self::GROUP_PERMISSIONS[$setting->group] ?? null;
+                abort_unless($requiredPermission !== null && $request->user()->hasPermissionTo($requiredPermission), 403, 'You do not have permission to update this settings group.');
 
                 $before = $setting->value;
                 $setting->value = $value;

@@ -47,8 +47,9 @@ class AdminContentController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        $contentType = $request->validate(['content_type' => ['required', Rule::in(['page', 'insight', 'faq', 'announcement'])]])['content_type'];
+        $this->ensureCanManage($request->user(), $contentType);
         $data = $this->validated($request);
-        $this->ensureCanManage($request->user(), $data['content_type']);
         $data['created_by'] = $request->user()->id;
         $data['updated_by'] = $request->user()->id;
         $data['published_at'] = $data['status'] === 'published' ? now() : null;
@@ -62,9 +63,10 @@ class AdminContentController extends Controller
 
     public function update(Request $request, ContentEntry $entry): JsonResponse
     {
-        $data = $this->validated($request, $entry);
         $this->ensureCanManage($request->user(), $entry->content_type);
-        $this->ensureCanManage($request->user(), $data['content_type']);
+        $contentType = $request->validate(['content_type' => ['required', Rule::in(['page', 'insight', 'faq', 'announcement'])]])['content_type'];
+        $this->ensureCanManage($request->user(), $contentType);
+        $data = $this->validated($request, $entry);
         $data['updated_by'] = $request->user()->id;
         $data['published_at'] = $data['status'] === 'published' ? ($entry->published_at ?? now()) : null;
         $before = ['title' => $entry->title, 'status' => $entry->status, 'slug' => $entry->slug];

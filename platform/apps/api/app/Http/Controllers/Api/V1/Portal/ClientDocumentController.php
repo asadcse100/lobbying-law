@@ -69,6 +69,6 @@ class ClientDocumentController extends Controller {
   return Storage::disk('local')->download($document->storage_path,$document->original_filename,['X-Content-Type-Options'=>'nosniff','Cache-Control'=>'private, no-store']);
  }
  private function activeOrganizationIds(int $userId):array {
-  return DB::table('organization_user')->where('user_id',$userId)->whereNotNull('accepted_at')->whereNull('revoked_at')->pluck('organization_id')->map(fn($id)=>(int)$id)->all();
+  return DB::table('organization_user')->join('organizations','organizations.id','=','organization_user.organization_id')->where('organization_user.user_id',$userId)->where('organizations.status','active')->whereNotNull('organization_user.accepted_at')->whereNull('organization_user.revoked_at')->pluck('organization_user.organization_id')->map(fn($id)=>(int)$id)->all();
  }
 }
