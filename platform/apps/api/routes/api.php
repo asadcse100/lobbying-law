@@ -41,12 +41,12 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/roles', [AdminUserController::class, 'roles'])->middleware('permission:roles.view');
             Route::post('/users', [AdminUserController::class, 'store'])->middleware(['permission:users.manage', 'permission:roles.assign']);
             Route::patch('/users/{user}', [AdminUserController::class, 'update'])->middleware(['permission:users.manage', 'permission:roles.assign']);
-            Route::get('/settings', [AdminSettingsController::class, 'index'])->middleware('permission:settings.general.manage');
-            Route::patch('/settings', [AdminSettingsController::class, 'update'])->middleware('permission:settings.general.manage');
-            Route::get('/cms/entries', [AdminContentController::class, 'index'])->middleware('permission:cms.content.manage');
-            Route::post('/cms/entries', [AdminContentController::class, 'store'])->middleware('permission:cms.content.manage');
-            Route::patch('/cms/entries/{entry}', [AdminContentController::class, 'update'])->middleware('permission:cms.content.manage');
-            Route::delete('/cms/entries/{entry}', [AdminContentController::class, 'destroy'])->middleware('permission:cms.content.manage');
+            Route::get('/settings', [AdminSettingsController::class, 'index']);
+            Route::patch('/settings', [AdminSettingsController::class, 'update']);
+            Route::get('/cms/entries', [AdminContentController::class, 'index']);
+            Route::post('/cms/entries', [AdminContentController::class, 'store']);
+            Route::patch('/cms/entries/{entry}', [AdminContentController::class, 'update']);
+            Route::delete('/cms/entries/{entry}', [AdminContentController::class, 'destroy']);
             Route::get('/partners', [AdminPartnerController::class, 'index'])->middleware('permission:partners.view');
             Route::get('/partners/assignment-options', [AdminPartnerController::class, 'assignmentOptions'])->middleware(['permission:cases.view', 'permission:partners.manage']);
             Route::post('/partners', [AdminPartnerController::class, 'store'])->middleware('permission:partners.manage');
