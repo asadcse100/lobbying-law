@@ -17,6 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+
+        // Keep authenticated SPA login requests inside the CORS-enabled JSON API.
+        // Laravel's default guest redirect falls back to "/" in this API-only app.
+        $middleware->redirectUsersTo('/api/v1/auth/me');
+
         $middleware->alias([
             'role' => EnsureRole::class,
             'mfa.verified' => EnsureMfaVerified::class,
