@@ -2,3 +2,10 @@ node_modules
 dist
 .env
 .env.local
+
+# Laravel Runtime Cache
+/platform/apps/api/bootstrap/cache/*.php
+/platform/apps/api/storage/framework/cache/data/*
+/platform/apps/api/storage/framework/sessions/*
+/platform/apps/api/storage/framework/views/*
+/platform/apps/api/storage/logs/*.log
