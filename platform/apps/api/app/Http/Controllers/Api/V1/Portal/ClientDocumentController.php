@@ -35,19 +35,29 @@ class ClientDocumentController extends Controller {
   $file=$data['document'];$scan=$scanner->scan($file->getPathname());
   if($scan!=='clean')return response()->json(['message'=>$scan==='infected'?'The file was rejected because malware was detected.':'The security scanner is unavailable. The file was not stored.'],$scan==='infected'?422:503);
   $path='client-documents/'.$request->user()->id.'/'.Str::uuid().'.'.$file->guessExtension();
-  Storage::disk('local')->put($path,file_get_contents($file->getPathname()));
-  $document=ClientDocument::query()->create([
-   'owner_user_id'=>$request->user()->id,'organization_id'=>$data['organization_id']??null,'uploaded_by'=>$request->user()->id,
-   'category'=>$data['category'],'title'=>$data['title']?:pathinfo($file->getClientOriginalName(),PATHINFO_FILENAME),
-   'original_filename'=>Str::limit(basename($file->getClientOriginalName()),190,''),'storage_path'=>$path,
-   'mime_type'=>$file->getMimeType()?:'application/octet-stream','size_bytes'=>$file->getSize(),
-   'sha256'=>hash_file('sha256',$file->getPathname()),'access_scope'=>$data['access_scope'],'scan_status'=>'clean','scanned_at'=>now()
-  ]);
-  AdminAuditLog::query()->create([
-   'user_id'=>$request->user()->id,'action'=>'client_document.uploaded','subject_type'=>'ClientDocument','subject_id'=>$document->id,
-   'after_payload'=>['category'=>$document->category,'access_scope'=>$document->access_scope,'sha256'=>$document->sha256],
-   'ip_address'=>$request->ip(),'user_agent'=>substr((string)$request->userAgent(),0,500),'created_at'=>now()
-  ]);
+  if(!Storage::disk('local')->put($path,file_get_contents($file->getPathname()))){
+   return response()->json(['message'=>'The secure document store is unavailable. No document record was created.'],503);
+  }
+  try {
+   $document=DB::transaction(function()use($request,$data,$file,$path):ClientDocument {
+    $document=ClientDocument::query()->create([
+     'owner_user_id'=>$request->user()->id,'organization_id'=>$data['organization_id']??null,'uploaded_by'=>$request->user()->id,
+     'category'=>$data['category'],'title'=>$data['title']?:pathinfo($file->getClientOriginalName(),PATHINFO_FILENAME),
+     'original_filename'=>Str::limit(basename($file->getClientOriginalName()),190,''),'storage_path'=>$path,
+     'mime_type'=>$file->getMimeType()?:'application/octet-stream','size_bytes'=>$file->getSize(),
+     'sha256'=>hash_file('sha256',$file->getPathname()),'access_scope'=>$data['access_scope'],'scan_status'=>'clean','scanned_at'=>now()
+    ]);
+    AdminAuditLog::query()->create([
+     'user_id'=>$request->user()->id,'action'=>'client_document.uploaded','subject_type'=>'ClientDocument','subject_id'=>$document->id,
+     'after_payload'=>['category'=>$document->category,'access_scope'=>$document->access_scope,'sha256'=>$document->sha256],
+     'ip_address'=>$request->ip(),'user_agent'=>substr((string)$request->userAgent(),0,500),'created_at'=>now()
+    ]);
+    return $document;
+   });
+  } catch (\\Throwable $exception) {
+   Storage::disk('local')->delete($path);
+   throw $exception;
+  }
   return response()->json(['data'=>['id'=>$document->id,'title'=>$document->title,'filename'=>$document->original_filename,'category'=>$document->category,'size_bytes'=>$document->size_bytes,'created_at'=>$document->created_at]],201);
  }
  public function download(Request $request,ClientDocument $document):StreamedResponse {
