@@ -49,8 +49,8 @@ Route::prefix('v1')->group(function (): void {
             Route::delete('/cms/entries/{entry}', [AdminContentController::class, 'destroy'])->middleware('permission:cms.content.manage');
             Route::get('/partners', [AdminPartnerController::class, 'index'])->middleware('permission:partners.view');
             Route::post('/partners', [AdminPartnerController::class, 'store'])->middleware('permission:partners.manage');
-            Route::post('/cases/{case}/partner-assignments', [AdminPartnerController::class, 'assign'])->middleware(['permission:cases.manage', 'permission:partners.manage']);
-            Route::delete('/cases/{case}/partner-assignments/{assignment}', [AdminPartnerController::class, 'revoke'])->middleware(['permission:cases.manage', 'permission:partners.manage']);
+            Route::post('/cases/{case}/partner-assignments', [AdminPartnerController::class, 'assign'])->middleware(['permission:cases.view', 'permission:partners.manage']);
+            Route::delete('/cases/{case}/partner-assignments/{assignment}', [AdminPartnerController::class, 'revoke'])->middleware(['permission:cases.view', 'permission:partners.manage']);
 
             Route::prefix('intake')->middleware('permission:intake.view')->group(function (): void {
                 Route::get('/adr-requests', [AdminIntakeController::class, 'adrRequests']);

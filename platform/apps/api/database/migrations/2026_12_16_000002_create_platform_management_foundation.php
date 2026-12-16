@@ -72,7 +72,7 @@ return new class extends Migration {
    'compliance_officer'=>['dashboard.view','cases.view','cases.documents.manage','clients.view','partners.view','audit.view'],
    'content_manager'=>['dashboard.view','cms.pages.manage','cms.content.manage','cms.navigation.manage','cms.media.manage','cms.seo.manage'],
    'user_manager'=>['dashboard.view','users.view','users.manage','roles.view','roles.assign'],
-   'partner_manager'=>['dashboard.view','partners.view','partners.manage','clients.view'],
+   'partner_manager'=>['dashboard.view','cases.view','partners.view','partners.manage','clients.view'],
    'finance_manager'=>['dashboard.view','finance.view','finance.manage'],
    'mediator_coordinator'=>['dashboard.view','cases.view','mediators.manage','calendar.view','calendar.manage']
   ];
