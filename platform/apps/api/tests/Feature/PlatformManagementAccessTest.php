@@ -121,6 +121,33 @@ class PlatformManagementAccessTest extends TestCase
         $this->assertDatabaseCount('content_entries', 1);
     }
 
+    public function test_user_manager_cannot_assign_staff_roles_through_the_api(): void
+    {
+        $manager = $this->user('user_manager', 'user-manager-role-assign@example.test');
+
+        $this->actingAs($manager)->postJson('/api/v1/admin/users', [
+            'name' => 'Unauthorised Case Manager',
+            'email' => 'unauthorised-case-manager@example.test',
+            'role' => 'case_manager',
+            'password' => 'a-strong-password-longer-than-14',
+            'password_confirmation' => 'a-strong-password-longer-than-14',
+        ])->assertForbidden();
+
+        $this->assertDatabaseMissing('users', ['email' => 'unauthorised-case-manager@example.test']);
+    }
+
+    public function test_user_manager_cannot_disable_privileged_administrator_accounts(): void
+    {
+        $manager = $this->user('user_manager', 'user-manager-disable-admin@example.test');
+        $administrator = $this->user('admin', 'protected-admin@example.test');
+
+        $this->actingAs($manager)->patchJson('/api/v1/admin/users/'.$administrator->id, [
+            'is_active' => false,
+        ])->assertForbidden();
+
+        $this->assertDatabaseHas('users', ['id' => $administrator->id, 'is_active' => true]);
+    }
+
     public function test_user_manager_cannot_read_or_update_settings_outside_its_permissions(): void
     {
         $manager = $this->user('user_manager', 'user-manager-settings@example.test');
