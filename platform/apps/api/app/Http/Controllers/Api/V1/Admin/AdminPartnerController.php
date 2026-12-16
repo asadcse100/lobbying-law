@@ -16,6 +16,21 @@ class AdminPartnerController extends Controller {
    ->orderBy('name')->paginate(25);
   return response()->json(['data'=>$items]);
  }
+ public function store(Request $request):JsonResponse {
+  $data=$request->validate([
+   'name'=>['required','string','min:2','max:190'],
+   'registration_number'=>['nullable','string','max:100','unique:organizations,registration_number']
+  ]);
+  $organization=Organization::query()->create([
+   'name'=>trim($data['name']),'type'=>'partner','registration_number'=>$data['registration_number']??null,'status'=>'active'
+  ]);
+  AdminAuditLog::query()->create([
+   'user_id'=>$request->user()->id,'action'=>'partner.organization.created','subject_type'=>'Organization','subject_id'=>$organization->id,
+   'after_payload'=>['name'=>$organization->name,'type'=>'partner'],
+   'ip_address'=>$request->ip(),'user_agent'=>substr((string)$request->userAgent(),0,500),'created_at'=>now()
+  ]);
+  return response()->json(['data'=>$organization],201);
+ }
  public function assign(Request $request,MediationCase $case):JsonResponse {
   $data=$request->validate([
    'organization_id'=>['required','integer',Rule::exists('organizations','id')->where('type','partner')->where('status','active')],

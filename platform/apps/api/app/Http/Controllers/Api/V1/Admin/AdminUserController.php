@@ -52,7 +52,8 @@ class AdminUserController extends Controller
                 'description' => $role->description, 'permissions' => $role->permissions->pluck('code')->values(),
             ])->values();
 
-        return response()->json(['data' => $roles]);
+        $partnerOrganizations = Organization::query()->where('type', 'partner')->where('status', 'active')->orderBy('name')->get(['id', 'name']);
+        return response()->json(['data' => $roles, 'partner_organizations' => $partnerOrganizations]);
     }
 
     public function store(Request $request): JsonResponse

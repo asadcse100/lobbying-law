@@ -24,6 +24,7 @@ class AuthController extends Controller
                     'email' => $user->email,
                     'role' => $user->role,
                     'permissions' => $user->role === 'super_admin' ? \\App\\Models\\Permission::query()->pluck('code') : ($user->roleDefinition?->permissions()->pluck('permissions.code') ?? collect()),
+                    'organizations' => $user->organizations()->wherePivotNotNull('accepted_at')->wherePivotNull('revoked_at')->get(['organizations.id', 'organizations.name', 'organizations.type']),
                     'mfa_enabled' => $user->hasEnabledTwoFactorAuthentication()
                         && $user->two_factor_confirmed_at !== null,
                 ],
