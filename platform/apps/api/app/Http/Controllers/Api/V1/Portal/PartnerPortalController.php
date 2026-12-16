@@ -48,6 +48,11 @@ class PartnerPortalController extends Controller {
   $assignment=$this->activeAssignment($request,$case);abort_unless($assignment->access_level==='shared_documents',404);
   $file=$case->documents()->whereKey($document)->where('visibility','partner_shared')->where('scan_status','clean')->firstOrFail();
   abort_unless(Storage::disk('local')->exists($file->storage_path),404);
+  AdminAuditLog::query()->create([
+   'user_id'=>$request->user()->id,'action'=>'partner.case_document.downloaded','subject_type'=>'MediationCase','subject_id'=>$case->id,
+   'after_payload'=>['assignment_id'=>$assignment->id,'document_id'=>$file->id,'sha256'=>$file->sha256,'access_level'=>$assignment->access_level],
+   'ip_address'=>$request->ip(),'user_agent'=>substr((string)$request->userAgent(),0,500),'created_at'=>now()
+  ]);
   return Storage::disk('local')->download($file->storage_path,$file->original_filename,['X-Content-Type-Options'=>'nosniff','Cache-Control'=>'private, no-store']);
  }
  private function activeAssignment(Request $request,MediationCase $case):CasePartnerAssignment {

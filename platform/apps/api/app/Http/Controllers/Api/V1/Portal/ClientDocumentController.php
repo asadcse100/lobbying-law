@@ -66,6 +66,11 @@ class ClientDocumentController extends Controller {
   $orgAccess=$document->access_scope==='organization'&&$document->organization_id!==null&&in_array($document->organization_id,$orgIds,true);
   abort_unless($owner||$orgAccess,404);abort_unless($document->scan_status==='clean'&&$document->archived_at===null,404);
   abort_unless(Storage::disk('local')->exists($document->storage_path),404);
+  AdminAuditLog::query()->create([
+   'user_id'=>$request->user()->id,'action'=>'client_document.downloaded','subject_type'=>'ClientDocument','subject_id'=>$document->id,
+   'after_payload'=>['access_scope'=>$document->access_scope,'organization_id'=>$document->organization_id,'sha256'=>$document->sha256],
+   'ip_address'=>$request->ip(),'user_agent'=>substr((string)$request->userAgent(),0,500),'created_at'=>now()
+  ]);
   return Storage::disk('local')->download($document->storage_path,$document->original_filename,['X-Content-Type-Options'=>'nosniff','Cache-Control'=>'private, no-store']);
  }
  private function activeOrganizationIds(int $userId):array {

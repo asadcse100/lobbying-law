@@ -65,6 +65,7 @@ Route::prefix('v1')->group(function (): void {
             Route::middleware('permission:cases.manage')->group(function (): void {
             Route::get('/organizations', [AdminCaseController::class, 'organizations']);
             Route::post('/organizations', [AdminCaseController::class, 'createOrganization']);
+            Route::get('/cases/eligible-intake-requests', [AdminCaseController::class, 'eligibleIntakeRequests']);
             Route::get('/cases', [AdminCaseController::class, 'index']);
             Route::post('/cases', [AdminCaseController::class, 'store']);
             Route::get('/cases/{case}', [AdminCaseController::class, 'show']);

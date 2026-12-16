@@ -22,13 +22,13 @@ export default function AdminUserManagement({locale}:{locale:Locale}){
    apiRequest<RoleResponse>("/api/v1/admin/roles"),
    apiRequest<Profile>("/api/v1/auth/me")
   ]);
-  setItems(u.data.data);setRoles(r.data);setPartners(r.partner_organizations??[]);setOrgs(r.client_organizations??[]);setSelf(m.data.user.id);setActorRole(m.data.user.role);
+  setItems(u.data.data);setRoles(r.data);setRole(current=>r.data.some(candidate=>candidate.code===current)?current:(r.data[0]?.code??'client'));setPartners(r.partner_organizations??[]);setOrgs(r.client_organizations??[]);setSelf(m.data.user.id);setActorRole(m.data.user.role);
  },[q,filter]);
  useEffect(()=>{let active=true;void Promise.all([
   apiRequest<UserPage>("/api/v1/admin/users?search="+encodeURIComponent(q)+(filter?"&role="+filter:"")),
   apiRequest<RoleResponse>("/api/v1/admin/roles"),
   apiRequest<Profile>("/api/v1/auth/me")
- ]).then(([u,r,m])=>{if(!active)return;setItems(u.data.data);setRoles(r.data);setPartners(r.partner_organizations??[]);setOrgs(r.client_organizations??[]);setSelf(m.data.user.id);setActorRole(m.data.user.role);})
+ ]).then(([u,r,m])=>{if(!active)return;setItems(u.data.data);setRoles(r.data);setRole(current=>r.data.some(candidate=>candidate.code===current)?current:(r.data[0]?.code??'client'));setPartners(r.partner_organizations??[]);setOrgs(r.client_organizations??[]);setSelf(m.data.user.id);setActorRole(m.data.user.role);})
  .catch(e=>{if(active)setError(e instanceof Error?e.message:"Could not load users.");});
  return()=>{active=false;};},[q,filter]);
  async function create(e:FormEvent<HTMLFormElement>){

@@ -27,6 +27,20 @@ use Illuminate\Validation\ValidationException;
 
 class AdminCaseController extends Controller
 {
+    public function eligibleIntakeRequests(): JsonResponse
+    {
+        $converted = MediationCase::query()->select('adr_request_id')->whereNotNull('adr_request_id');
+        $items = AdrRequest::query()->select([
+            'id', 'reference', 'applicant_type', 'organisation', 'applicant_name',
+            'email', 'phone', 'counterparty_name', 'dispute_category',
+            'claim_amount_band', 'summary', 'status', 'created_at',
+        ])->where('status', 'awaiting_mutual_consent')
+            ->whereNotIn('id', $converted)
+            ->latest()->paginate(25);
+
+        return response()->json(['data' => $items]);
+    }
+
     public function organizations(Request $request): JsonResponse
     {
         $items = Organization::query()
