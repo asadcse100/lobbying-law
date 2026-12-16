@@ -784,11 +784,11 @@ class AdminCaseController extends Controller
                     'size_bytes' => $file->getSize(),
                     'sha256' => $sha256,
                     'document_type' => $data['document_type'] ?? 'supporting',
-                    'visibility' => ($data['document_type'] ?? '') === 'institution_consent'
-                        ? 'staff_only'
-                        : ($data['document_type'] ?? '') === 'settlement_agreement'
-                            ? 'case_members'
-                            : ($data['visibility'] ?? 'case_members'),
+                    'visibility' => match ($data['document_type'] ?? '') {
+                        'institution_consent' => 'staff_only',
+                        'settlement_agreement' => 'case_members',
+                        default => $data['visibility'] ?? 'case_members',
+                    },
                     'scan_status' => 'clean',
                     'scanned_at' => now(),
                 ]);
