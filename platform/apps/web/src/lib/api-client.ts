@@ -15,6 +15,7 @@ export async function apiRequest<T>(
     const cookieResponse = await fetch(apiBase + "/sanctum/csrf-cookie", {
       credentials: "include",
       headers: { Accept: "application/json" },
+      referrerPolicy: "same-origin",
     });
     if (!cookieResponse.ok) throw new Error("Unable to initialise a secure session.");
   }
@@ -24,6 +25,7 @@ export async function apiRequest<T>(
   const response = await fetch(apiBase + path, {
     method: options.method ?? "GET",
     credentials: "include",
+    referrerPolicy: "same-origin",
     headers: {
       Accept: "application/json",
       "X-Requested-With": "XMLHttpRequest",
