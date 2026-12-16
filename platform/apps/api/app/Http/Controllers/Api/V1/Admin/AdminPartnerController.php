@@ -31,6 +31,25 @@ class AdminPartnerController extends Controller {
   ]);
   return response()->json(['data'=>$organization],201);
  }
+ public function assignmentOptions():JsonResponse {
+  $cases=MediationCase::query()->whereNotIn('status',['settled','closed','withdrawn'])
+   ->orderByDesc('id')->get(['id','reference','title','status']);
+  $organizations=Organization::query()->where('type','partner')->where('status','active')
+   ->with(['users'=>fn($q)=>$q->where('role','partner_user')->where('is_active',true)->wherePivotNotNull('accepted_at')->wherePivotNull('revoked_at')->orderBy('name')])
+   ->orderBy('name')->get(['id','name'])->map(fn(Organization $org)=>[
+    'id'=>$org->id,'name'=>$org->name,'users'=>$org->users->map(fn($user)=>['id'=>$user->id,'name'=>$user->name,'email'=>$user->email])->values()
+   ])->values();
+  $assignments=CasePartnerAssignment::query()->with([
+    'mediationCase:id,reference,title,status','organization:id,name','partner:id,name,email'
+   ])->whereNull('revoked_at')->latest()->get()->map(fn(CasePartnerAssignment $a)=>[
+    'id'=>$a->id,'case_id'=>$a->mediation_case_id,'case_reference'=>$a->mediationCase?->reference,
+    'case_title'=>$a->mediationCase?->title,'organization'=>$a->organization?->name,
+    'partner_user_id'=>$a->partner_user_id,'partner_name'=>$a->partner?->name,
+    'partner_email'=>$a->partner?->email,'access_level'=>$a->access_level,
+    'status'=>$a->status,'accepted_at'=>$a->accepted_at
+   ])->values();
+  return response()->json(['data'=>['cases'=>$cases,'organizations'=>$organizations,'assignments'=>$assignments]]);
+ }
  public function assign(Request $request,MediationCase $case):JsonResponse {
   $data=$request->validate([
    'organization_id'=>['required','integer',Rule::exists('organizations','id')->where('type','partner')->where('status','active')],
