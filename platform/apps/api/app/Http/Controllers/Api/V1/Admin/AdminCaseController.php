@@ -41,7 +41,7 @@ class AdminCaseController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:190'],
-            'type' => ['required', Rule::in(['bank', 'finance_company', 'borrower', 'representative', 'other'])],
+            'type' => ['required', Rule::in(['bank', 'finance_company', 'borrower', 'representative', 'partner', 'other'])],
             'registration_number' => ['nullable', 'string', 'max:100', 'unique:organizations,registration_number'],
         ]);
 

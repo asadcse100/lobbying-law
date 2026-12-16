@@ -3,9 +3,15 @@
 use App\Http\Controllers\Api\V1\Admin\AdminCaseController;
 use App\Http\Controllers\Api\V1\Admin\AdminDashboardController;
 use App\Http\Controllers\Api\V1\Admin\AdminIntakeController;
+use App\Http\Controllers\Api\V1\Admin\AdminUserController;
+use App\Http\Controllers\Api\V1\Admin\AdminSettingsController;
+use App\Http\Controllers\Api\V1\Admin\AdminContentController;
+use App\Http\Controllers\Api\V1\Admin\AdminPartnerController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\Portal\PortalCaseController;
 use App\Http\Controllers\Api\V1\Portal\PortalInvitationController;
+use App\Http\Controllers\Api\V1\Portal\PartnerPortalController;
+use App\Http\Controllers\Api\V1\Portal\ClientDocumentController;
 use App\Http\Controllers\Api\V1\PublicApi\StoreAdrRequestController;
 use App\Http\Controllers\Api\V1\PublicApi\StoreEnquiryController;
 use App\Http\Controllers\Api\V1\PublicApi\StoreFeeQuoteRequestController;
@@ -28,11 +34,22 @@ Route::prefix('v1')->group(function (): void {
     });
 
     Route::prefix('admin')
-        ->middleware(['auth:sanctum', 'role:super_admin,admin,intake_officer,case_manager,compliance_officer', 'mfa.verified'])
+        ->middleware(['auth:sanctum', 'role:super_admin,admin,intake_officer,case_manager,compliance_officer,content_manager,user_manager,partner_manager,finance_manager,mediator_coordinator', 'mfa.verified'])
         ->group(function (): void {
-            Route::get('/dashboard', AdminDashboardController::class);
+            Route::get('/dashboard', AdminDashboardController::class)->middleware('permission:dashboard.view');
+            Route::get('/users', [AdminUserController::class, 'index'])->middleware('permission:users.view');
+            Route::get('/roles', [AdminUserController::class, 'roles'])->middleware('permission:roles.view');
+            Route::post('/users', [AdminUserController::class, 'store'])->middleware(['permission:users.manage', 'permission:roles.assign']);
+            Route::patch('/users/{user}', [AdminUserController::class, 'update'])->middleware(['permission:users.manage', 'permission:roles.assign']);
+            Route::get('/settings', [AdminSettingsController::class, 'index'])->middleware('permission:settings.general.manage');
+            Route::patch('/settings', [AdminSettingsController::class, 'update'])->middleware('permission:settings.general.manage');
+            Route::get('/cms/entries', [AdminContentController::class, 'index'])->middleware('permission:cms.content.manage');
+            Route::post('/cms/entries', [AdminContentController::class, 'store'])->middleware('permission:cms.content.manage');
+            Route::patch('/cms/entries/{entry}', [AdminContentController::class, 'update'])->middleware('permission:cms.content.manage');
+            Route::delete('/cms/entries/{entry}', [AdminContentController::class, 'destroy'])->middleware('permission:cms.content.manage');
+            Route::get('/partners', [AdminPartnerController::class, 'index'])->middleware('permission:partners.view');
 
-            Route::prefix('intake')->group(function (): void {
+            Route::prefix('intake')->middleware('permission:intake.view')->group(function (): void {
                 Route::get('/adr-requests', [AdminIntakeController::class, 'adrRequests']);
                 Route::patch('/adr-requests/{id}/status', [AdminIntakeController::class, 'updateAdrStatus']);
                 Route::get('/enquiries', [AdminIntakeController::class, 'enquiries']);
@@ -41,8 +58,10 @@ Route::prefix('v1')->group(function (): void {
                 Route::patch('/fee-quotes/{id}/status', [AdminIntakeController::class, 'updateFeeQuoteStatus']);
             });
 
-            Route::middleware('role:super_admin,admin,case_manager')->group(function (): void {
+            Route::middleware('permission:cases.manage')->group(function (): void {
             Route::get('/organizations', [AdminCaseController::class, 'organizations']);
+            Route::post('/cases/{case}/partner-assignments', [AdminPartnerController::class, 'assign'])->middleware('permission:partners.manage');
+            Route::delete('/cases/{case}/partner-assignments/{assignment}', [AdminPartnerController::class, 'revoke'])->middleware('permission:partners.manage');
             Route::post('/organizations', [AdminCaseController::class, 'createOrganization']);
             Route::get('/cases', [AdminCaseController::class, 'index']);
             Route::post('/cases', [AdminCaseController::class, 'store']);
@@ -66,7 +85,7 @@ Route::prefix('v1')->group(function (): void {
     Route::prefix('portal')
         ->middleware([
             'auth:sanctum',
-            'role:super_admin,admin,case_manager,bank_representative,finance_company_representative,borrower,authorised_representative,mediator',
+            'role:super_admin,admin,case_manager,client,bank_representative,finance_company_representative,borrower,authorised_representative,mediator',
             'mfa.verified',
         ])
         ->group(function (): void {
@@ -78,5 +97,17 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/cases/{case}/appointment/decline', [PortalCaseController::class, 'declineAppointment']);
             Route::post('/cases/{case}/documents', [PortalCaseController::class, 'uploadDocument']);
             Route::get('/cases/{case}/documents/{document}/download', [PortalCaseController::class, 'downloadDocument']);
+            Route::get('/documents', [ClientDocumentController::class, 'index'])->middleware('role:client,bank_representative,finance_company_representative,borrower,authorised_representative');
+            Route::post('/documents', [ClientDocumentController::class, 'upload'])->middleware('role:client,bank_representative,finance_company_representative,borrower,authorised_representative');
+            Route::get('/documents/{document}/download', [ClientDocumentController::class, 'download'])->middleware('role:client,bank_representative,finance_company_representative,borrower,authorised_representative');
         });
 });
+
+Route::prefix('v1/partner')
+    ->middleware(['auth:sanctum', 'role:partner_user', 'mfa.verified'])
+    ->group(function (): void {
+        Route::get('/assignments', [PartnerPortalController::class, 'index']);
+        Route::post('/assignments/{assignment}/accept', [PartnerPortalController::class, 'accept']);
+        Route::get('/cases/{case}', [PartnerPortalController::class, 'show']);
+        Route::get('/cases/{case}/documents/{document}/download', [PartnerPortalController::class, 'downloadDocument']);
+    });

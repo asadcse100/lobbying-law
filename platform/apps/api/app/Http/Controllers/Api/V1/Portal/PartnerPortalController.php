@@ -1,0 +1,44 @@
+<?php
+namespace App\Http\Controllers\Api\V1\Portal;
+use App\Http\Controllers\Controller;
+use App\Models\CasePartnerAssignment;
+use App\Models\MediationCase;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+class PartnerPortalController extends Controller {
+ public function index(Request $request):JsonResponse {
+  $items=CasePartnerAssignment::query()->with(['mediationCase:id,reference,title,status,created_at','organization:id,name'])
+   ->where('partner_user_id',$request->user()->id)->whereNull('revoked_at')
+   ->whereHas('organization',fn($q)=>$q->where('status','active'))->latest()->get();
+  return response()->json(['data'=>$items->map(fn(CasePartnerAssignment $a)=>[
+   'id'=>$a->id,'case_id'=>$a->mediation_case_id,'reference'=>$a->mediationCase->reference,
+   'title'=>$a->mediationCase->title,'case_status'=>$a->mediationCase->status,
+   'organization'=>$a->organization->name,'status'=>$a->status,'access_level'=>$a->access_level,'accepted_at'=>$a->accepted_at
+  ])->values()]);
+ }
+ public function accept(Request $request,CasePartnerAssignment $assignment):JsonResponse {
+  abort_unless($assignment->partner_user_id===$request->user()->id,404);
+  abort_if($assignment->revoked_at||$assignment->status!=='pending',409,'This partner assignment is no longer pending.');
+  $member=DB::table('organization_user')->where('organization_id',$assignment->organization_id)->where('user_id',$request->user()->id)->whereNotNull('accepted_at')->whereNull('revoked_at')->exists();
+  abort_unless($member,403);
+  $assignment->forceFill(['status'=>'accepted','accepted_at'=>now()])->save();
+  return response()->json(['message'=>'Partner assignment accepted.']);
+ }
+ public function show(Request $request,MediationCase $case):JsonResponse {
+  $assignment=$this->activeAssignment($request,$case);
+  $documents=$assignment->access_level==='shared_documents'?$case->documents()->where('visibility','partner_shared')->where('scan_status','clean')->latest()->get(['id','original_filename','document_type','size_bytes','created_at']):collect();
+  return response()->json(['data'=>['id'=>$case->id,'reference'=>$case->reference,'title'=>$case->title,'status'=>$case->status,'documents'=>$documents]]);
+ }
+ public function downloadDocument(Request $request,MediationCase $case,int $document):StreamedResponse {
+  $assignment=$this->activeAssignment($request,$case);abort_unless($assignment->access_level==='shared_documents',404);
+  $file=$case->documents()->whereKey($document)->where('visibility','partner_shared')->where('scan_status','clean')->firstOrFail();
+  abort_unless(Storage::disk('local')->exists($file->storage_path),404);
+  return Storage::disk('local')->download($file->storage_path,$file->original_filename,['X-Content-Type-Options'=>'nosniff','Cache-Control'=>'private, no-store']);
+ }
+ private function activeAssignment(Request $request,MediationCase $case):CasePartnerAssignment {
+  return CasePartnerAssignment::query()->where('mediation_case_id',$case->id)->where('partner_user_id',$request->user()->id)->where('status','accepted')->whereNull('revoked_at')->whereHas('organization',fn($q)=>$q->where('status','active'))->firstOrFail();
+ }
+}
