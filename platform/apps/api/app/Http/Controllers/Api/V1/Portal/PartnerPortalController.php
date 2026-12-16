@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers\Api\V1\Portal;
 use App\Http\Controllers\Controller;
+use App\Models\AdminAuditLog;
 use App\Models\CasePartnerAssignment;
 use App\Models\MediationCase;
 use Illuminate\Http\JsonResponse;
@@ -30,7 +31,7 @@ class PartnerPortalController extends Controller {
    $orgActive=DB::table('organizations')->where('id',$locked->organization_id)->where('status','active')->exists();
    abort_unless($member&&$orgActive,403);
    $locked->forceFill(['status'=>'accepted','accepted_at'=>now()])->save();
-   \\App\\Models\\AdminAuditLog::query()->create([
+   AdminAuditLog::query()->create([
     'user_id'=>$request->user()->id,'action'=>'partner.case_assignment.accepted','subject_type'=>'MediationCase','subject_id'=>$locked->mediation_case_id,
     'after_payload'=>['assignment_id'=>$locked->id,'organization_id'=>$locked->organization_id],
     'ip_address'=>$request->ip(),'user_agent'=>substr((string)$request->userAgent(),0,500),'created_at'=>now()
@@ -50,6 +51,8 @@ class PartnerPortalController extends Controller {
   return Storage::disk('local')->download($file->storage_path,$file->original_filename,['X-Content-Type-Options'=>'nosniff','Cache-Control'=>'private, no-store']);
  }
  private function activeAssignment(Request $request,MediationCase $case):CasePartnerAssignment {
-  return CasePartnerAssignment::query()->where('mediation_case_id',$case->id)->where('partner_user_id',$request->user()->id)->where('status','accepted')->whereNull('revoked_at')->whereHas('organization',fn($q)=>$q->where('status','active'))->firstOrFail();
+  return CasePartnerAssignment::query()->where('mediation_case_id',$case->id)->where('partner_user_id',$request->user()->id)->where('status','accepted')->whereNull('revoked_at')->whereHas('organization',fn($q)=>$q->where('status','active'))
+   ->whereExists(fn($q)=>$q->selectRaw('1')->from('organization_user as ou')->whereColumn('ou.organization_id','case_partner_assignments.organization_id')->whereColumn('ou.user_id','case_partner_assignments.partner_user_id')->whereNotNull('ou.accepted_at')->whereNull('ou.revoked_at'))
+   ->firstOrFail();
  }
 }
