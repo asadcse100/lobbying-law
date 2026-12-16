@@ -90,10 +90,10 @@ export default function AdminLoginForm({ locale }: Props) {
 
   return <div className="auth-card">
     <span className="section-index">LLCA / AUTHORISED ACCESS</span>
-    <h2>{challenge ? (bn ? "দুই-ধাপ যাচাই" : "Two-factor verification") : (bn ? "প্রশাসনিক লগইন" : "Administrator sign in")}</h2>
+    <h2>{challenge ? (bn ? "দুই-ধাপ যাচাই" : "Two-factor verification") : (bn ? "নিরাপদ অ্যাকাউন্ট লগইন" : "Secure account sign in")}</h2>
     <p>{challenge
       ? (bn ? "আপনার authenticator app-এর code বা একটি recovery code দিন।" : "Enter a code from your authenticator app or one of your recovery codes.")
-      : (bn ? "শুধুমাত্র অনুমোদিত LLCA কর্মীদের জন্য।" : "For authorised LLCA personnel only.")}</p>
+      : (bn ? "অনুমোদিত কর্মী, অংশীদার ও ক্লায়েন্টদের জন্য নিরাপদ প্রবেশ।" : "Secure access for authorised staff, partners and clients.")}</p>
     <form className="request-form auth-form" onSubmit={challenge ? submitChallenge : submit}>
       {!challenge ? <>
         <label>{bn ? "ইমেইল" : "Email"}<input type="email" name="email" required autoComplete="username" maxLength={190} /></label>

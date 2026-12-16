@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AdrRequest;
 use App\Models\CasePartnerAssignment;
 use App\Models\MediationCase;
 use App\Models\Organization;
@@ -67,6 +68,31 @@ class PlatformManagementAccessTest extends TestCase
         $this->getJson('/api/v1/partner/assignments')->assertOk()->assertJsonCount(0, 'data');
         $this->getJson('/api/v1/partner/cases/'.$case->id)->assertNotFound();
         $this->getJson('/api/v1/partner/cases/'.$case->id.'/documents/1/download')->assertNotFound();
+    }
+
+    public function test_case_manager_can_read_only_eligible_intake_for_case_creation(): void
+    {
+        $manager = $this->user('case_manager', 'case-manager-intake@example.test');
+        $request = AdrRequest::query()->create([
+            'reference' => 'ADR-2026-ELIGIBLE001',
+            'applicant_type' => 'bank',
+            'organisation' => 'Example Bank PLC',
+            'applicant_name' => 'Case Applicant',
+            'email' => 'case-applicant@example.test',
+            'dispute_category' => 'defaulted_loan',
+            'summary' => 'A sufficient initial summary for the case creation workflow.',
+            'consent_to_contact_at' => now(),
+            'status' => 'awaiting_mutual_consent',
+        ]);
+
+        $this->actingAs($manager)->getJson('/api/v1/admin/cases/eligible-intake-requests')
+            ->assertOk()
+            ->assertJsonPath('data.data.0.reference', $request->reference);
+
+        $this->getJson('/api/v1/admin/intake/adr-requests')->assertForbidden();
+        $this->patchJson('/api/v1/admin/intake/adr-requests/'.$request->id.'/status', [
+            'status' => 'screening',
+        ])->assertForbidden();
     }
 
     public function test_partner_manager_cannot_assign_access_to_a_closed_case(): void
