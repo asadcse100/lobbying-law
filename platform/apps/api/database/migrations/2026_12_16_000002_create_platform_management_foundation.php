@@ -123,7 +123,7 @@ return new class extends Migration {
    $t->foreignId('organization_id')->constrained()->cascadeOnDelete();$t->foreignId('partner_user_id')->constrained('users')->cascadeOnDelete();
    $t->foreignId('assigned_by')->constrained('users')->restrictOnDelete();$t->string('access_level',24)->default('shared_documents');
    $t->string('status',24)->default('pending')->index();$t->timestamp('accepted_at')->nullable();$t->timestamp('revoked_at')->nullable();
-   $t->timestamps();$t->unique(['mediation_case_id','partner_user_id']);$t->index(['partner_user_id','status','revoked_at']);
+   $t->timestamps();$t->unique(['mediation_case_id','partner_user_id'],'case_partner_case_user_unique');$t->index(['partner_user_id','status','revoked_at']);
   });
  }
  public function down():void{

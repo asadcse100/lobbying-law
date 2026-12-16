@@ -54,11 +54,11 @@ Route::prefix('v1')->group(function (): void {
 
             Route::prefix('intake')->middleware('permission:intake.view')->group(function (): void {
                 Route::get('/adr-requests', [AdminIntakeController::class, 'adrRequests']);
-                Route::patch('/adr-requests/{id}/status', [AdminIntakeController::class, 'updateAdrStatus']);
+                Route::patch('/adr-requests/{id}/status', [AdminIntakeController::class, 'updateAdrStatus'])->middleware('permission:intake.manage');
                 Route::get('/enquiries', [AdminIntakeController::class, 'enquiries']);
-                Route::patch('/enquiries/{id}/status', [AdminIntakeController::class, 'updateEnquiryStatus']);
+                Route::patch('/enquiries/{id}/status', [AdminIntakeController::class, 'updateEnquiryStatus'])->middleware('permission:intake.manage');
                 Route::get('/fee-quotes', [AdminIntakeController::class, 'feeQuotes']);
-                Route::patch('/fee-quotes/{id}/status', [AdminIntakeController::class, 'updateFeeQuoteStatus']);
+                Route::patch('/fee-quotes/{id}/status', [AdminIntakeController::class, 'updateFeeQuoteStatus'])->middleware('permission:intake.manage');
             });
 
             Route::middleware('permission:cases.manage')->group(function (): void {
