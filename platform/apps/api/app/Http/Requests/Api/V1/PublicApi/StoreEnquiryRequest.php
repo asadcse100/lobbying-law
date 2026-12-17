@@ -25,6 +25,8 @@ class StoreEnquiryRequest extends FormRequest
             ],
             'preferred_language' => ['required', 'in:en,bn'],
             'privacy_consent' => ['required', 'accepted'],
+            'email_updates_consent' => ['sometimes', 'boolean'],
+            'sms_updates_consent' => ['sometimes', 'boolean'],
             'source_path' => ['nullable', 'string', 'max:255'],
             'website' => ['nullable', 'string', 'max:0'],
             'subject' => ['nullable', 'string', 'max:190'],

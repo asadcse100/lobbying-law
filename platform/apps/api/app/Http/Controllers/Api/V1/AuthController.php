@@ -26,6 +26,9 @@ class AuthController extends Controller
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
+                    'phone' => $user->phone,
+                    'email_updates_consent' => $user->email_updates_consent,
+                    'sms_updates_consent' => $user->sms_updates_consent,
                     'role' => $user->role,
                     'permissions' => $user->role === 'super_admin' ? Permission::query()->pluck('code') : ($user->roleDefinition?->permissions()->pluck('permissions.code') ?? collect()),
                     'organizations' => $user->organizations()->wherePivotNotNull('accepted_at')->wherePivotNull('revoked_at')->get(['organizations.id', 'organizations.name', 'organizations.type']),
@@ -47,6 +50,9 @@ class AuthController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:160'],
             'email' => ['required', 'email:rfc', 'max:190', Rule::unique('users', 'email')->ignore($user->id)],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'email_updates_consent' => ['sometimes', 'boolean'],
+            'sms_updates_consent' => ['sometimes', 'boolean'],
             'current_password' => ['required', 'string', 'max:255'],
             'new_password' => ['nullable', 'string', 'min:14', 'confirmed'],
         ]);
@@ -58,10 +64,28 @@ class AuthController extends Controller
             ], 422);
         }
 
-        $before = ['name' => $user->name, 'email' => $user->email];
+        $nextPhone = array_key_exists('phone', $data) ? trim((string) ($data['phone'] ?? '')) : (string) ($user->phone ?? '');
+        $smsConsent = (bool) ($data['sms_updates_consent'] ?? $user->sms_updates_consent);
+        if ($smsConsent && $nextPhone === '') {
+            return response()->json([
+                'message' => 'A phone number is required before enabling SMS updates.',
+                'errors' => ['phone' => ['Enter a phone number before opting in to SMS updates.']],
+            ], 422);
+        }
+
+        $before = [
+            'name' => $user->name,
+            'email' => $user->email,
+            'phone' => $user->phone,
+            'email_updates_consent' => $user->email_updates_consent,
+            'sms_updates_consent' => $user->sms_updates_consent,
+        ];
         $user->name = trim($data['name']);
         $emailChanged = mb_strtolower(trim($data['email'])) !== mb_strtolower($user->email);
         $user->email = mb_strtolower(trim($data['email']));
+        $user->phone = $nextPhone !== '' ? $nextPhone : null;
+        if (array_key_exists('email_updates_consent', $data)) $user->email_updates_consent = (bool) $data['email_updates_consent'];
+        if (array_key_exists('sms_updates_consent', $data)) $user->sms_updates_consent = $smsConsent;
         if ($emailChanged) {
             $user->email_verified_at = null;
         }
@@ -76,7 +100,7 @@ class AuthController extends Controller
             'subject_type' => 'User',
             'subject_id' => $user->id,
             'before_payload' => $before,
-            'after_payload' => ['name' => $user->name, 'email' => $user->email, 'password_changed' => filled($data['new_password'] ?? null)],
+            'after_payload' => ['name' => $user->name, 'email' => $user->email, 'phone' => $user->phone, 'email_updates_consent' => $user->email_updates_consent, 'sms_updates_consent' => $user->sms_updates_consent, 'password_changed' => filled($data['new_password'] ?? null)],
             'ip_address' => $request->ip(),
             'user_agent' => substr((string) $request->userAgent(), 0, 500),
             'created_at' => now(),
@@ -84,7 +108,7 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'Profile updated successfully.',
-            'data' => ['user' => ['id' => $user->id, 'name' => $user->name, 'email' => $user->email]],
+            'data' => ['user' => ['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'phone' => $user->phone, 'email_updates_consent' => $user->email_updates_consent, 'sms_updates_consent' => $user->sms_updates_consent]],
         ]);
     }
 

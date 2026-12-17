@@ -233,13 +233,13 @@ class AdminCommunicationController extends Controller
     private function recipients(string $category, string $channel): Collection
     {
         $rows = match ($category) {
-            'staff' => User::query()->whereIn('role', self::STAFF_ROLES)->where('is_active', true)->get(['name', 'email']),
-            'clients' => User::query()->whereIn('role', ['client', 'bank_representative', 'finance_company_representative', 'borrower', 'authorised_representative'])->where('is_active', true)->get(['name', 'email']),
-            'partners' => User::query()->where('role', 'partner_user')->where('is_active', true)->get(['name', 'email']),
-            'mediators' => User::query()->where('role', 'mediator')->where('is_active', true)->get(['name', 'email']),
-            'enquiries' => Enquiry::query()->where('privacy_consent', true)->get(['name', 'email', 'phone']),
-            'mediation_applicants' => AdrRequest::query()->whereNotNull('consent_to_contact_at')->get(['applicant_name as name', 'email', 'phone']),
-            'professional_applicants' => ProfessionalApplication::query()->whereNotNull('consent_at')->get(['name', 'email', 'phone']),
+            'staff' => User::query()->whereIn('role', self::STAFF_ROLES)->where('is_active', true)->where($channel === 'email' ? 'email_updates_consent' : 'sms_updates_consent', true)->get(['name', 'email', 'phone']),
+            'clients' => User::query()->whereIn('role', ['client', 'bank_representative', 'finance_company_representative', 'borrower', 'authorised_representative'])->where('is_active', true)->where($channel === 'email' ? 'email_updates_consent' : 'sms_updates_consent', true)->get(['name', 'email', 'phone']),
+            'partners' => User::query()->where('role', 'partner_user')->where('is_active', true)->where($channel === 'email' ? 'email_updates_consent' : 'sms_updates_consent', true)->get(['name', 'email', 'phone']),
+            'mediators' => User::query()->where('role', 'mediator')->where('is_active', true)->where($channel === 'email' ? 'email_updates_consent' : 'sms_updates_consent', true)->get(['name', 'email', 'phone']),
+            'enquiries' => Enquiry::query()->where($channel === 'email' ? 'email_updates_consent' : 'sms_updates_consent', true)->get(['name', 'email', 'phone']),
+            'mediation_applicants' => AdrRequest::query()->whereNotNull('consent_to_contact_at')->where($channel === 'email' ? 'email_updates_consent' : 'sms_updates_consent', true)->get(['applicant_name as name', 'email', 'phone']),
+            'professional_applicants' => ProfessionalApplication::query()->whereNotNull('consent_at')->where($channel === 'email' ? 'email_updates_consent' : 'sms_updates_consent', true)->get(['name', 'email', 'phone']),
             default => collect(),
         };
 
@@ -263,12 +263,14 @@ class AdminCommunicationController extends Controller
     {
         $mailer = (string) config('mail.default', 'log');
         $transport = config('mail.mailers.'.$mailer.'.transport');
-        return $mailer !== '' && $mailer !== 'log' && filled($transport) && $transport !== 'log';
+        return ! in_array($mailer, ['', 'log', 'array'], true) && filled($transport) && ! in_array($transport, ['log', 'array'], true);
     }
 
     private function smsReady(): bool
     {
-        return filled(config('services.sms_gateway.url'))
+        $url = (string) config('services.sms_gateway.url');
+        return strtolower((string) parse_url($url, PHP_URL_SCHEME)) === 'https'
+            && filled(parse_url($url, PHP_URL_HOST))
             && filled(config('services.sms_gateway.token'))
             && filled(config('services.sms_gateway.sender_id'));
     }

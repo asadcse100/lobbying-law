@@ -82,14 +82,18 @@ class AdminProfileAndCommunicationsTest extends TestCase
             'phone' => '+8801712345678',
             'message' => 'Please contact our office.',
             'privacy_consent' => true,
+            'email_updates_consent' => true,
+            'sms_updates_consent' => true,
         ]);
         Enquiry::query()->create([
             'reference' => 'ENQ-NO-CONSENT-01',
             'name' => 'Non Consented Contact',
             'email' => 'not-consented@example.test',
             'phone' => '+8801812345678',
-            'message' => 'General enquiry without consent.',
-            'privacy_consent' => false,
+            'message' => 'Privacy consent alone is not a channel opt-in.',
+            'privacy_consent' => true,
+            'email_updates_consent' => false,
+            'sms_updates_consent' => false,
         ]);
 
         $this->actingAs($admin)->getJson('/api/v1/admin/communications/categories')
@@ -101,7 +105,7 @@ class AdminProfileAndCommunicationsTest extends TestCase
 
     public function test_email_campaign_sends_only_to_consented_enquiries_and_masks_delivery_identifier(): void
     {
-        config(['mail.default' => 'array', 'mail.mailers.array.transport' => 'array']);
+        config(['mail.default' => 'smtp', 'mail.mailers.smtp.transport' => 'smtp']);
         Mail::fake();
 
         $admin = $this->staff();
@@ -112,13 +116,15 @@ class AdminProfileAndCommunicationsTest extends TestCase
             'phone' => '+8801712345678',
             'message' => 'Contact allowed.',
             'privacy_consent' => true,
+            'email_updates_consent' => true,
         ]);
         Enquiry::query()->create([
             'reference' => 'ENQ-MAIL-002',
             'name' => 'No Consent Mail Recipient',
             'email' => 'not-allowed@example.test',
-            'message' => 'Contact not allowed.',
-            'privacy_consent' => false,
+            'message' => 'Email updates not opted in.',
+            'privacy_consent' => true,
+            'email_updates_consent' => false,
         ]);
 
         $this->actingAs($admin)->postJson('/api/v1/admin/communications/send', [
@@ -161,6 +167,7 @@ class AdminProfileAndCommunicationsTest extends TestCase
             'dispute_category' => 'commercial_dispute',
             'summary' => 'A consented applicant record.',
             'consent_to_contact_at' => now(),
+            'sms_updates_consent' => true,
             'status' => 'received',
         ]);
 

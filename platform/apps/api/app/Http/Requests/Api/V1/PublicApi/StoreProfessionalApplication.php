@@ -25,6 +25,8 @@ class StoreProfessionalApplication extends FormRequest
             'expertise' => ['nullable', 'string', 'max:1200'],
             'message' => ['required', 'string', 'min:30', 'max:5000'],
             'consent_to_contact' => ['required', 'accepted'],
+            'email_updates_consent' => ['sometimes', 'boolean'],
+            'sms_updates_consent' => ['sometimes', 'boolean'],
             'website' => ['nullable', 'string', 'max:160'],
         ];
     }

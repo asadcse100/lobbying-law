@@ -22,6 +22,8 @@ class StoreAdrRequest extends FormRequest
             'claim_amount_band' => ['nullable', 'string', 'max:80'],
             'summary' => ['required', 'string', 'min:30', 'max:3000'],
             'consent_to_contact' => ['required', 'accepted'],
+            'email_updates_consent' => ['sometimes', 'boolean'],
+            'sms_updates_consent' => ['sometimes', 'boolean'],
         ];
     }
 }
