@@ -10,7 +10,7 @@ use Illuminate\Validation\Rule;
 
 class PublicContentController extends Controller
 {
-    private const PUBLIC_TYPES = ['insight', 'specialist_capability', 'panel_member', 'board_member', 'team_member', 'mission_value'];
+    private const PUBLIC_TYPES = ['insight', 'specialist_capability', 'panel_member', 'board_member', 'team_member', 'mission_value', 'organogram'];
 
     public function index(Request $request): JsonResponse
     {

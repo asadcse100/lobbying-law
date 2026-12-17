@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AdminAuditLog;
 use App\Models\ContentEntry;
+use App\Services\HtmlContentSanitizer;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,7 +14,7 @@ use Illuminate\Validation\Rule;
 
 class AdminContentController extends Controller
 {
-    private const CONTENT_TYPES = ['page', 'insight', 'faq', 'announcement', 'specialist_capability', 'panel_member', 'board_member', 'team_member', 'mission_value'];
+    private const CONTENT_TYPES = ['page', 'insight', 'faq', 'announcement', 'specialist_capability', 'panel_member', 'board_member', 'team_member', 'mission_value', 'organogram'];
 
     private function permissionFor(string $type): string
     {
@@ -53,6 +54,7 @@ class AdminContentController extends Controller
         $contentType = $request->validate(['content_type' => ['required', Rule::in(self::CONTENT_TYPES)]])['content_type'];
         $this->ensureCanManage($request->user(), $contentType);
         $data = $this->validated($request);
+        $data['body'] = HtmlContentSanitizer::clean($data['body'] ?? null);
         $data['created_by'] = $request->user()->id;
         $data['updated_by'] = $request->user()->id;
         $data['published_at'] = $data['status'] === 'published' ? now() : null;
@@ -70,6 +72,7 @@ class AdminContentController extends Controller
         $contentType = $request->validate(['content_type' => ['required', Rule::in(self::CONTENT_TYPES)]])['content_type'];
         $this->ensureCanManage($request->user(), $contentType);
         $data = $this->validated($request, $entry);
+        $data['body'] = HtmlContentSanitizer::clean($data['body'] ?? null);
         $data['updated_by'] = $request->user()->id;
         $data['published_at'] = $data['status'] === 'published' ? ($entry->published_at ?? now()) : null;
         $before = ['title' => $entry->title, 'status' => $entry->status, 'slug' => $entry->slug];
