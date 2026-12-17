@@ -1446,3 +1446,67 @@ body{font-family:var(--sans);font-size:16px;line-height:1.65;color:var(--ink)}
 .admin-shell.admin-theme-dark .admin-profile-preferences>label{color:#c5d3e2}
 .admin-shell.admin-theme-dark .admin-profile-preferences small{color:#91a5bd}
 .admin-shell.admin-theme-dark .communication-opt-in .consent-check{color:#c5d3e2}
+
+
+/* Admin forms: compact label/input rows inspired by the supplied CRM reference */
+.admin-shell .admin-management-form:not(.admin-form-grid)>label{
+  display:grid;
+  grid-template-columns:minmax(100px,118px) minmax(0,1fr);
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+.admin-shell .admin-management-form.admin-form-grid>label:not(.admin-form-wide){
+  display:grid;
+  grid-template-columns:minmax(78px,112px) minmax(0,1fr);
+  align-items:center;
+  gap:9px;
+  min-width:0;
+}
+.admin-shell .admin-management-form.admin-form-grid>label.admin-form-wide{
+  display:grid;
+  grid-template-columns:minmax(125px,160px) minmax(0,1fr);
+  align-items:start;
+  gap:12px;
+}
+.admin-shell .admin-management-form.admin-form-grid>label.admin-form-wide>.rich-text-editor,
+.admin-shell .admin-management-form.admin-form-grid>label.admin-form-wide>textarea{
+  grid-column:2;
+  width:100%;
+}
+.admin-shell .admin-management-form.admin-form-grid>label.admin-form-wide>.rich-text-editor{margin-top:-4px}
+.admin-shell .admin-management-form:not(.admin-form-grid)>label input,
+.admin-shell .admin-management-form:not(.admin-form-grid)>label select,
+.admin-shell .admin-management-form:not(.admin-form-grid)>label textarea,
+.admin-shell .admin-management-form.admin-form-grid>label input,
+.admin-shell .admin-management-form.admin-form-grid>label select,
+.admin-shell .admin-management-form.admin-form-grid>label textarea{min-width:0}
+.admin-shell .admin-management-form.admin-form-grid>label.admin-form-wide .rich-text-editor-canvas{min-height:230px}
+.admin-shell .admin-management-form input:invalid:not(:placeholder-shown),
+.admin-shell .admin-management-form select:invalid{border-color:#d98d8d}
+.admin-shell .admin-management-form input:focus-visible,
+.admin-shell .admin-management-form select:focus-visible,
+.admin-shell .admin-management-form textarea:focus-visible{outline:0;border-color:#75a8c7;box-shadow:0 0 0 3px rgba(61,143,190,.13)}
+.admin-shell .admin-management-form input[aria-invalid="true"],
+.admin-shell .admin-management-form select[aria-invalid="true"],
+.admin-shell .admin-management-form textarea[aria-invalid="true"]{border-color:#d68b8b;box-shadow:0 0 0 2px rgba(214,139,139,.12)}
+.admin-shell.admin-theme-dark .admin-management-form input:invalid:not(:placeholder-shown),
+.admin-shell.admin-theme-dark .admin-management-form select:invalid,
+.admin-shell.admin-theme-dark .admin-management-form input[aria-invalid="true"],
+.admin-shell.admin-theme-dark .admin-management-form select[aria-invalid="true"],
+.admin-shell.admin-theme-dark .admin-management-form textarea[aria-invalid="true"]{border-color:#bd777b!important;box-shadow:0 0 0 2px rgba(189,119,123,.14)}
+.admin-shell.admin-theme-dark .admin-management-form input:focus-visible,
+.admin-shell.admin-theme-dark .admin-management-form select:focus-visible,
+.admin-shell.admin-theme-dark .admin-management-form textarea:focus-visible{border-color:#6ea6ca!important;box-shadow:0 0 0 3px rgba(110,166,202,.17)}
+@media(max-width:900px){
+  .admin-shell .admin-management-form:not(.admin-form-grid)>label,
+  .admin-shell .admin-management-form.admin-form-grid>label:not(.admin-form-wide){grid-template-columns:minmax(85px,110px) minmax(0,1fr)}
+}
+@media(max-width:760px){
+  .admin-shell .admin-management-form:not(.admin-form-grid)>label,
+  .admin-shell .admin-management-form.admin-form-grid>label:not(.admin-form-wide),
+  .admin-shell .admin-management-form.admin-form-grid>label.admin-form-wide{grid-template-columns:1fr;gap:7px}
+  .admin-shell .admin-management-form.admin-form-grid>label.admin-form-wide>.rich-text-editor,
+  .admin-shell .admin-management-form.admin-form-grid>label.admin-form-wide>textarea{grid-column:1}
+  .admin-shell .admin-management-form.admin-form-grid>label.admin-form-wide>.rich-text-editor{margin-top:0}
+}
