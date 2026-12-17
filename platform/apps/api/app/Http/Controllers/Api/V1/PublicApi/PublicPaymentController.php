@@ -6,13 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\FeeInvoice;
 use App\Models\PaymentTransaction;
 use App\Services\PaymentGatewayService;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use RuntimeException;
 
 class PublicPaymentController extends Controller
 {
@@ -59,8 +59,12 @@ class PublicPaymentController extends Controller
                 ],
             ]);
         } catch (\Throwable $exception) {
-            $transaction->forceFill(['status' => 'failed', 'gateway_response' => ['error' => 'Gateway initiation failed']])->save();
+            $transaction->forceFill([
+                'status' => 'failed',
+                'gateway_response' => ['error' => 'Gateway initiation failed'],
+            ])->save();
             report($exception);
+
             throw new HttpResponseException(response()->json([
                 'message' => 'The selected payment gateway is temporarily unavailable. Please contact the office or try another gateway.',
             ], 503));
