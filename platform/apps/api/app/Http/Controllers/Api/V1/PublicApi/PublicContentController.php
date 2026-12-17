@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\PublicApi;
 
 use App\Http\Controllers\Controller;
 use App\Models\ContentEntry;
+use App\Services\HtmlContentSanitizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -28,6 +29,18 @@ class PublicContentController extends Controller
             ->orderByDesc('published_at')
             ->limit(60)
             ->get(['id', 'content_type', 'locale', 'slug', 'title', 'excerpt', 'body', 'metadata', 'published_at']);
+
+        $entries->transform(function (ContentEntry $entry): ContentEntry {
+            $entry->body = HtmlContentSanitizer::clean($entry->body);
+            $metadata = $entry->metadata ?? [];
+            $photo = trim((string) ($metadata['photo_url'] ?? ''));
+            if ($photo !== '' && ! preg_match('~^(https?://|/(?!/))~i', $photo)) {
+                unset($metadata['photo_url']);
+            }
+            $entry->metadata = $metadata;
+
+            return $entry;
+        });
 
         return response()->json(['data' => $entries]);
     }

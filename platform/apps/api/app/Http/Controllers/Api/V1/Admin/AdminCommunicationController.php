@@ -15,7 +15,6 @@ use App\Services\HtmlContentSanitizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -263,7 +262,8 @@ class AdminCommunicationController extends Controller
     private function emailReady(): bool
     {
         $mailer = (string) config('mail.default', 'log');
-        return $mailer !== '' && $mailer !== 'log' && config('mail.mailers.'.$mailer.'.transport') !== 'log';
+        $transport = config('mail.mailers.'.$mailer.'.transport');
+        return $mailer !== '' && $mailer !== 'log' && filled($transport) && $transport !== 'log';
     }
 
     private function smsReady(): bool

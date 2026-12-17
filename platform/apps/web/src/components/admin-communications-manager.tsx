@@ -33,6 +33,7 @@ export default function AdminCommunicationsManager({locale}:{locale:Locale}) {
   const [busy,setBusy]=useState(false);
   const [loading,setLoading]=useState(true);
   const [lastResult,setLastResult]=useState<{reference:string;status:string;total_recipients:number;sent_count:number;failed_count:number}|null>(null);
+  const [recipientLimit,setRecipientLimit]=useState(250);
 
   const load=useCallback(async()=>{
     const [categoryResult,campaignResult]=await Promise.all([
@@ -42,7 +43,13 @@ export default function AdminCommunicationsManager({locale}:{locale:Locale}) {
     setCategories(categoryResult.data);
     setChannelStatus(categoryResult.channels);
     setCampaigns(campaignResult.data.data);
+    setRecipientLimit(categoryResult.limits.max_recipients_per_campaign);
     setCategory(current=>categoryResult.data.some(item=>item.code===current)?current:(categoryResult.data[0]?.code??""));
+    const available = [categoryResult.channels.email_ready ? "email" : "", categoryResult.channels.sms_ready ? "sms" : ""].filter(Boolean);
+    setChannels(current => {
+      const retained = current.filter(channel => available.includes(channel));
+      return retained.length ? retained : available;
+    });
   },[]);
 
   useEffect(()=>{
@@ -54,6 +61,9 @@ export default function AdminCommunicationsManager({locale}:{locale:Locale}) {
       if(!active)return;
       setCategories(categoryResult.data);setChannelStatus(categoryResult.channels);setCampaigns(campaignResult.data.data);
       setCategory(categoryResult.data[0]?.code??"");
+      setRecipientLimit(categoryResult.limits.max_recipients_per_campaign);
+      const available = [categoryResult.channels.email_ready ? "email" : "", categoryResult.channels.sms_ready ? "sms" : ""].filter(Boolean);
+      setChannels(available);
     }).catch(caught=>{if(active)setError(caught instanceof Error?caught.message:"Unable to load communication settings.");})
       .finally(()=>{if(active)setLoading(false)});
     return()=>{active=false};
@@ -136,7 +146,7 @@ export default function AdminCommunicationsManager({locale}:{locale:Locale}) {
           :"Enquiry, mediation and professional-applicant categories include only records with recorded privacy/contact consent. Review recipient counts before sending."}</p>
         <div className="admin-management-actions admin-form-wide">
           <button className="button" type="submit" disabled={busy||!channels.length||!category||!message.trim()||(!channelStatus?.email_ready&&!channelStatus?.sms_ready)}>{busy?(bn?"পাঠানো হচ্ছে…":"Sending…"):(bn?"নির্বাচিত category-তে পাঠান":"Send to selected category")} ↗</button>
-          <span className="communication-limit-note">{bn?"প্রতি campaign সর্বোচ্চ":"Maximum per campaign"} {250} {bn?"টি channel delivery":"channel deliveries"}</span>
+          <span className="communication-limit-note">{bn?"প্রতি campaign সর্বোচ্চ":"Maximum per campaign"} {recipientLimit} {bn?"টি channel delivery":"channel deliveries"}</span>
         </div>
       </form>
     </section>
