@@ -1380,3 +1380,53 @@ body{font-family:var(--sans);font-size:16px;line-height:1.65;color:var(--ink)}
 .organogram-children>.organogram-branch:first-child:after{content:"";position:absolute;top:0;left:50%;width:50%;border-top:1px solid #c8b58f}
 .organogram-children>.organogram-branch:last-child:after{content:"";position:absolute;top:0;right:50%;width:50%;border-top:1px solid #c8b58f}
 @media(max-width:760px){.organogram-root-list{justify-content:flex-start}.organogram-branch{min-width:190px}.organogram-children{gap:12px}}
+
+
+/* Admin communication campaigns */
+.communication-channel-status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px 22px;border-bottom:1px solid #edf0f4;background:#fbfcfd}
+.communication-channel-status>div{display:grid;gap:7px}
+.communication-channel-status small{color:#8493a3;font-size:10px}
+.communication-channel-picker{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:9px;padding:10px 12px;border:1px solid #dce3eb;border-radius:9px;background:#fff}
+.communication-channel-picker>span{grid-column:1/-1;color:#47748f;font-size:12px;font-weight:700}
+.communication-channel-option{display:flex!important;align-items:center;gap:8px!important;font-size:12px!important;color:#435a70!important}
+.communication-channel-option input{width:15px!important;min-height:15px!important;accent-color:#328dbc}
+.communication-recipient-counts{display:flex;align-items:center;gap:15px;flex-wrap:wrap;padding:8px 12px;border:1px solid #dce3eb;border-radius:9px;background:#f7fafc}
+.communication-recipient-counts>span{width:100%;color:#47748f;font-size:11px;font-weight:700}
+.communication-recipient-counts>div{display:flex;align-items:baseline;gap:5px}
+.communication-recipient-counts strong{color:#276f98;font-size:20px;font-weight:800}
+.communication-recipient-counts small{color:#7c8d9e;font-size:10px}
+.communication-consent-note{margin:0;padding:12px 14px;border-left:3px solid #b38a4c;background:#f8f5ee;color:#697a8c;font-size:11px;line-height:1.75}
+.communication-limit-note{align-self:center;color:#8493a3;font-size:10px}
+.communication-result{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;margin-bottom:20px;padding:17px 20px;border:1px solid #dbe6ee;border-radius:12px;background:#f6f9fc}
+.communication-result>div{display:grid;gap:5px}.communication-result span{color:#7f90a2;font-size:9px;text-transform:uppercase;letter-spacing:.08em}
+.communication-result strong{color:#273f59;font-size:14px;overflow-wrap:anywhere}
+.communication-status{display:inline-flex;padding:5px 8px;border-radius:999px;background:#eaf0f5;color:#49617a;font-size:10px;font-weight:800;text-transform:capitalize}
+.communication-status.status-sent{background:#e8f5ed;color:#28734a}
+.communication-status.status-partial{background:#fff4dc;color:#8c6728}
+.communication-status.status-failed{background:#fbe9e9;color:#a43d3d}
+.admin-security-status{display:grid;justify-items:start;gap:12px;padding:22px}
+.admin-security-status p{max-width:760px;margin:0;color:#697a8c;font-size:12px;line-height:1.8}
+.admin-security-codes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:18px 22px}
+.admin-security-codes code{padding:10px;border:1px solid #e0e7ef;border-radius:7px;background:#f7f9fc;color:#27415c;font:600 11px ui-monospace,SFMono-Regular,Menlo,monospace;text-align:center;overflow-wrap:anywhere}
+.admin-shell.admin-theme-dark .communication-channel-status{background:#17263a;border-color:#30445e}
+.admin-shell.admin-theme-dark .communication-channel-status small{color:#9aadc2}
+.admin-shell.admin-theme-dark .communication-channel-picker,
+.admin-shell.admin-theme-dark .communication-recipient-counts{background:#0d1929;border-color:#35475e}
+.admin-shell.admin-theme-dark .communication-channel-picker>span,
+.admin-shell.admin-theme-dark .communication-recipient-counts>span{color:#a9c4d7}
+.admin-shell.admin-theme-dark .communication-channel-option{color:#cedbea!important}
+.admin-shell.admin-theme-dark .communication-recipient-counts strong{color:#78c1e1}
+.admin-shell.admin-theme-dark .communication-recipient-counts small{color:#a4b3c5}
+.admin-shell.admin-theme-dark .communication-consent-note{background:#283044;border-color:#c09a65;color:#c4d0df}
+.admin-shell.admin-theme-dark .communication-limit-note{color:#9badc2}
+.admin-shell.admin-theme-dark .communication-result{background:#17263a;border-color:#34475f}
+.admin-shell.admin-theme-dark .communication-result span{color:#98abc1}
+.admin-shell.admin-theme-dark .communication-result strong{color:#e1eaf5}
+.admin-shell.admin-theme-dark .communication-status{background:#243951;color:#c6d6e7}
+.admin-shell.admin-theme-dark .communication-status.status-sent{background:#1e4937;color:#a6e6c1}
+.admin-shell.admin-theme-dark .communication-status.status-partial{background:#493c23;color:#f0d49b}
+.admin-shell.admin-theme-dark .communication-status.status-failed{background:#4a292e;color:#ffc0c5}
+.admin-shell.admin-theme-dark .admin-security-status p{color:#a9b9cc}
+.admin-shell.admin-theme-dark .admin-security-codes code{background:#20334a;border-color:#3d536c;color:#d6e3f1}
+@media(max-width:760px){.communication-result{grid-template-columns:1fr 1fr}.communication-result>div:first-child{grid-column:1/-1}}
+@media(max-width:520px){.communication-channel-status{grid-template-columns:1fr}.admin-security-codes{grid-template-columns:1fr}}

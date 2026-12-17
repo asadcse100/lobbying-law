@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import type { Locale } from "@/lib/locale";
 import { apiRequest } from "@/lib/api-client";
 
-type Section = "dashboard" | "intake" | "applications" | "payments" | "cases" | "partners" | "cms" | "users" | "settings" | "profile" | "security";
+type Section = "dashboard" | "intake" | "applications" | "payments" | "cases" | "partners" | "cms" | "users" | "settings" | "profile" | "security" | "communications";
 type AdminTheme = "light" | "dark";
 const ADMIN_THEME_EVENT = "llca-admin-theme-change";
 
@@ -48,6 +48,7 @@ const groups = [
   { name: "ADMINISTRATION", bn: "প্রশাসন", items: [
     ["users", "/admin/users", "♙", "Users & roles", "ইউজার ও রোল", "users.view"],
     ["settings", "/admin/settings", "⚙", "Settings", "সেটিংস", "settings.general.manage"],
+    ["communications", "/admin/communications", "✉", "Communications", "যোগাযোগ", "communications.manage"],
   ] },
 ] as const;
 
@@ -91,6 +92,7 @@ const titles: Record<Section, [string, string]> = {
   settings: ["Platform settings", "প্ল্যাটফর্ম সেটিংস"],
   profile: ["Profile & settings", "প্রোফাইল ও সেটিংস"],
   security: ["Security & MFA", "নিরাপত্তা ও MFA"],
+  communications: ["Email & SMS communications", "Email ও SMS যোগাযোগ"],
 };
 
 export default function AdminWorkspaceShell({ locale, active, children }: { locale: Locale; active: Section; children: ReactNode }) {
