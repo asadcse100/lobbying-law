@@ -1,5 +1,6 @@
 "use client";
 import {useCallback,useEffect,useState,type FormEvent} from "react";import type {Locale} from "@/lib/locale";import {apiRequest} from "@/lib/api-client";
+import AdminPaymentGatewaySettings from "@/components/admin-payment-gateway-settings";
 type Groups=Record<string,Record<string,{value:unknown;is_public:boolean}>>;type SettingsResponse={data:Groups;meta:{groups:string[];permissions:string[]}};
 const F=[["general","site.name","Site name"],["general","site.tagline","Tagline"],["general","site.default_locale","Default language"],["general","site.enabled_locales","Enabled languages"],["contact","company.address","Office address"],["contact","company.email","Contact email"],["contact","company.phone","Phone"],["branding","brand.logo_url","Logo path"],["branding","brand.primary_colour","Primary colour"],["branding","brand.accent_colour","Accent colour"],["seo","seo.default_title","Default SEO title"],["seo","seo.default_description","Default SEO description"],["notifications","notifications.enquiry_email","Enquiry notification email"]] as const;
 export default function AdminSettingsManager({locale}:{locale:Locale}){

@@ -1,26 +1,26 @@
 <?php
 
-use App\Http\Controllers\Api\V1\Admin\AdminCaseController;
-use App\Http\Controllers\Api\V1\Admin\AdminDashboardController;
-use App\Http\Controllers\Api\V1\Admin\AdminIntakeController;
-use App\Http\Controllers\Api\V1\Admin\AdminUserController;
-use App\Http\Controllers\Api\V1\Admin\AdminSettingsController;
-use App\Http\Controllers\Api\V1\Admin\AdminContentController;
-use App\Http\Controllers\Api\V1\Admin\AdminPartnerController;
-use App\Http\Controllers\Api\V1\Admin\AdminProfessionalApplicationController;
-use App\Http\Controllers\Api\V1\Admin\AdminPaymentController;
-use App\Http\Controllers\Api\V1\AuthController;
-use App\Http\Controllers\Api\V1\Portal\PortalCaseController;
-use App\Http\Controllers\Api\V1\Portal\PortalInvitationController;
-use App\Http\Controllers\Api\V1\Portal\PartnerPortalController;
-use App\Http\Controllers\Api\V1\Portal\ClientDocumentController;
-use App\Http\Controllers\Api\V1\PublicApi\StoreAdrRequestController;
-use App\Http\Controllers\Api\V1\PublicApi\StoreEnquiryController;
-use App\Http\Controllers\Api\V1\PublicApi\StoreFeeQuoteRequestController;
-use App\Http\Controllers\Api\V1\PublicApi\PublicContentController;
-use App\Http\Controllers\Api\V1\PublicApi\StoreProfessionalApplicationController;
-use App\Http\Controllers\Api\V1\PublicApi\PublicPaymentController;
-use Illuminate\Support\Facades\Route;
+use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminCaseController;
+use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminDashboardController;
+use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminIntakeController;
+use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminUserController;
+use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminSettingsController;
+use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminContentController;
+use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminPartnerController;
+use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminProfessionalApplicationController;
+use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminPaymentController;
+use App\\Http\\Controllers\\Api\\V1\\AuthController;
+use App\\Http\\Controllers\\Api\\V1\\Portal\\PortalCaseController;
+use App\\Http\\Controllers\\Api\\V1\\Portal\\PortalInvitationController;
+use App\\Http\\Controllers\\Api\\V1\\Portal\\PartnerPortalController;
+use App\\Http\\Controllers\\Api\\V1\\Portal\\ClientDocumentController;
+use App\\Http\\Controllers\\Api\\V1\\PublicApi\\StoreAdrRequestController;
+use App\\Http\\Controllers\\Api\\V1\\PublicApi\\StoreEnquiryController;
+use App\\Http\\Controllers\\Api\\V1\\PublicApi\\StoreFeeQuoteRequestController;
+use App\\Http\\Controllers\\Api\\V1\\PublicApi\\PublicContentController;
+use App\\Http\\Controllers\\Api\\V1\\PublicApi\\StoreProfessionalApplicationController;
+use App\\Http\\Controllers\\Api\\V1\\PublicApi\\PublicPaymentController;
+use Illuminate\\Support\\Facades\\Route;
 
 Route::prefix('v1')->group(function (): void {
     Route::prefix('public')->middleware('throttle:10,1')->group(function (): void {
@@ -33,6 +33,7 @@ Route::prefix('v1')->group(function (): void {
     });
 
     Route::prefix('public/payments')->group(function (): void {
+        Route::get('/providers', [PublicPaymentController::class, 'providers'])->middleware('throttle:30,1');
         Route::get('/{reference}', [PublicPaymentController::class, 'status'])->where('reference', '[A-Za-z0-9-]+')->middleware('throttle:30,1');
         Route::post('/aamarpay/success', [PublicPaymentController::class, 'aamarpaySuccess'])->middleware('throttle:30,1');
         Route::post('/aamarpay/fail', [PublicPaymentController::class, 'aamarpayFail'])->middleware('throttle:30,1');
@@ -63,6 +64,9 @@ Route::prefix('v1')->group(function (): void {
             Route::patch('/users/{user}', [AdminUserController::class, 'update'])->middleware(['permission:users.manage', 'permission:roles.assign']);
             Route::get('/settings', [AdminSettingsController::class, 'index']);
             Route::patch('/settings', [AdminSettingsController::class, 'update']);
+            Route::get('/settings/payment-gateways', [AdminSettingsController::class, 'paymentGateways'])->middleware('permission:settings.integrations.manage');
+            Route::put('/settings/payment-gateways/{provider}', [AdminSettingsController::class, 'updatePaymentGateway'])->middleware('permission:settings.integrations.manage');
+
             Route::get('/cms/entries', [AdminContentController::class, 'index']);
             Route::post('/cms/entries', [AdminContentController::class, 'store']);
             Route::patch('/cms/entries/{entry}', [AdminContentController::class, 'update']);

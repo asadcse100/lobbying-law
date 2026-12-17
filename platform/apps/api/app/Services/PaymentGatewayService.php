@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\FeeInvoice;
+use App\Models\PaymentGatewayConfig;
 use App\Models\PaymentTransaction;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -10,6 +11,12 @@ use RuntimeException;
 
 class PaymentGatewayService
 {
+    private const REQUIRED_CREDENTIALS = [
+        'aamarpay' => ['store_id', 'signature_key'],
+        'sslcommerz' => ['store_id', 'store_passwd'],
+        'bkash' => ['username', 'password', 'app_key', 'app_secret'],
+    ];
+
     public function initiate(PaymentTransaction $transaction, FeeInvoice $invoice): array
     {
         return match ($transaction->provider) {
@@ -20,10 +27,41 @@ class PaymentGatewayService
         };
     }
 
+    public function enabledProviders(): array
+    {
+        $labels = ['aamarpay' => 'aamarPay', 'sslcommerz' => 'SSLCOMMERZ', 'bkash' => 'bKash'];
+        $available = [];
+
+        foreach (PaymentGatewayConfig::PROVIDERS as $provider) {
+            $record = PaymentGatewayConfig::query()->where('provider', $provider)->first();
+            if ($record && ! $record->is_enabled) {
+                continue;
+            }
+
+            $config = $this->gatewayConfig($provider);
+            $missing = array_filter(
+                self::REQUIRED_CREDENTIALS[$provider],
+                fn (string $key): bool => blank($config[$key] ?? null)
+            );
+
+            if ($missing !== []) {
+                continue;
+            }
+
+            $available[] = [
+                'provider' => $provider,
+                'label' => $labels[$provider],
+                'mode' => $record?->mode ?? (str_contains(strtolower((string) ($config['base_url'] ?? '')), 'sandbox') ? 'sandbox' : 'live'),
+            ];
+        }
+
+        return $available;
+    }
+
     public function verifyAamarPay(PaymentTransaction $transaction): array
     {
-        $config = config('services.aamarpay');
-        $this->requireCredentials($config, ['store_id', 'signature_key']);
+        $config = $this->gatewayConfig('aamarpay');
+        $this->requireCredentials($config, self::REQUIRED_CREDENTIALS['aamarpay']);
 
         $response = Http::timeout(25)->get(rtrim($config['base_url'], '/').'/api/v1/trxcheck/request.php', [
             'request_id' => $transaction->reference,
@@ -57,8 +95,8 @@ class PaymentGatewayService
 
     public function verifySslCommerz(PaymentTransaction $transaction, string $validationId): array
     {
-        $config = config('services.sslcommerz');
-        $this->requireCredentials($config, ['store_id', 'store_passwd']);
+        $config = $this->gatewayConfig('sslcommerz');
+        $this->requireCredentials($config, self::REQUIRED_CREDENTIALS['sslcommerz']);
 
         $response = Http::timeout(25)->get(rtrim($config['base_url'], '/').'/validator/api/validationserverAPI.php', [
             'val_id' => $validationId,
@@ -96,8 +134,8 @@ class PaymentGatewayService
             throw new RuntimeException('bKash payment identifier did not match this transaction.');
         }
 
-        $config = config('services.bkash');
-        $this->requireCredentials($config, ['username', 'password', 'app_key', 'app_secret']);
+        $config = $this->gatewayConfig('bkash');
+        $this->requireCredentials($config, self::REQUIRED_CREDENTIALS['bkash']);
 
         $response = Http::withHeaders([
             'Authorization' => $this->bkashToken(),
@@ -128,8 +166,8 @@ class PaymentGatewayService
 
     private function initiateAamarPay(PaymentTransaction $transaction, FeeInvoice $invoice): array
     {
-        $config = config('services.aamarpay');
-        $this->requireCredentials($config, ['store_id', 'signature_key']);
+        $config = $this->gatewayConfig('aamarpay', true);
+        $this->requireCredentials($config, self::REQUIRED_CREDENTIALS['aamarpay']);
         $base = rtrim($config['base_url'], '/');
 
         $response = Http::asJson()->timeout(30)->post($base.'/jsonpost.php', [
@@ -164,8 +202,8 @@ class PaymentGatewayService
 
     private function initiateSslCommerz(PaymentTransaction $transaction, FeeInvoice $invoice): array
     {
-        $config = config('services.sslcommerz');
-        $this->requireCredentials($config, ['store_id', 'store_passwd']);
+        $config = $this->gatewayConfig('sslcommerz', true);
+        $this->requireCredentials($config, self::REQUIRED_CREDENTIALS['sslcommerz']);
         $base = rtrim($config['base_url'], '/');
 
         $response = Http::asForm()->timeout(30)->post($base.'/gwprocess/v4/api.php', [
@@ -206,8 +244,8 @@ class PaymentGatewayService
 
     private function initiateBkash(PaymentTransaction $transaction, FeeInvoice $invoice): array
     {
-        $config = config('services.bkash');
-        $this->requireCredentials($config, ['username', 'password', 'app_key', 'app_secret']);
+        $config = $this->gatewayConfig('bkash', true);
+        $this->requireCredentials($config, self::REQUIRED_CREDENTIALS['bkash']);
 
         $response = Http::withHeaders([
             'Authorization' => $this->bkashToken(),
@@ -241,8 +279,11 @@ class PaymentGatewayService
 
     private function bkashToken(): string
     {
-        $config = config('services.bkash');
-        $cacheKey = 'payment.bkash.token.'.sha1((string) $config['username']);
+        $config = $this->gatewayConfig('bkash');
+        $this->requireCredentials($config, self::REQUIRED_CREDENTIALS['bkash']);
+        $cacheKey = 'payment.bkash.token.'.sha1(
+            (string) $config['username'].'|'.(string) $config['app_key'].'|'.(string) $config['base_url']
+        );
 
         return Cache::remember($cacheKey, now()->addMinutes(50), function () use ($config): string {
             $response = Http::withHeaders([
@@ -262,6 +303,26 @@ class PaymentGatewayService
 
             return $token;
         });
+    }
+
+    private function gatewayConfig(string $provider, bool $requireEnabled = false): array
+    {
+        $config = (array) config('services.'.$provider, []);
+        $record = PaymentGatewayConfig::query()->where('provider', $provider)->first();
+
+        if (! $record) {
+            return $config;
+        }
+
+        if ($requireEnabled && ! $record->is_enabled) {
+            throw new RuntimeException('This payment gateway is disabled by the administrator.');
+        }
+
+        return array_replace(
+            $config,
+            is_array($record->credentials) ? $record->credentials : [],
+            ['base_url' => $record->baseUrl()]
+        );
     }
 
     private function requireCredentials(array $config, array $keys): void

@@ -16,6 +16,11 @@ use Illuminate\Validation\Rule;
 
 class PublicPaymentController extends Controller
 {
+    public function providers(PaymentGatewayService $gateway): JsonResponse
+    {
+        return response()->json(['data' => ['providers' => $gateway->enabledProviders()]]);
+    }
+
     public function checkout(Request $request, PaymentGatewayService $gateway): JsonResponse
     {
         $data = $request->validate([
@@ -23,6 +28,9 @@ class PublicPaymentController extends Controller
             'provider' => ['required', Rule::in(['aamarpay', 'sslcommerz', 'bkash'])],
             'locale' => ['required', Rule::in(['en', 'bn'])],
         ]);
+
+        $enabledProviders = collect($gateway->enabledProviders())->pluck('provider')->all();
+        abort_unless(in_array($data['provider'], $enabledProviders, true), 422, 'This payment gateway is not currently available.');
 
         $transaction = DB::transaction(function () use ($data): PaymentTransaction {
             $invoice = FeeInvoice::query()

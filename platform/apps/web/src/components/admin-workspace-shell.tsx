@@ -47,6 +47,7 @@ const submenus: Partial<Record<Section, { href: string; en: string; bn: string; 
     { href: "/admin/settings#settings-branding", en: "Branding", bn: "ব্র্যান্ডিং", permission: "settings.general.manage" },
     { href: "/admin/settings#settings-seo", en: "SEO", bn: "SEO", permission: "settings.general.manage" },
     { href: "/admin/settings#settings-integrations", en: "Integrations", bn: "ইন্টিগ্রেশন", permission: "settings.integrations.manage" },
+    { href: "/admin/settings#settings-payment-gateways", en: "Payment Gateways", bn: "পেমেন্ট গেটওয়ে", permission: "settings.integrations.manage" },
   ],
 };
 const titles: Record<Section, [string, string]> = {
