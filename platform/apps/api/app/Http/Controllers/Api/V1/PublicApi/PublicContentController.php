@@ -1,12 +1,12 @@
 <?php
 
-namespace App\\Http\\Controllers\\Api\\V1\\PublicApi;
+namespace App\Http\Controllers\Api\V1\PublicApi;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\ContentEntry;
-use Illuminate\\Http\\JsonResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Validation\\Rule;
+use App\Http\Controllers\Controller;
+use App\Models\ContentEntry;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class PublicContentController extends Controller
 {

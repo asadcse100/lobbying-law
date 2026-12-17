@@ -1,29 +1,32 @@
 <?php
 
-use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminCaseController;
-use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminDashboardController;
-use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminIntakeController;
-use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminUserController;
-use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminSettingsController;
-use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminContentController;
-use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminPartnerController;
-use App\\Http\\Controllers\\Api\\V1\\AuthController;
-use App\\Http\\Controllers\\Api\\V1\\Portal\\PortalCaseController;
-use App\\Http\\Controllers\\Api\\V1\\Portal\\PortalInvitationController;
-use App\\Http\\Controllers\\Api\\V1\\Portal\\PartnerPortalController;
-use App\\Http\\Controllers\\Api\\V1\\Portal\\ClientDocumentController;
-use App\\Http\\Controllers\\Api\\V1\\PublicApi\\StoreAdrRequestController;
-use App\\Http\\Controllers\\Api\\V1\\PublicApi\\StoreEnquiryController;
-use App\\Http\\Controllers\\Api\\V1\\PublicApi\\StoreFeeQuoteRequestController;
-use App\\Http\\Controllers\\Api\\V1\\PublicApi\\PublicContentController;
-use Illuminate\\Support\\Facades\\Route;
+use App\Http\Controllers\Api\V1\Admin\AdminCaseController;
+use App\Http\Controllers\Api\V1\Admin\AdminDashboardController;
+use App\Http\Controllers\Api\V1\Admin\AdminIntakeController;
+use App\Http\Controllers\Api\V1\Admin\AdminUserController;
+use App\Http\Controllers\Api\V1\Admin\AdminSettingsController;
+use App\Http\Controllers\Api\V1\Admin\AdminContentController;
+use App\Http\Controllers\Api\V1\Admin\AdminPartnerController;
+use App\Http\Controllers\Api\V1\Admin\AdminProfessionalApplicationController;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\Portal\PortalCaseController;
+use App\Http\Controllers\Api\V1\Portal\PortalInvitationController;
+use App\Http\Controllers\Api\V1\Portal\PartnerPortalController;
+use App\Http\Controllers\Api\V1\Portal\ClientDocumentController;
+use App\Http\Controllers\Api\V1\PublicApi\StoreAdrRequestController;
+use App\Http\Controllers\Api\V1\PublicApi\StoreEnquiryController;
+use App\Http\Controllers\Api\V1\PublicApi\StoreFeeQuoteRequestController;
+use App\Http\Controllers\Api\V1\PublicApi\PublicContentController;
+use App\Http\Controllers\Api\V1\PublicApi\StoreProfessionalApplicationController;
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
     Route::prefix('public')->middleware('throttle:10,1')->group(function (): void {
-        Route::get('/content', [PublicContentController::class, 'index'])->withoutMiddleware('throttle:10,1');
+        Route::get('/content', [PublicContentController::class, 'index']);
         Route::post('/enquiries', StoreEnquiryController::class);
         Route::post('/fee-quote-requests', StoreFeeQuoteRequestController::class);
         Route::post('/adr-requests', StoreAdrRequestController::class);
+        Route::post('/professional-applications', StoreProfessionalApplicationController::class);
     });
 
     Route::prefix('portal/invitations')->middleware('throttle:5,1')->group(function (): void {
@@ -54,6 +57,9 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/partners', [AdminPartnerController::class, 'store'])->middleware('permission:partners.manage');
             Route::post('/cases/{case}/partner-assignments', [AdminPartnerController::class, 'assign'])->middleware(['permission:cases.view', 'permission:partners.manage']);
             Route::delete('/cases/{case}/partner-assignments/{assignment}', [AdminPartnerController::class, 'revoke'])->middleware(['permission:cases.view', 'permission:partners.manage']);
+
+            Route::get('/professional-applications', [AdminProfessionalApplicationController::class, 'index'])->middleware('permission:intake.view');
+            Route::patch('/professional-applications/{application}/status', [AdminProfessionalApplicationController::class, 'updateStatus'])->middleware(['permission:intake.view', 'permission:intake.manage']);
 
             Route::prefix('intake')->middleware('permission:intake.view')->group(function (): void {
                 Route::get('/adr-requests', [AdminIntakeController::class, 'adrRequests']);
