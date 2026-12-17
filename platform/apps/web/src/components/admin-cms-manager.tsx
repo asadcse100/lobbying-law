@@ -1,20 +1,119 @@
 "use client";
-import {useCallback,useEffect,useState,type FormEvent} from "react";import type {Locale} from "@/lib/locale";import {apiRequest} from "@/lib/api-client";
-type Entry={id:number;content_type:string;locale:string;slug:string;title:string;excerpt:string|null;body:string|null;status:string;seo_title:string|null;seo_description:string|null};
-const empty={content_type:"page",locale:"en",slug:"",title:"",excerpt:"",body:"",status:"draft",seo_title:"",seo_description:""};
-export default function AdminCmsManager({locale,initialType=""}:{locale:Locale;initialType?:string}){
- const bn=locale==="bn";const [items,setItems]=useState<Entry[]>([]),[type,setType]=useState(initialType),[form,setForm]=useState({...empty}),[editing,setEditing]=useState<number|null>(null),[error,setError]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
- const load=useCallback(async()=>{const r=await apiRequest<{data:{data:Entry[]}}>("/api/v1/admin/cms/entries"+(type?"?type="+type:""));setItems(r.data.data);},[type]);useEffect(()=>{let active=true;void apiRequest<{data:{data:Entry[]}}>("/api/v1/admin/cms/entries"+(type?"?type="+type:"")).then(r=>{if(active)setItems(r.data.data);}).catch(e=>{if(active)setError(e instanceof Error?e.message:"Could not load CMS.");});return()=>{active=false;};},[type]);
- const set=(k:keyof typeof empty,v:string)=>setForm(p=>({...p,[k]:v}));
- function edit(i:Entry){setEditing(i.id);setForm({content_type:i.content_type,locale:i.locale,slug:i.slug,title:i.title,excerpt:i.excerpt??"",body:i.body??"",status:i.status,seo_title:i.seo_title??"",seo_description:i.seo_description??""});}
- async function save(e:FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError("");try{await apiRequest(editing?"/api/v1/admin/cms/entries/"+editing:"/api/v1/admin/cms/entries",{method:editing?"PATCH":"POST",csrf:true,body:form});setNotice("Content saved.");setEditing(null);setForm({...empty});await load();}catch(x){setError(x instanceof Error?x.message:"Could not save content.");}finally{setBusy(false);}}
- async function del(i:Entry){if(!window.confirm("Delete this content entry?"))return;setBusy(true);try{await apiRequest("/api/v1/admin/cms/entries/"+i.id,{method:"DELETE",csrf:true});await load();}catch(x){setError(x instanceof Error?x.message:"Could not delete entry.");}finally{setBusy(false);}}
- return <div className="admin-management-page"><div className="dashboard-top"><div><span className="section-index">WEBSITE / CONTENT MANAGEMENT</span><h2>{bn?"CMS ও কনটেন্ট":"CMS & content"}</h2><p>{bn?"দ্বিভাষিক পেজ, ইনসাইট, FAQ ও announcement পরিচালনা করুন।":"Manage bilingual pages, insights, FAQs and announcements."}</p></div></div>{error&&<p className="form-error">{error}</p>}{notice&&<p className="form-success">{notice}</p>}
- <section className="admin-management-card"><div className="admin-management-heading"><h3>{editing?"Edit content":"Create content"}</h3></div><form className="admin-management-form" onSubmit={save}>
- <label>Type<select value={form.content_type} onChange={e=>set("content_type",e.target.value)}><option value="page">Page</option><option value="insight">Insight / article</option><option value="faq">FAQ</option><option value="announcement">Announcement</option></select></label><label>Language<select value={form.locale} onChange={e=>set("locale",e.target.value)}><option value="en">English</option><option value="bn">বাংলা</option></select></label>
- <label>Title<input required value={form.title} onChange={e=>set("title",e.target.value)}/></label><label>Slug<input value={form.slug} onChange={e=>set("slug",e.target.value)}/></label><label>Excerpt<textarea value={form.excerpt} onChange={e=>set("excerpt",e.target.value)}/></label><label>Content<textarea rows={8} value={form.body} onChange={e=>set("body",e.target.value)}/></label><label>SEO title<input value={form.seo_title} onChange={e=>set("seo_title",e.target.value)}/></label><label>SEO description<textarea value={form.seo_description} onChange={e=>set("seo_description",e.target.value)}/></label><label>Status<select value={form.status} onChange={e=>set("status",e.target.value)}><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>
- <div className="admin-management-actions"><button className="button" disabled={busy}>{busy?"Saving…":editing?"Update":"Create"}</button>{editing&&<button type="button" className="button button-outline" onClick={()=>{setEditing(null);setForm({...empty});}}>Cancel</button>}</div></form>
- <p className="admin-management-note">{bn?"এখানে CMS entry সংরক্ষণ/প্রকাশ করা যাবে। বিদ্যমান fixed pages-এ renderer ও route mapping যোগ না হওয়া পর্যন্ত সেগুলো স্বয়ংক্রিয়ভাবে প্রতিস্থাপিত হবে না।":"CMS entries can be drafted and published here. Existing fixed pages will not be replaced until their public renderers are mapped to CMS records."}</p>
- </section><section id="cms-content-library" className="admin-management-card"><div className="admin-management-heading admin-management-heading-row"><h3>Content library</h3><select value={type} onChange={e=>setType(e.target.value)}><option value="">All types</option><option value="page">Pages</option><option value="insight">Insights</option><option value="faq">FAQs</option><option value="announcement">Announcements</option></select></div><div className="admin-management-table-wrap"><table className="admin-management-table"><thead><tr><th>Title</th><th>Type</th><th>Locale</th><th>Status</th><th>Actions</th></tr></thead><tbody>{items.map(i=><tr key={i.id}><td><strong>{i.title}</strong><small>/{i.slug}</small></td><td>{i.content_type}</td><td>{i.locale}</td><td>{i.status}</td><td><button className="button button-outline button-small" onClick={()=>edit(i)}>Edit</button> <button className="button button-outline button-small danger" onClick={()=>void del(i)}>Delete</button></td></tr>)}</tbody></table></div></section>
- </div>;
+
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import type { Locale } from "@/lib/locale";
+import { apiRequest } from "@/lib/api-client";
+
+type Entry = {
+  id: number; content_type: string; locale: string; slug: string; title: string;
+  excerpt: string | null; body: string | null; status: string; seo_title: string | null;
+  seo_description: string | null; metadata: Record<string, unknown> | null;
+};
+const types = [
+  ["page", "Page"], ["insight", "Insight / article"], ["faq", "FAQ"], ["announcement", "Announcement"],
+  ["specialist_capability", "Specialist capability"], ["panel_member", "Conciliation panel member"],
+  ["board_member", "Board profile"], ["team_member", "Team profile"], ["mission_value", "Mission / Vision / Core Value"],
+] as const;
+const empty = {
+  content_type: "page", locale: "en", slug: "", title: "", excerpt: "", body: "",
+  status: "draft", seo_title: "", seo_description: "", metadata: "{}",
+};
+
+export default function AdminCmsManager({ locale, initialType = "" }: { locale: Locale; initialType?: string }) {
+  const bn = locale === "bn";
+  const [items, setItems] = useState<Entry[]>([]);
+  const [type, setType] = useState(initialType);
+  const [form, setForm] = useState({ ...empty });
+  const [editing, setEditing] = useState<number | null>(null);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    const query = type ? "?type=" + encodeURIComponent(type) : "";
+    const result = await apiRequest<{ data: { data: Entry[] } }>("/api/v1/admin/cms/entries" + query);
+    setItems(result.data.data);
+  }, [type]);
+
+  useEffect(() => {
+    let active = true;
+    const query = type ? "?type=" + encodeURIComponent(type) : "";
+    apiRequest<{ data: { data: Entry[] } }>("/api/v1/admin/cms/entries" + query)
+      .then((result) => { if (active) setItems(result.data.data); })
+      .catch((caught) => { if (active) setError(caught instanceof Error ? caught.message : "Could not load CMS."); });
+    return () => { active = false; };
+  }, [type]);
+
+  function set<K extends keyof typeof empty>(key: K, value: string) {
+    setForm((previous) => ({ ...previous, [key]: value }));
+  }
+
+  function edit(entry: Entry) {
+    setEditing(entry.id);
+    setForm({
+      content_type: entry.content_type, locale: entry.locale, slug: entry.slug, title: entry.title,
+      excerpt: entry.excerpt ?? "", body: entry.body ?? "", status: entry.status,
+      seo_title: entry.seo_title ?? "", seo_description: entry.seo_description ?? "",
+      metadata: JSON.stringify(entry.metadata ?? {}, null, 2),
+    });
+  }
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const metadata = JSON.parse(form.metadata || "{}") as Record<string, unknown>;
+      if (!metadata || Array.isArray(metadata) || typeof metadata !== "object") throw new Error("Metadata must be a JSON object.");
+      const payload = { ...form, metadata };
+      delete (payload as Partial<typeof payload>).metadata;
+      const requestBody = { ...payload, metadata };
+      await apiRequest(editing ? "/api/v1/admin/cms/entries/" + editing : "/api/v1/admin/cms/entries", {
+        method: editing ? "PATCH" : "POST", csrf: true, body: requestBody,
+      });
+      setNotice(bn ? "কনটেন্ট সংরক্ষণ হয়েছে।" : "Content saved.");
+      setEditing(null); setForm({ ...empty }); await load();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not save content.");
+    } finally { setBusy(false); }
+  }
+
+  async function remove(entry: Entry) {
+    if (!window.confirm("Delete this content entry?")) return;
+    setBusy(true); setError("");
+    try {
+      await apiRequest("/api/v1/admin/cms/entries/" + entry.id, { method: "DELETE", csrf: true });
+      await load();
+    } catch (caught) { setError(caught instanceof Error ? caught.message : "Could not delete entry."); }
+    finally { setBusy(false); }
+  }
+
+  return <div className="admin-management-page">
+    <div className="dashboard-top"><div><span className="section-index">WEBSITE / CONTENT MANAGEMENT</span><h2>{bn ? "CMS ও কনটেন্ট" : "CMS & content"}</h2><p>{bn ? "দ্বিভাষিক পেজ, ইনসাইট, Conciliation Panel, Specialist Capabilities এবং team profile পরিচালনা করুন।" : "Manage bilingual pages, insights, Conciliation Panel, Specialist Capabilities and people profiles."}</p></div></div>
+    {error && <p className="form-error" role="alert">{error}</p>}
+    {notice && <p className="form-success" role="status">{notice}</p>}
+    <section className="admin-management-card">
+      <div className="admin-management-heading"><h3>{editing ? "Edit content" : "Create content"}</h3></div>
+      <form className="admin-management-form" onSubmit={save}>
+        <label>Content type<select value={form.content_type} onChange={(event) => set("content_type", event.target.value)}>{types.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+        <label>Language<select value={form.locale} onChange={(event) => set("locale", event.target.value)}><option value="en">English</option><option value="bn">বাংলা</option></select></label>
+        <label>Title<input required minLength={2} maxLength={220} value={form.title} onChange={(event) => set("title", event.target.value)} /></label>
+        <label>Slug<input maxLength={160} value={form.slug} onChange={(event) => set("slug", event.target.value)} /></label>
+        <label>Short description / excerpt<textarea maxLength={500} value={form.excerpt} onChange={(event) => set("excerpt", event.target.value)} /></label>
+        <label>Published content<textarea rows={8} maxLength={50000} value={form.body} onChange={(event) => set("body", event.target.value)} /></label>
+        <label>Metadata (JSON object)<textarea rows={4} value={form.metadata} onChange={(event) => set("metadata", event.target.value)} placeholder='{"category":"Commercial mediation","expertise":["Banking","Corporate"]}' /></label>
+        <label>SEO title<input maxLength={220} value={form.seo_title} onChange={(event) => set("seo_title", event.target.value)} /></label>
+        <label>SEO description<textarea maxLength={320} value={form.seo_description} onChange={(event) => set("seo_description", event.target.value)} /></label>
+        <label>Status<select value={form.status} onChange={(event) => set("status", event.target.value)}><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>
+        <div className="admin-management-actions"><button className="button" disabled={busy}>{busy ? "Saving…" : editing ? "Update" : "Create"}</button>{editing && <button type="button" className="button button-outline" onClick={() => { setEditing(null); setForm({ ...empty }); }}>Cancel</button>}</div>
+      </form>
+      <p className="admin-management-note">Publishing a record makes it available on the matching public page for the selected language. Keep drafts unpublished until approved.</p>
+    </section>
+    <section id="cms-content-library" className="admin-management-card">
+      <div className="admin-management-heading admin-management-heading-row"><h3>Content library</h3><select value={type} onChange={(event) => setType(event.target.value)}><option value="">All types</option>{types.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
+      <div className="admin-management-table-wrap"><table className="admin-management-table"><thead><tr><th>Title</th><th>Type</th><th>Locale</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+        {items.map((entry) => <tr key={entry.id}><td><strong>{entry.title}</strong><small>/{entry.slug}</small></td><td>{entry.content_type}</td><td>{entry.locale}</td><td>{entry.status}</td><td><button type="button" className="button button-outline button-small" onClick={() => edit(entry)}>Edit</button> <button type="button" className="button button-outline button-small danger" onClick={() => void remove(entry)}>Delete</button></td></tr>)}
+        {items.length === 0 && <tr><td colSpan={5}>No entries found for this filter.</td></tr>}
+      </tbody></table></div>
+    </section>
+  </div>;
 }

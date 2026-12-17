@@ -1,24 +1,26 @@
 <?php
 
-use App\Http\Controllers\Api\V1\Admin\AdminCaseController;
-use App\Http\Controllers\Api\V1\Admin\AdminDashboardController;
-use App\Http\Controllers\Api\V1\Admin\AdminIntakeController;
-use App\Http\Controllers\Api\V1\Admin\AdminUserController;
-use App\Http\Controllers\Api\V1\Admin\AdminSettingsController;
-use App\Http\Controllers\Api\V1\Admin\AdminContentController;
-use App\Http\Controllers\Api\V1\Admin\AdminPartnerController;
-use App\Http\Controllers\Api\V1\AuthController;
-use App\Http\Controllers\Api\V1\Portal\PortalCaseController;
-use App\Http\Controllers\Api\V1\Portal\PortalInvitationController;
-use App\Http\Controllers\Api\V1\Portal\PartnerPortalController;
-use App\Http\Controllers\Api\V1\Portal\ClientDocumentController;
-use App\Http\Controllers\Api\V1\PublicApi\StoreAdrRequestController;
-use App\Http\Controllers\Api\V1\PublicApi\StoreEnquiryController;
-use App\Http\Controllers\Api\V1\PublicApi\StoreFeeQuoteRequestController;
-use Illuminate\Support\Facades\Route;
+use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminCaseController;
+use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminDashboardController;
+use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminIntakeController;
+use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminUserController;
+use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminSettingsController;
+use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminContentController;
+use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminPartnerController;
+use App\\Http\\Controllers\\Api\\V1\\AuthController;
+use App\\Http\\Controllers\\Api\\V1\\Portal\\PortalCaseController;
+use App\\Http\\Controllers\\Api\\V1\\Portal\\PortalInvitationController;
+use App\\Http\\Controllers\\Api\\V1\\Portal\\PartnerPortalController;
+use App\\Http\\Controllers\\Api\\V1\\Portal\\ClientDocumentController;
+use App\\Http\\Controllers\\Api\\V1\\PublicApi\\StoreAdrRequestController;
+use App\\Http\\Controllers\\Api\\V1\\PublicApi\\StoreEnquiryController;
+use App\\Http\\Controllers\\Api\\V1\\PublicApi\\StoreFeeQuoteRequestController;
+use App\\Http\\Controllers\\Api\\V1\\PublicApi\\PublicContentController;
+use Illuminate\\Support\\Facades\\Route;
 
 Route::prefix('v1')->group(function (): void {
     Route::prefix('public')->middleware('throttle:10,1')->group(function (): void {
+        Route::get('/content', [PublicContentController::class, 'index'])->withoutMiddleware('throttle:10,1');
         Route::post('/enquiries', StoreEnquiryController::class);
         Route::post('/fee-quote-requests', StoreFeeQuoteRequestController::class);
         Route::post('/adr-requests', StoreAdrRequestController::class);
@@ -63,34 +65,29 @@ Route::prefix('v1')->group(function (): void {
             });
 
             Route::middleware('permission:cases.manage')->group(function (): void {
-            Route::get('/organizations', [AdminCaseController::class, 'organizations']);
-            Route::post('/organizations', [AdminCaseController::class, 'createOrganization']);
-            Route::get('/cases/eligible-intake-requests', [AdminCaseController::class, 'eligibleIntakeRequests']);
-            Route::get('/cases', [AdminCaseController::class, 'index']);
-            Route::post('/cases', [AdminCaseController::class, 'store']);
-            Route::get('/cases/{case}', [AdminCaseController::class, 'show']);
-            Route::get('/cases/{case}/audit', [AdminCaseController::class, 'auditTrail']);
-            Route::post('/cases/{case}/documents', [AdminCaseController::class, 'uploadDocument']);
-            Route::get('/cases/{case}/documents/{document}/download', [AdminCaseController::class, 'downloadDocument']);
-            Route::post('/cases/{case}/invitations', [AdminCaseController::class, 'invite']);
-            Route::delete('/cases/{case}/members/{member}', [AdminCaseController::class, 'revokeMember']);
-            Route::post('/cases/{case}/institution-consent', [AdminCaseController::class, 'recordInstitutionConsent']);
-            Route::post('/cases/{case}/register', [AdminCaseController::class, 'registerCase']);
-            Route::post('/cases/{case}/commence', [AdminCaseController::class, 'commenceMediation']);
-            Route::post('/cases/{case}/outcome', [AdminCaseController::class, 'closeCase']);
-            Route::post('/cases/{case}/mediator-appointments', [AdminCaseController::class, 'appointMediator']);
-            Route::post('/cases/{case}/hearings', [AdminCaseController::class, 'createHearing']);
-            Route::patch('/cases/{case}/hearings/{hearing}/status', [AdminCaseController::class, 'updateHearingStatus']);
+                Route::get('/organizations', [AdminCaseController::class, 'organizations']);
+                Route::post('/organizations', [AdminCaseController::class, 'createOrganization']);
+                Route::get('/cases/eligible-intake-requests', [AdminCaseController::class, 'eligibleIntakeRequests']);
+                Route::get('/cases', [AdminCaseController::class, 'index']);
+                Route::post('/cases', [AdminCaseController::class, 'store']);
+                Route::get('/cases/{case}', [AdminCaseController::class, 'show']);
+                Route::get('/cases/{case}/audit', [AdminCaseController::class, 'auditTrail']);
+                Route::post('/cases/{case}/documents', [AdminCaseController::class, 'uploadDocument']);
+                Route::get('/cases/{case}/documents/{document}/download', [AdminCaseController::class, 'downloadDocument']);
+                Route::post('/cases/{case}/invitations', [AdminCaseController::class, 'invite']);
+                Route::delete('/cases/{case}/members/{member}', [AdminCaseController::class, 'revokeMember']);
+                Route::post('/cases/{case}/institution-consent', [AdminCaseController::class, 'recordInstitutionConsent']);
+                Route::post('/cases/{case}/register', [AdminCaseController::class, 'registerCase']);
+                Route::post('/cases/{case}/commence', [AdminCaseController::class, 'commenceMediation']);
+                Route::post('/cases/{case}/outcome', [AdminCaseController::class, 'closeCase']);
+                Route::post('/cases/{case}/mediator-appointments', [AdminCaseController::class, 'appointMediator']);
+                Route::post('/cases/{case}/hearings', [AdminCaseController::class, 'createHearing']);
+                Route::patch('/cases/{case}/hearings/{hearing}/status', [AdminCaseController::class, 'updateHearingStatus']);
             });
-
         });
 
     Route::prefix('portal')
-        ->middleware([
-            'auth:sanctum',
-            'role:super_admin,admin,case_manager,client,bank_representative,finance_company_representative,borrower,authorised_representative,mediator',
-            'mfa.verified',
-        ])
+        ->middleware(['auth:sanctum', 'role:super_admin,admin,case_manager,client,bank_representative,finance_company_representative,borrower,authorised_representative,mediator', 'mfa.verified'])
         ->group(function (): void {
             Route::get('/cases', [PortalCaseController::class, 'index']);
             Route::get('/cases/{case}', [PortalCaseController::class, 'show']);
@@ -104,13 +101,11 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/documents', [ClientDocumentController::class, 'upload'])->middleware('role:client,bank_representative,finance_company_representative,borrower,authorised_representative');
             Route::get('/documents/{document}/download', [ClientDocumentController::class, 'download'])->middleware('role:client,bank_representative,finance_company_representative,borrower,authorised_representative');
         });
-});
 
-Route::prefix('v1/partner')
-    ->middleware(['auth:sanctum', 'role:partner_user', 'mfa.verified'])
-    ->group(function (): void {
+    Route::prefix('partner')->middleware(['auth:sanctum', 'role:partner_user', 'mfa.verified'])->group(function (): void {
         Route::get('/assignments', [PartnerPortalController::class, 'index']);
         Route::post('/assignments/{assignment}/accept', [PartnerPortalController::class, 'accept']);
         Route::get('/cases/{case}', [PartnerPortalController::class, 'show']);
         Route::get('/cases/{case}/documents/{document}/download', [PartnerPortalController::class, 'downloadDocument']);
     });
+});

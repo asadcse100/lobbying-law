@@ -1,15 +1,11 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { isLocale, locales } from "@/lib/locale";
+import PublishedContent from "@/components/published-content";
 
 export function generateStaticParams() { return locales.map((locale) => ({ locale })); }
 
 const members = [
-  ["BRIT Robin", "Chairman", "brit-robin.jpg"],
-  ["Brigadier General S M Shamsul Salekin", "Managing Director", "brigadier-shamsul-salekin.jpg"],
-  ["Md Rashed Ali", "Director – Media and Communications", "md-rashed-ali.jpg"],
-  ["Md. Harun-Or-Rashid", "Director – Government Affairs & Lobbying", "md-harun-or-rashid.jpg"],
-  ["Ramis Maliyat Sreonty", "Director – Legal Technology & Research", "ramis-maliyat-sreonty.jpg"],
   ["MD Fariduzzaman", "Company Secretary", "md-fariduzzaman.jpg"],
   ["Senior Advocate Alhaj Shah Md. Khasruzzaman", "Adviser – International Arbitration & Litigation", "shah-md-khasruzzaman.jpg"],
   ["A B M Ziauddin", "Adviser – Government Affairs & Lobbying", "abm-ziauddin.jpg"],
@@ -37,13 +33,14 @@ const members = [
 ] as const;
 
 export default async function TeamPage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  if (!isLocale(locale)) notFound();
-  const bn = locale === "bn";
+  const { locale } = await params; if (!isLocale(locale)) notFound(); const bn = locale === "bn";
   return <div className="inner-page">
-    <section className="inner-hero"><span className="section-index">THE COMPANY / BOARD & TEAM</span><h1>{bn ? "আমাদের নেতৃত্ব ও টিম" : "Leadership and team"}</h1><p>{bn ? "Lobbying and The Law-এর বর্তমান ওয়েবসাইটে প্রকাশিত নেতৃত্ব, উপদেষ্টা ও পেশাগত টিমের পরিচিতি।" : "Leadership, advisers and professional team profiles currently published on the Lobbying and The Law website."}</p></section>
-    <section className="section-block team-section"><div className="team-intro"><span className="section-index">01 / PEOPLE</span><h2>{bn ? "বহুবিষয়ক অভিজ্ঞতার সমন্বয়" : "A multidisciplinary team"}</h2><p>{bn ? "এই তালিকা কোম্পানির বিদ্যমান public team roster থেকে নেওয়া। পদবি বা সদস্য পরিবর্তন হলে admin-approved update প্রয়োজন। এটি ADR mediator panel-এর তালিকা নয়।" : "This roster is carried forward from the company's existing public team listing. Any title or membership change requires an approved update. This is not the ADR mediator panel."}</p></div>
+    <section className="inner-hero"><span className="section-index">THE COMPANY / TEAM</span><h1>{bn ? "আমাদের পেশাগত টিম" : "Our professional team"}</h1><p>{bn ? "বোর্ডের বাইরে কোম্পানির উপদেষ্টা, counsel ও professional staff-এর পরিচিতি।" : "Profiles of the company's advisers, counsel and professional staff, shown separately from the Board."}</p></section>
+    <section className="section-block team-section"><div className="team-intro"><span className="section-index">01 / PEOPLE</span><h2>{bn ? "বহুবিষয়ক অভিজ্ঞতার সমন্বয়" : "A multidisciplinary team"}</h2><p>{bn ? "এই তালিকা কোম্পানির বিদ্যমান public roster থেকে নেওয়া। আপডেট অনুমোদিত তথ্যের ভিত্তিতে পরিচালিত হবে। এটি ADR mediator panel-এর তালিকা নয়।" : "This roster is carried forward from the company's existing public listing. Updates should reflect approved information. This is not the ADR mediator panel."}</p></div>
       <div className="team-grid">{members.map(([name, role, photo]) => <article className="team-card" key={name}><div className="team-photo"><Image src={"https://lobbyingandlaw.com/images/team/" + photo} alt={name} width={480} height={480} sizes="(max-width: 600px) 90vw, (max-width: 1000px) 45vw, 25vw" /></div><div className="team-copy"><h3>{name}</h3><p>{role}</p></div></article>)}</div>
+    </section>
+    <section className="section-block"><div className="section-heading"><div><span className="section-index">02 / CURRENTLY PUBLISHED</span><h2>{bn ? "অতিরিক্ত টিম প্রোফাইল" : "Additional team profiles"}</h2></div><p>{bn ? "Admin-approved profile এখানে প্রকাশ করা যাবে।" : "Additional admin-approved profiles can be published here."}</p></div>
+      <PublishedContent locale={locale} type="team_member" emptyTitle={bn ? "নতুন প্রোফাইল নেই" : "No additional profiles published"} emptyDescription={bn ? "Admin Panel → CMS & Content থেকে Team profile যোগ করুন।" : "Add Team profiles from Admin Panel → CMS & Content."} />
     </section>
   </div>;
 }

@@ -1,17 +1,20 @@
 <?php
-namespace App\Http\Controllers\Api\V1\Admin;
 
-use App\Http\Controllers\Controller;
-use App\Models\AdminAuditLog;
-use App\Models\ContentEntry;
-use App\Models\User;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
+namespace App\\Http\\Controllers\\Api\\V1\\Admin;
+
+use App\\Http\\Controllers\\Controller;
+use App\\Models\\AdminAuditLog;
+use App\\Models\\ContentEntry;
+use App\\Models\\User;
+use Illuminate\\Http\\JsonResponse;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Str;
+use Illuminate\\Validation\\Rule;
 
 class AdminContentController extends Controller
 {
+    private const CONTENT_TYPES = ['page', 'insight', 'faq', 'announcement', 'specialist_capability', 'panel_member', 'board_member', 'team_member', 'mission_value'];
+
     private function permissionFor(string $type): string
     {
         return $type === 'page' ? 'cms.pages.manage' : 'cms.content.manage';
@@ -25,7 +28,7 @@ class AdminContentController extends Controller
     public function index(Request $request): JsonResponse
     {
         $filters = $request->validate([
-            'type' => ['nullable', Rule::in(['page', 'insight', 'faq', 'announcement'])],
+            'type' => ['nullable', Rule::in(self::CONTENT_TYPES)],
             'locale' => ['nullable', Rule::in(['en', 'bn'])],
             'search' => ['nullable', 'string', 'max:120'],
         ]);
@@ -47,7 +50,7 @@ class AdminContentController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $contentType = $request->validate(['content_type' => ['required', Rule::in(['page', 'insight', 'faq', 'announcement'])]])['content_type'];
+        $contentType = $request->validate(['content_type' => ['required', Rule::in(self::CONTENT_TYPES)]])['content_type'];
         $this->ensureCanManage($request->user(), $contentType);
         $data = $this->validated($request);
         $data['created_by'] = $request->user()->id;
@@ -64,7 +67,7 @@ class AdminContentController extends Controller
     public function update(Request $request, ContentEntry $entry): JsonResponse
     {
         $this->ensureCanManage($request->user(), $entry->content_type);
-        $contentType = $request->validate(['content_type' => ['required', Rule::in(['page', 'insight', 'faq', 'announcement'])]])['content_type'];
+        $contentType = $request->validate(['content_type' => ['required', Rule::in(self::CONTENT_TYPES)]])['content_type'];
         $this->ensureCanManage($request->user(), $contentType);
         $data = $this->validated($request, $entry);
         $data['updated_by'] = $request->user()->id;
@@ -99,7 +102,7 @@ class AdminContentController extends Controller
         if ($entry) $unique->ignore($entry->getKey());
 
         return $request->validate([
-            'content_type' => ['required', Rule::in(['page', 'insight', 'faq', 'announcement'])],
+            'content_type' => ['required', Rule::in(self::CONTENT_TYPES)],
             'locale' => ['required', Rule::in(['en', 'bn'])],
             'slug' => ['required', 'string', 'max:160', $unique],
             'title' => ['required', 'string', 'min:2', 'max:220'],

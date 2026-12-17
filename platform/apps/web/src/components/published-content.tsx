@@ -1,0 +1,56 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import type { Locale } from "@/lib/locale";
+import { apiRequest } from "@/lib/api-client";
+
+type ContentEntry = {
+  id: number;
+  slug: string;
+  title: string;
+  excerpt: string | null;
+  body: string | null;
+  published_at: string | null;
+  metadata: Record<string, unknown> | null;
+};
+
+export default function PublishedContent({
+  locale,
+  type,
+  emptyTitle,
+  emptyDescription,
+}: {
+  locale: Locale;
+  type: "insight" | "specialist_capability" | "panel_member" | "board_member" | "team_member" | "mission_value";
+  emptyTitle: string;
+  emptyDescription: string;
+}) {
+  const [entries, setEntries] = useState<ContentEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    apiRequest<{ data: ContentEntry[] }>(`/api/v1/public/content?type=${type}&locale=${locale}`)
+      .then((result) => { if (active) setEntries(result.data); })
+      .catch((caught) => { if (active) setError(caught instanceof Error ? caught.message : "Content could not be loaded."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [locale, type]);
+
+  if (loading) return <div className="published-empty" aria-live="polite">{locale === "bn" ? "কনটেন্ট লোড হচ্ছে…" : "Loading published content…"}</div>;
+  if (error) return <div className="published-empty" role="status">{locale === "bn" ? "এই মুহূর্তে কনটেন্ট লোড করা যাচ্ছে না।" : "Published content is temporarily unavailable."}</div>;
+  if (entries.length === 0) return <div className="published-empty"><strong>{emptyTitle}</strong><p>{emptyDescription}</p></div>;
+
+  return <div className="published-content-grid">
+    {entries.map((entry) => (
+      <article className="published-content-card" key={entry.id}>
+        <span className="published-content-type">{entry.metadata?.category ? String(entry.metadata.category) : type.replaceAll("_", " ")}</span>
+        <h3>{entry.title}</h3>
+        {entry.excerpt && <p className="published-content-excerpt">{entry.excerpt}</p>}
+        {entry.body && <p className="published-content-body">{entry.body}</p>}
+        {entry.published_at && <time dateTime={entry.published_at}>{new Date(entry.published_at).toLocaleDateString(locale === "bn" ? "bn-BD" : "en-GB")}</time>}
+      </article>
+    ))}
+  </div>;
+}
