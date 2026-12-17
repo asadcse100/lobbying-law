@@ -1273,3 +1273,54 @@ body{font-family:var(--sans);font-size:16px;line-height:1.65;color:var(--ink)}
  .admin-shell .admin-management-form{padding:18px}
  .admin-shell .admin-management-table td,.admin-shell .admin-management-table th{padding:12px}
 }
+
+
+/* Admin dark-theme coverage for intake queues, payment gateways and headings */
+.admin-shell.admin-theme-dark .admin-dashboard .dashboard-top h2,
+.admin-shell.admin-theme-dark .admin-intake .dashboard-top h2{color:#e5edf8}
+.admin-shell.admin-theme-dark .admin-dashboard .dashboard-top p,
+.admin-shell.admin-theme-dark .admin-intake .dashboard-top p{color:#9aabc0}
+.admin-shell.admin-theme-dark .admin-intake .intake-total,
+.admin-shell.admin-theme-dark .intake-pagination{color:#a9b9cc}
+.admin-shell.admin-theme-dark .admin-queue-tabs{border-color:#30435a}
+.admin-shell.admin-theme-dark .admin-queue-tabs button{color:#a2b3c8}
+.admin-shell.admin-theme-dark .admin-queue-tabs button:hover,
+.admin-shell.admin-theme-dark .admin-queue-tabs button.active{color:#e4edf8;border-bottom-color:#c29a63}
+.admin-shell.admin-theme-dark .intake-filters{background:#121f31;border-color:#2b3c52}
+.admin-shell.admin-theme-dark .intake-table-wrap{background:#121f31;border-color:#2b3c52;box-shadow:0 8px 25px rgba(0,0,0,.17)}
+.admin-shell.admin-theme-dark .intake-table th{background:#1a2a40;color:#a5b7cd;border-color:#2b3c52}
+.admin-shell.admin-theme-dark .intake-table td{color:#bdcadd;border-color:#2b3c52}
+.admin-shell.admin-theme-dark .intake-table td strong{color:#e1eaf5}
+.admin-shell.admin-theme-dark .intake-table td small{color:#91a4bc}
+.admin-shell.admin-theme-dark .intake-table tbody tr:hover{background:#1a2a40}
+.admin-shell.admin-theme-dark .intake-table td select{background:#0d1929;color:#e2ebf6;border-color:#35475e}
+.admin-shell.admin-theme-dark .intake-disclaimer{background:#18283d;border-color:#30445e;color:#a9b9cc}
+.admin-shell.admin-theme-dark .gateway-settings-card{background:#17263a;border-color:#34475f;box-shadow:0 10px 28px rgba(0,0,0,.22)}
+.admin-shell.admin-theme-dark .gateway-settings-card h4{color:#e1eaf5}
+.admin-shell.admin-theme-dark .gateway-settings-note,
+.admin-shell.admin-theme-dark .gateway-field,
+.admin-shell.admin-theme-dark .gateway-toggle,
+.admin-shell.admin-theme-dark .gateway-clear-field{color:#c4d1e0}
+.admin-shell.admin-theme-dark .gateway-toggle{background:#20334a;border-color:#3a506a}
+.admin-shell.admin-theme-dark .gateway-endpoint{background:#1d3048;border-color:#3a506a}
+.admin-shell.admin-theme-dark .gateway-endpoint small,
+.admin-shell.admin-theme-dark .gateway-callbacks>strong,
+.admin-shell.admin-theme-dark .gateway-callbacks small{color:#9eb0c5}
+.admin-shell.admin-theme-dark .gateway-endpoint code,
+.admin-shell.admin-theme-dark .gateway-callbacks code{color:#d2e0ef}
+.admin-shell.admin-theme-dark .gateway-callbacks>div{background:#1b2d43}
+.admin-shell.admin-theme-dark .gateway-credential-row{border-color:#34475f}
+.admin-shell.admin-theme-dark .gateway-configured{color:#8bd4ad}
+.admin-shell.admin-theme-dark .gateway-status.is-enabled{background:#1e4937;color:#a6e6c1}
+.admin-shell.admin-theme-dark .gateway-status.is-disabled{background:#403a2e;color:#e0c99b}
+.admin-shell.admin-theme-dark .gateway-warning{background:#493820;color:#f2d29a}
+.admin-shell.admin-theme-dark .gateway-ready{background:#1d4433;color:#b6ebcb}
+.admin-shell.admin-theme-dark .admin-case-conflict{background:#263247;border-left-color:#bd965e}
+.admin-shell.admin-theme-dark .admin-case-conflict strong{color:#ebd9bd}
+.admin-shell.admin-theme-dark .admin-case-conflict p,
+.admin-shell.admin-theme-dark .admin-case-conflict small{color:#b7c5d6}
+.admin-shell.admin-theme-dark .admin-consent-evidence{background:#1c2b40;border-color:#3a4d64}
+.admin-shell.admin-theme-dark .admin-consent-evidence summary{color:#e0c28f}
+.admin-shell.admin-theme-dark .admin-consent-evidence p{color:#d3deeb}
+.admin-shell.admin-theme-dark .admin-consent-evidence small{color:#9eafc4}
+@media(max-width:740px){.admin-shell .admin-sidebar.is-collapsed .admin-sidebar-label{display:flex}}
