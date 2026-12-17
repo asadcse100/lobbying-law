@@ -44,16 +44,25 @@ class AdminProfileAndCommunicationsTest extends TestCase
         $this->patchJson('/api/v1/auth/profile', [
             'name' => 'Updated Administrator',
             'email' => 'updated-admin@example.test',
+            'phone' => '+8801712345678',
+            'email_updates_consent' => true,
+            'sms_updates_consent' => true,
             'current_password' => 'a-long-current-password',
             'new_password' => 'a-new-admin-password-that-is-long',
             'new_password_confirmation' => 'a-new-admin-password-that-is-long',
         ])->assertOk()
             ->assertJsonPath('data.user.name', 'Updated Administrator')
-            ->assertJsonPath('data.user.email', 'updated-admin@example.test');
+            ->assertJsonPath('data.user.email', 'updated-admin@example.test')
+            ->assertJsonPath('data.user.phone', '+8801712345678')
+            ->assertJsonPath('data.user.email_updates_consent', true)
+            ->assertJsonPath('data.user.sms_updates_consent', true);
 
         $admin->refresh();
         $this->assertSame('Updated Administrator', $admin->name);
         $this->assertSame('updated-admin@example.test', $admin->email);
+        $this->assertSame('+8801712345678', $admin->phone);
+        $this->assertTrue($admin->email_updates_consent);
+        $this->assertTrue($admin->sms_updates_consent);
         $this->assertNull($admin->email_verified_at);
         $this->assertTrue(Hash::check('a-new-admin-password-that-is-long', $admin->password));
         $this->assertDatabaseHas('admin_audit_logs', [

@@ -10,7 +10,7 @@ Recipient categories:
 - Mediation applicants (a separate channel opt-in plus `consent_to_contact_at`)
 - Professional applicants (a separate channel opt-in plus `consent_at`)
 
-Recipient previews expose counts only. The privacy-policy consent and application-contact consent are not treated as bulk campaign permission. Delivery history stores masked email addresses or phone numbers, never the full destination.
+Recipient previews expose counts only. The privacy-policy consent and application-contact consent are not treated as bulk campaign permission. Enquiries and applicants must separately opt in to Email Updates or SMS Updates for that specific channel. Delivery history stores masked email addresses or phone numbers, never the full destination.
 
 ## Email configuration
 
@@ -51,7 +51,7 @@ The provider must return a 2xx HTTP response for an accepted delivery. This gene
 - Only users with communications.manage can access campaigns.
 - The send endpoint is rate-limited to five requests per minute.
 - The default maximum is 250 channel deliveries per campaign.
-- Public intake categories are included only where the corresponding contact-consent record exists.
+- Public applicant categories require both the application-contact consent and a separate channel-specific Email/SMS Updates opt-in.
 - Campaign activity is audited. Delivery history stores masked destinations.
 - Configure and test email/SMS using a controlled internal category before sending to applicants.
 

@@ -55,14 +55,14 @@ export default function AdminProfileSettings({ locale }: { locale: Locale }) {
       <form className="admin-management-form admin-form-grid" onSubmit={save}>
         <label>{bn?"পূর্ণ নাম":"Full name"}<input required minLength={2} maxLength={160} value={name} onChange={e=>setName(e.target.value)} /></label>
         <label>{bn?"ইমেইল ঠিকানা":"Email address"}<input required type="email" maxLength={190} value={email} onChange={e=>setEmail(e.target.value)} /></label>
-        <label>{bn?"ফোন নম্বর":"Phone number"}<input value={phone} maxLength={40} autoComplete="tel" onChange={e=>setPhone(e.target.value)} placeholder="+8801XXXXXXXXX" /></label>
+        <label>{bn?"ফোন নম্বর":"Phone number"}<input value={phone} maxLength={40} autoComplete="tel" onChange={e=>{const value=e.target.value;setPhone(value);if(!value.trim())setSmsUpdates(false);}} placeholder="+8801XXXXXXXXX" /></label>
         <label>{bn?"বর্তমান পাসওয়ার্ড":"Current password"}<input required type="password" autoComplete="current-password" value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)} /></label>
         <label>{bn?"নতুন পাসওয়ার্ড (ঐচ্ছিক)":"New password (optional)"}<input type="password" minLength={14} autoComplete="new-password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder={bn?"কমপক্ষে ১৪ অক্ষর":"At least 14 characters"} /></label>
         <label>{bn?"নতুন পাসওয়ার্ড নিশ্চিত করুন":"Confirm new password"}<input type="password" minLength={14} autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} /></label>
         <div className="admin-profile-preferences admin-form-wide">
           <strong>{bn?"Notification preferences":"Notification preferences"}</strong>
           <label><input type="checkbox" checked={emailUpdates} onChange={e=>setEmailUpdates(e.target.checked)}/><span>{bn?"Email updates পেতে সম্মতি দিচ্ছি":"I agree to receive service-related email updates"}</span></label>
-          <label><input type="checkbox" checked={smsUpdates} disabled={!phone.trim()} onChange={e=>setSmsUpdates(e.target.checked)}/><span>{bn?"SMS updates পেতে সম্মতি দিচ্ছি":"I agree to receive service-related SMS updates"}</span></label>
+          <label><input type="checkbox" checked={smsUpdates} disabled={!phone.trim()&&!smsUpdates} onChange={e=>setSmsUpdates(e.target.checked)}/><span>{bn?"SMS updates পেতে সম্মতি দিচ্ছি":"I agree to receive service-related SMS updates"}</span></label>
           {!phone.trim()&&<small>{bn?"SMS update চালু করতে আগে phone number দিন।":"Add a phone number to enable SMS updates."}</small>}
           <small>{bn?"এগুলো optional এবং account profile থেকে যেকোনো সময় পরিবর্তন করা যায়।":"These preferences are optional and can be changed at any time."}</small>
         </div>
