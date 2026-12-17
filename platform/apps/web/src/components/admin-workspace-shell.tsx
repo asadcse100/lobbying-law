@@ -7,6 +7,8 @@ import type { Locale } from "@/lib/locale";
 import { apiRequest } from "@/lib/api-client";
 
 type Section = "dashboard" | "intake" | "applications" | "payments" | "cases" | "partners" | "cms" | "users" | "settings";
+type NavGroupName = "WORKSPACE" | "WEBSITE" | "ADMINISTRATION";
+
 const groups = [
   { name: "WORKSPACE", bn: "কর্মক্ষেত্র", items: [
     ["dashboard", "/admin/dashboard", "▦", "Dashboard", "ড্যাশবোর্ড", "dashboard.view"],
@@ -24,6 +26,7 @@ const groups = [
     ["settings", "/admin/settings", "⚙", "Settings", "সেটিংস", "settings.general.manage"],
   ] },
 ] as const;
+
 const submenus: Partial<Record<Section, { href: string; en: string; bn: string; permission: string }[]>> = {
   intake: [
     { href: "/admin/intake", en: "Mediation requests & fee quotes", bn: "মধ্যস্থতা ও ফি অনুরোধ", permission: "intake.view" },
@@ -50,12 +53,13 @@ const submenus: Partial<Record<Section, { href: string; en: string; bn: string; 
     { href: "/admin/settings#settings-payment-gateways", en: "Payment Gateways", bn: "পেমেন্ট গেটওয়ে", permission: "settings.integrations.manage" },
   ],
 };
+
 const titles: Record<Section, [string, string]> = {
   dashboard: ["Administration dashboard", "প্রশাসনিক ড্যাশবোর্ড"],
   intake: ["Intake management", "ইনটেক ব্যবস্থাপনা"],
   applications: ["Professional applications", "পেশাগত আবেদন"],
   payments: ["Payments & invoices", "পেমেন্ট ও ইনভয়েস"],
-  cases: ["Case management", "কেস ব্যবস্থাপনা"],
+  cases: ["Case management", "কেস ম্যানেজমেন্ট"],
   partners: ["Partner management", "পার্টনার ব্যবস্থাপনা"],
   cms: ["Website CMS", "ওয়েবসাইট CMS"],
   users: ["User & role management", "ইউজার ও রোল ব্যবস্থাপনা"],
@@ -63,37 +67,138 @@ const titles: Record<Section, [string, string]> = {
 };
 
 export default function AdminWorkspaceShell({ locale, active, children }: { locale: Locale; active: Section; children: ReactNode }) {
-  const router = useRouter(); const bn = locale === "bn"; const other = bn ? "en" : "bn";
-  const [user, setUser] = useState<{ name: string; role: string; permissions: string[] } | null>(null);
+  const router = useRouter();
+  const bn = locale === "bn";
+  const other = bn ? "en" : "bn";
+  const [user, setUser] = useState<{ name: string; email?: string; role: string; permissions: string[] } | null>(null);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [expandedGroups, setExpandedGroups] = useState<Record<NavGroupName, boolean>>({
+    WORKSPACE: true, WEBSITE: true, ADMINISTRATION: true,
+  });
+  const [openMenus, setOpenMenus] = useState<Set<Section>>(() => new Set(submenus[active] ? [active] : []));
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+
   useEffect(() => {
     let live = true;
-    apiRequest<{ data: { user: { name: string; role: string; permissions: string[] } } }>("/api/v1/auth/me")
+    apiRequest<{ data: { user: { name: string; email?: string; role: string; permissions: string[] } } }>("/api/v1/auth/me")
       .then((r) => { if (live) setUser(r.data.user); })
       .catch(() => router.replace("/" + locale + "/admin/login"));
     return () => { live = false; };
   }, [locale, router]);
-  const allowed = useMemo(() => new Set(user?.permissions ?? []), [user]);
-  async function logout() { try { await apiRequest("/api/v1/auth/logout", { method: "POST", csrf: true }); } finally { router.replace("/" + locale + "/admin/login"); } }
 
-  return <div className="admin-shell">
-    <aside className="admin-sidebar">
-      <Link className="admin-brand" href={"/" + locale + "/admin/dashboard"}><span className="admin-brand-mark">LL</span><span className="admin-brand-copy"><strong>LOBBYING &amp; THE LAW</strong><small>STAFF ADMINISTRATION</small></span></Link>
-      <nav className="admin-nav-groups">{groups.map((group) => {
-        const visible = group.items.filter((item) => allowed.has(item[5]));
-        if (!visible.length) return null;
-        return <section key={group.name} className="admin-nav-group"><div className="admin-sidebar-label">{bn ? group.bn : group.name}</div><div className="admin-nav">
-          {visible.map((item) => <div key={item[0]} className="admin-nav-entry">
-            <Link href={"/" + locale + item[1]} className={"admin-nav-link" + (active === item[0] ? " active" : "")} aria-current={active === item[0] ? "page" : undefined}><span className="admin-nav-icon">{item[2]}</span><span>{bn ? item[4] : item[3]}</span></Link>
-            {active === item[0] && submenus[item[0]] && <div className="admin-nav-subitems">{submenus[item[0]]!.filter((link) => allowed.has(link.permission)).map((link) => <Link key={link.href} href={"/" + locale + link.href}>{bn ? link.bn : link.en}</Link>)}</div>}
-          </div>)}
-        </div></section>;
-      })}</nav>
-      <div className="admin-sidebar-spacer" /><div className="admin-sidebar-note"><strong>{bn ? "নিরাপদ কর্মক্ষেত্র" : "Secure workspace"}</strong><span>{bn ? "মেনু permission অনুযায়ী দেখানো হয়।" : "Navigation follows assigned permissions."}</span></div>
-      <Link className="admin-sidebar-public" href={"/" + locale}><span>{bn ? "Public website-এ ফিরুন" : "Visit public website"}</span><span>↗</span></Link>
+  useEffect(() => {
+    const saved = window.localStorage.getItem("llca-admin-theme");
+    if (saved === "light" || saved === "dark") setTheme(saved);
+  }, []);
+
+  useEffect(() => {
+    window.localStorage.setItem("llca-admin-theme", theme);
+  }, [theme]);
+
+  useEffect(() => {
+    if (submenus[active]) {
+      setOpenMenus((current) => new Set(current).add(active));
+    }
+  }, [active]);
+
+  const allowed = useMemo(() => new Set(user?.permissions ?? []), [user]);
+
+  async function logout() {
+    try {
+      await apiRequest("/api/v1/auth/logout", { method: "POST", csrf: true });
+    } finally {
+      router.replace("/" + locale + "/admin/login");
+    }
+  }
+
+  function toggleGroup(name: NavGroupName) {
+    setExpandedGroups((current) => ({ ...current, [name]: !current[name] }));
+  }
+
+  function toggleMenu(section: Section) {
+    setOpenMenus((current) => {
+      const next = new Set(current);
+      if (next.has(section)) next.delete(section);
+      else next.add(section);
+      return next;
+    });
+  }
+
+  return <div className={"admin-shell " + (theme === "dark" ? "admin-theme-dark" : "admin-theme-light")}>
+    <aside className={"admin-sidebar" + (sidebarCollapsed ? " is-collapsed" : "")}>
+      <div className="admin-brand-row">
+        <Link className="admin-brand" href={"/" + locale + "/admin/dashboard"} aria-label="Lobbying and The Law dashboard">
+          <img className="admin-brand-image" src="/images/logo.png" alt="Lobbying and The Law" />
+          <span className="admin-brand-copy"><strong>LOBBYING &amp; THE LAW</strong><small>STAFF ADMINISTRATION</small></span>
+        </Link>
+        <button className="admin-sidebar-toggle" type="button" onClick={() => setSidebarCollapsed((value) => !value)} aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}>
+          {sidebarCollapsed ? "»" : "«"}
+        </button>
+      </div>
+
+      <nav className="admin-nav-groups" aria-label={bn ? "প্রশাসনিক মেনু" : "Administration navigation"}>
+        {groups.map((group) => {
+          const visible = group.items.filter((item) => allowed.has(item[5]));
+          if (!visible.length) return null;
+          const expanded = expandedGroups[group.name as NavGroupName];
+          return <section key={group.name} className={"admin-nav-group" + (expanded ? " is-expanded" : "")}>
+            <button className="admin-sidebar-label" type="button" onClick={() => toggleGroup(group.name as NavGroupName)} aria-expanded={expanded} title={bn ? group.bn : group.name}>
+              <span>{bn ? group.bn : group.name}</span><span className="admin-group-chevron">{expanded ? "−" : "+"}</span>
+            </button>
+            {expanded && <div className="admin-nav">
+              {visible.map((item) => {
+                const section = item[0] as Section;
+                const childrenForItem = submenus[section]?.filter((link) => allowed.has(link.permission)) ?? [];
+                const menuExpanded = openMenus.has(section);
+                return <div key={section} className="admin-nav-entry">
+                  <div className="admin-nav-item-row">
+                    <Link href={"/" + locale + item[1]} className={"admin-nav-link" + (active === section ? " active" : "")} aria-current={active === section ? "page" : undefined} title={sidebarCollapsed ? (bn ? item[4] : item[3]) : undefined}>
+                      <span className="admin-nav-icon">{item[2]}</span><span className="admin-nav-text">{bn ? item[4] : item[3]}</span>
+                    </Link>
+                    {childrenForItem.length > 0 && <button type="button" className="admin-nav-expand" onClick={() => toggleMenu(section)} aria-label={menuExpanded ? "Collapse submenu" : "Expand submenu"} aria-expanded={menuExpanded} title={menuExpanded ? "Collapse submenu" : "Expand submenu"}>{menuExpanded ? "⌄" : "›"}</button>}
+                  </div>
+                  {menuExpanded && childrenForItem.length > 0 && <div className="admin-nav-subitems">{childrenForItem.map((link) => <Link key={link.href} href={"/" + locale + link.href}>{bn ? link.bn : link.en}</Link>)}</div>}
+                </div>;
+              })}
+            </div>}
+          </section>;
+        })}
+      </nav>
+
+      <div className="admin-sidebar-spacer" />
+      <div className="admin-sidebar-note"><strong>{bn ? "নিরাপদ কর্মক্ষেত্র" : "Secure workspace"}</strong><span>{bn ? "মেনু permission অনুযায়ী দেখানো হয়।" : "Navigation follows assigned permissions."}</span></div>
+      <Link className="admin-sidebar-public" href={"/" + locale} title={bn ? "Public website-এ ফিরুন" : "Visit public website"}><span>{bn ? "Public website-এ ফিরুন" : "Visit public website"}</span><span>↗</span></Link>
     </aside>
+
     <div className="admin-main">
-      <header className="admin-topbar"><div className="admin-topbar-context"><span>LLCA / STAFF ADMINISTRATION</span><strong>{bn ? titles[active][1] : titles[active][0]}</strong>{user && <small className="admin-user-context">{user.name} · {user.role.replaceAll("_", " ")}</small>}</div>
-        <div className="admin-topbar-actions"><span className="admin-secure-chip"><i /> {bn ? "নিরাপদ সেশন" : "Secure session"}</span><Link className="admin-language-link" href={"/" + other + "/admin/" + active}>{bn ? "EN" : "বাংলা"}</Link><button className="admin-signout" type="button" onClick={() => void logout()}>{bn ? "লগআউট" : "Sign out"}</button></div>
+      <header className="admin-topbar">
+        <div className="admin-topbar-context">
+          <span>LLCA / STAFF ADMINISTRATION</span>
+          <strong>{bn ? titles[active][1] : titles[active][0]}</strong>
+          {user && <small className="admin-user-context">{user.name} · {user.role.replaceAll("_", " ")}</small>}
+        </div>
+        <div className="admin-topbar-actions">
+          <span className="admin-secure-chip"><i /> {bn ? "নিরাপদ সেশন" : "Secure session"}</span>
+          <Link className="admin-language-link" href={"/" + other + "/admin/" + active}>{bn ? "EN" : "বাংলা"}</Link>
+          <button className="admin-theme-toggle" type="button" onClick={() => setTheme((current) => current === "light" ? "dark" : "light")} aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"} title={theme === "light" ? "Dark mode" : "Light mode"}>
+            <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span><span>{theme === "light" ? (bn ? "ডার্ক" : "Dark") : (bn ? "লাইট" : "Light")}</span>
+          </button>
+          <div className="admin-profile-wrap">
+            <button className="admin-profile-button" type="button" onClick={() => setProfileOpen((value) => !value)} aria-label="Open profile menu" aria-expanded={profileOpen}>
+              <span className="admin-profile-avatar" aria-hidden="true">{user?.name?.trim().charAt(0).toUpperCase() || "A"}</span>
+              <span className="admin-profile-name">{user?.name ?? (bn ? "অ্যাকাউন্ট" : "Account")}<small>{user?.role?.replaceAll("_", " ") ?? "Staff"}</small></span>
+              <span className="admin-profile-chevron">⌄</span>
+            </button>
+            {profileOpen && <div className="admin-profile-menu">
+              <div className="admin-profile-menu-head"><strong>{user?.name ?? "Staff account"}</strong><small>{user?.email ?? user?.role?.replaceAll("_", " ")}</small></div>
+              <Link href={"/" + locale + "/admin/settings"} onClick={() => setProfileOpen(false)}>{bn ? "প্রোফাইল ও সেটিংস" : "Profile & settings"}</Link>
+              <Link href={"/" + locale + "/admin/mfa"} onClick={() => setProfileOpen(false)}>{bn ? "নিরাপত্তা ও MFA" : "Security & MFA"}</Link>
+              <Link href={"/" + locale} onClick={() => setProfileOpen(false)}>{bn ? "Public website" : "Public website"}</Link>
+              <button type="button" onClick={() => void logout()}>{bn ? "সাইন আউট" : "Sign out"}</button>
+            </div>}
+          </div>
+        </div>
       </header>
       <main className="admin-content">{children}</main>
       <footer className="admin-footer">Lobbying and The Law · {bn ? "অনুমোদিত কর্মীদের জন্য সংরক্ষিত" : "Restricted staff workspace"}</footer>
