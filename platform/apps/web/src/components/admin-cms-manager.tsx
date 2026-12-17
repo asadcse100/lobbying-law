@@ -25,6 +25,7 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
   const [items, setItems] = useState<Entry[]>([]);
   const [organogramEntries, setOrganogramEntries] = useState<Entry[]>([]);
   const [orgFields, setOrgFields] = useState({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" });
+  const [profileFields, setProfileFields] = useState({ position: "", photo_url: "", linkedin_url: "", display_order: "0" });
   const [type, setType] = useState(initialType);
   const [form, setForm] = useState({ ...empty, content_type: initialType || empty.content_type });
   const [editing, setEditing] = useState<number | null>(null);
@@ -62,6 +63,7 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
   function edit(entry: Entry) {
     setEditing(entry.id);
     const metadata = entry.metadata ?? {};
+    setProfileFields({ position: String(metadata.position ?? metadata.designation ?? metadata.role ?? ""), photo_url: String(metadata.photo_url ?? ""), linkedin_url: String(metadata.linkedin_url ?? ""), display_order: String(metadata.display_order ?? "0") });
     setOrgFields({
       position: String(metadata.position ?? ""),
       department: String(metadata.department ?? ""),
@@ -82,7 +84,9 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
     setBusy(true); setError(""); setNotice("");
     try {
       let metadata: Record<string, unknown>;
-      if (form.content_type === "organogram") {
+      if (form.content_type === "board_member" || form.content_type === "team_member") {
+        metadata = { position: profileFields.position.trim(), photo_url: profileFields.photo_url.trim() || null, linkedin_url: profileFields.linkedin_url.trim() || null, display_order: Number(profileFields.display_order) || 0 };
+      } else if (form.content_type === "organogram") {
         metadata = {
           position: orgFields.position.trim(),
           department: orgFields.department.trim(),
@@ -102,7 +106,7 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
         method: editing ? "PATCH" : "POST", csrf: true, body: requestBody,
       });
       setNotice(bn ? "কনটেন্ট সংরক্ষণ হয়েছে।" : "Content saved.");
-      setEditing(null); setForm({ ...empty, content_type: type || empty.content_type }); setOrgFields({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" }); await load();
+      setEditing(null); setForm({ ...empty, content_type: type || empty.content_type }); setOrgFields({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" }); setProfileFields({ position: "", photo_url: "", linkedin_url: "", display_order: "0" }); await load();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not save content.");
     } finally { setBusy(false); }
@@ -119,7 +123,7 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
   }
 
   return <div className="admin-management-page">
-    <div className="dashboard-top"><div><span className="section-index">WEBSITE / CONTENT MANAGEMENT</span><h2>{bn ? "CMS ও কনটেন্ট" : "CMS & content"}</h2><p>{bn ? "দ্বিভাষিক পেজ, ইনসাইট, Conciliation Panel, Specialist Capabilities এবং team profile পরিচালনা করুন।" : "Manage bilingual pages, insights, Conciliation Panel, Specialist Capabilities, Company Organogram and people profiles."}</p></div></div>
+    <div className="dashboard-top"><div><span className="section-index">WEBSITE / CONTENT MANAGEMENT</span><h2>{bn ? "CMS ও কনটেন্ট" : "CMS & content"}</h2><p>{bn ? "দ্বিভাষিক পেজ, ইনসাইট, Conciliation Panel, Specialist Capabilities এবং team profile পরিচালনা করুন।" : "Manage bilingual pages, insights, Conciliation Panel, Specialist Capabilities, Company Organogram, Board of Directors and Professional Team profiles."}</p></div></div>
     {error && <p className="form-error" role="alert">{error}</p>}
     {notice && <p className="form-success" role="status">{notice}</p>}
     <section className="admin-management-card">
@@ -131,7 +135,12 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
         <label>Slug<input maxLength={160} value={form.slug} onChange={(event) => set("slug", event.target.value)} /></label>
         <label>Short description / excerpt<textarea maxLength={500} value={form.excerpt} onChange={(event) => set("excerpt", event.target.value)} /></label>
         <label className="admin-form-wide">Published content<RichTextEditor value={form.body} onChange={(value) => set("body", value)} placeholder="Write the approved content here…" /></label>
-        {form.content_type === "organogram" ? <>
+        {(form.content_type === "board_member" || form.content_type === "team_member") ? <>
+          <label>Designation / Position<input value={profileFields.position} onChange={(event) => setProfileFields((current) => ({ ...current, position: event.target.value }))} placeholder="e.g. Director" /></label>
+          <label>Profile photo URL<input type="text" inputMode="url" value={profileFields.photo_url} onChange={(event) => setProfileFields((current) => ({ ...current, photo_url: event.target.value }))} placeholder="/images/team/name.jpg or https://…" /></label>
+          <label>LinkedIn profile URL<input type="url" value={profileFields.linkedin_url} onChange={(event) => setProfileFields((current) => ({ ...current, linkedin_url: event.target.value }))} placeholder="https://www.linkedin.com/in/…" /></label>
+          <label>Display order<input type="number" min="0" max="9999" value={profileFields.display_order} onChange={(event) => setProfileFields((current) => ({ ...current, display_order: event.target.value }))} /></label>
+        </> : form.content_type === "organogram" ? <>
           <label>Designation<input value={orgFields.position} onChange={(event) => setOrgFields((current) => ({ ...current, position: event.target.value }))} placeholder="e.g. Managing Director" /></label>
           <label>Department<input value={orgFields.department} onChange={(event) => setOrgFields((current) => ({ ...current, department: event.target.value }))} placeholder="e.g. Executive Management" /></label>
           <label>Reports to<select value={orgFields.parent_slug} onChange={(event) => setOrgFields((current) => ({ ...current, parent_slug: event.target.value }))}><option value="">Top level / Board</option>{organogramEntries.filter((entry) => entry.locale === form.locale && entry.id !== editing).map((entry) => <option value={entry.slug} key={entry.id}>{entry.title} — {String(entry.metadata?.position ?? entry.title)}</option>)}</select></label>
@@ -141,7 +150,7 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
         <label>SEO title<input maxLength={220} value={form.seo_title} onChange={(event) => set("seo_title", event.target.value)} /></label>
         <label>SEO description<textarea maxLength={320} value={form.seo_description} onChange={(event) => set("seo_description", event.target.value)} /></label>
         <label>Status<select value={form.status} onChange={(event) => set("status", event.target.value)}><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>
-        <div className="admin-management-actions admin-form-wide"><button className="button" disabled={busy}>{busy ? "Saving…" : editing ? "Update" : "Create"}</button>{editing && <button type="button" className="button button-outline" onClick={() => { setEditing(null); setForm({ ...empty, content_type: type || empty.content_type }); setOrgFields({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" }); }}>Cancel</button>}</div>
+        <div className="admin-management-actions admin-form-wide"><button className="button" disabled={busy}>{busy ? "Saving…" : editing ? "Update" : "Create"}</button>{editing && <button type="button" className="button button-outline" onClick={() => { setEditing(null); setForm({ ...empty, content_type: type || empty.content_type }); setOrgFields({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" }); setProfileFields({ position: "", photo_url: "", linkedin_url: "", display_order: "0" }); }}>Cancel</button>}</div>
       </form>
       <p className="admin-management-note">Publishing a record makes it available on the matching public page for the selected language. Keep drafts unpublished until approved.</p>
     </section>

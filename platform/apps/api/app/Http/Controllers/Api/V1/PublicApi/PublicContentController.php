@@ -34,8 +34,20 @@ class PublicContentController extends Controller
             $entry->body = HtmlContentSanitizer::clean($entry->body);
             $metadata = $entry->metadata ?? [];
             $photo = trim((string) ($metadata['photo_url'] ?? ''));
-            if ($photo !== '' && ! preg_match('~^(https?://|/(?!/))~i', $photo)) {
+            $photoScheme = strtolower((string) parse_url($photo, PHP_URL_SCHEME));
+            $photoIsSafe = ($photoScheme === 'https' && filter_var($photo, FILTER_VALIDATE_URL))
+                || ($photo !== '' && str_starts_with($photo, '/') && ! str_starts_with($photo, '//') && ! str_contains($photo, '\\'));
+            if ($photo !== '' && ! $photoIsSafe) {
                 unset($metadata['photo_url']);
+            }
+
+            $linkedin = trim((string) ($metadata['linkedin_url'] ?? ''));
+            $linkedinHost = strtolower((string) parse_url($linkedin, PHP_URL_HOST));
+            $linkedinIsSafe = filter_var($linkedin, FILTER_VALIDATE_URL)
+                && strtolower((string) parse_url($linkedin, PHP_URL_SCHEME)) === 'https'
+                && in_array($linkedinHost, ['linkedin.com', 'www.linkedin.com'], true);
+            if ($linkedin !== '' && ! $linkedinIsSafe) {
+                unset($metadata['linkedin_url']);
             }
             $entry->metadata = $metadata;
 

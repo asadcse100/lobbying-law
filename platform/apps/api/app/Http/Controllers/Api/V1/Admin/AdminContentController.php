@@ -122,37 +122,58 @@ class AdminContentController extends Controller
         ]);
 
         if ($data['content_type'] === 'organogram') {
-            $metadata = Validator::make($data['metadata'] ?? [], [
+            $rules = [
                 'position' => ['nullable', 'string', 'max:160'],
                 'department' => ['nullable', 'string', 'max:160'],
                 'parent_slug' => ['nullable', 'string', 'max:160', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
                 'display_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
-                'photo_url' => [
+                'photo_url' => ['nullable', 'string', 'max:2048', $this->safeProfileImageRule()],
+            ];
+        } elseif (in_array($data['content_type'], ['board_member', 'team_member'], true)) {
+            $rules = [
+                'position' => ['nullable', 'string', 'max:160'],
+                'display_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
+                'photo_url' => ['nullable', 'string', 'max:2048', $this->safeProfileImageRule()],
+                'linkedin_url' => [
                     'nullable',
                     'string',
                     'max:2048',
                     function (string $attribute, mixed $value, \Closure $fail): void {
-                        if ($value === null || $value === '') {
-                            return;
-                        }
-                        $validRemote = filter_var($value, FILTER_VALIDATE_URL)
-                            && in_array(strtolower((string) parse_url($value, PHP_URL_SCHEME)), ['http', 'https'], true);
-                        $validLocal = is_string($value)
-                            && str_starts_with($value, '/')
-                            && ! str_starts_with($value, '//')
-                            && ! str_contains($value, '\\\\')
-                            && ! preg_match('/[\\x00-\\x20]/', $value);
-                        if (! $validRemote && ! $validLocal) {
-                            $fail('The photo URL must be an HTTP(S) URL or a local path beginning with a single slash.');
+                        if ($value === null || $value === '') return;
+                        $host = strtolower((string) parse_url($value, PHP_URL_HOST));
+                        $scheme = strtolower((string) parse_url($value, PHP_URL_SCHEME));
+                        if (! filter_var($value, FILTER_VALIDATE_URL) || $scheme !== 'https' || ! in_array($host, ['linkedin.com', 'www.linkedin.com'], true)) {
+                            $fail('Enter a valid HTTPS LinkedIn profile URL.');
                         }
                     },
                 ],
-            ])->validate();
+            ];
+        }
 
+        if (isset($rules)) {
+            $metadata = Validator::make($data['metadata'] ?? [], $rules)->validate();
             $data['metadata'] = array_merge($data['metadata'] ?? [], $metadata);
         }
 
         return $data;
+    }
+
+
+    private function safeProfileImageRule(): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail): void {
+            if ($value === null || $value === '') return;
+            $scheme = strtolower((string) parse_url($value, PHP_URL_SCHEME));
+            $validRemote = filter_var($value, FILTER_VALIDATE_URL) && in_array($scheme, ['https'], true);
+            $validLocal = is_string($value)
+                && str_starts_with($value, '/')
+                && ! str_starts_with($value, '//')
+                && ! str_contains($value, '\\')
+                && ! preg_match('/[\x00-\x20]/', $value);
+            if (! $validRemote && ! $validLocal) {
+                $fail('The photo URL must be an HTTPS URL or a local path beginning with a single slash.');
+            }
+        };
     }
 
     private function assertOrganogramHierarchy(array $data, ?ContentEntry $entry = null): void
