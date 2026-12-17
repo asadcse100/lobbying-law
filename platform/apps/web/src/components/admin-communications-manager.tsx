@@ -143,7 +143,7 @@ export default function AdminCommunicationsManager({locale}:{locale:Locale}) {
         </label>
         <p className="communication-consent-note admin-form-wide">{bn
           ?"Enquiries, mediation ও professional applicants-এর category-তে কেবল recorded privacy/contact consent থাকা record অন্তর্ভুক্ত। Send করার আগে recipient count যাচাই করুন।"
-          :"Enquiry, mediation and professional-applicant categories include only records with recorded privacy/contact consent. Review recipient counts before sending."}</p>
+          :"Public enquiry, mediation and professional-applicant categories include only records with a separate Email/SMS Updates opt-in. Privacy-policy consent or application-contact consent alone is not campaign permission. Review recipient counts before sending."}</p>
         <div className="admin-management-actions admin-form-wide">
           <button className="button" type="submit" disabled={busy||!channels.length||!category||!message.trim()||(!channelStatus?.email_ready&&!channelStatus?.sms_ready)}>{busy?(bn?"পাঠানো হচ্ছে…":"Sending…"):(bn?"নির্বাচিত category-তে পাঠান":"Send to selected category")} ↗</button>
           <span className="communication-limit-note">{bn?"প্রতি campaign সর্বোচ্চ":"Maximum per campaign"} {recipientLimit} {bn?"টি channel delivery":"channel deliveries"}</span>

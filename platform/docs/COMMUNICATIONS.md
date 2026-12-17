@@ -6,11 +6,11 @@ Recipient categories:
 - Client accounts
 - Partner accounts
 - Mediator accounts
-- Consented enquiries (privacy_consent = true)
-- Mediation applicants (consent_to_contact_at is present)
-- Professional applicants (consent_at is present)
+- Enquiries (`email_updates_consent` or `sms_updates_consent`, depending on the selected channel)
+- Mediation applicants (a separate channel opt-in plus `consent_to_contact_at`)
+- Professional applicants (a separate channel opt-in plus `consent_at`)
 
-Recipient previews expose counts only. Delivery history stores masked email addresses or phone numbers, never the full destination.
+Recipient previews expose counts only. The privacy-policy consent and application-contact consent are not treated as bulk campaign permission. Delivery history stores masked email addresses or phone numbers, never the full destination.
 
 ## Email configuration
 
@@ -54,3 +54,6 @@ The provider must return a 2xx HTTP response for an accepted delivery. This gene
 - Public intake categories are included only where the corresponding contact-consent record exists.
 - Campaign activity is audited. Delivery history stores masked destinations.
 - Configure and test email/SMS using a controlled internal category before sending to applicants.
+
+
+Registered users (staff, clients, partners and mediators) must opt in separately from their own Profile & Settings. They can provide a phone number and control email and SMS update preferences there. Existing accounts default to opted out.

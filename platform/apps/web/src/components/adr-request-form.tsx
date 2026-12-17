@@ -48,6 +48,11 @@ export default function AdrRequestForm({ locale }: Props) {
     <label>{bn ? "বিরোধের সংক্ষিপ্ত বিবরণ" : "Brief dispute summary"}<textarea name="summary" required minLength={30} maxLength={3000} rows={5} placeholder={bn ? "প্রাথমিক তথ্য দিন; গোপন বা অ্যাকাউন্ট-সংক্রান্ত তথ্য দেবেন না।" : "Provide a high-level summary only. Do not include confidential account details."} /></label>
     <div className="form-warning"><strong>{bn ? "গুরুত্বপূর্ণ:" : "Important:"}</strong> {bn ? "এই ফর্মে ঋণ হিসাব নম্বর, জাতীয় পরিচয়পত্র, গোপন ব্যাংক নথি বা সংবেদনশীল ব্যক্তিগত তথ্য দেবেন না।" : "Do not submit loan account numbers, national ID numbers, confidential bank records or sensitive personal data here."}</div>
     <label className="consent-check"><input type="checkbox" name="consent_to_contact" value="1" required /><span>{bn ? "প্রাথমিক যাচাই ও যোগাযোগের জন্য আমার দেওয়া তথ্য ব্যবহারে সম্মতি দিচ্ছি। এটি মধ্যস্থতায় সম্মতি নয়।" : "I consent to use of my information for initial review and contact. This is not consent to commence mediation."}</span></label>
+    <div className="communication-opt-in">
+      <strong>{bn?"ঐচ্ছিক আপডেট":"Optional service updates"}</strong>
+      <label className="consent-check"><input type="checkbox" name="email_updates_consent" value="1"/><span>{bn?"এই mediation request ও সংশ্লিষ্ট সেবা বিষয়ে Email updates পেতে চাই।":"I agree to receive email updates about this mediation request and related services."}</span></label>
+      <label className="consent-check"><input type="checkbox" name="sms_updates_consent" value="1"/><span>{bn?"আমার দেওয়া ফোন নম্বরে SMS updates পেতে চাই।":"I agree to receive SMS updates at the phone number provided."}</span></label>
+    </div>
     <button className="button" type="submit" disabled={busy}>{busy ? (bn ? "জমা হচ্ছে…" : "Submitting…") : (bn ? "মধ্যস্থতার আবেদন জমা দিন" : "Submit Mediation Request")} ↗</button>
     {error && <p className="form-error" role="alert">{error}</p>}
     {reference && <div className="form-success" role="status"><strong>{bn ? "অনুরোধ গ্রহণ করা হয়েছে" : "Request received"}</strong><span>{bn ? "আপনার রেফারেন্স:" : "Your reference:"} <b>{reference}</b></span><small>{bn ? "এটি প্রাথমিক অনুরোধ; মধ্যস্থতা শুরু হয়েছে এমন নয়।" : "This is an initial request; mediation has not commenced."}</small></div>}

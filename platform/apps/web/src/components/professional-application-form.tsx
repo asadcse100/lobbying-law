@@ -60,6 +60,11 @@ export default function ProfessionalApplicationForm({
     <label>{bn ? "আবেদনের বিবরণ" : "Application statement"}<textarea name="message" required minLength={30} maxLength={5000} rows={5} placeholder={bn ? "আপনার অভিজ্ঞতা, আগ্রহ ও সম্ভাব্য অবদানের বিবরণ লিখুন।" : "Describe your experience, interest and potential contribution."} /></label>
     <label className="honeypot-field" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
     <label className="consent-check"><input type="checkbox" name="consent_to_contact" value="1" required /><span>{bn ? "আবেদন পর্যালোচনা ও যোগাযোগের জন্য আমার তথ্য ব্যবহারে সম্মতি দিচ্ছি।" : "I consent to the use of my information for application review and contact."}</span></label>
+    <div className="communication-opt-in">
+      <strong>{bn?"ঐচ্ছিক আপডেট":"Optional service updates"}</strong>
+      <label className="consent-check"><input type="checkbox" name="email_updates_consent" value="1"/><span>{bn?"আমার application ও সংশ্লিষ্ট সেবা বিষয়ে Email updates পেতে চাই।":"I agree to receive email updates about my application and related services."}</span></label>
+      <label className="consent-check"><input type="checkbox" name="sms_updates_consent" value="1"/><span>{bn?"আমার দেওয়া ফোন নম্বরে SMS updates পেতে চাই।":"I agree to receive SMS updates at the phone number provided."}</span></label>
+    </div>
     <button className="button" type="submit" disabled={busy}>{busy ? (bn ? "জমা হচ্ছে…" : "Submitting…") : (bn ? "আবেদন জমা দিন" : "Submit application")} ↗</button>
     {error && <p className="form-error" role="alert">{error}</p>}
     {reference && <div className="form-success" role="status"><strong>{bn ? "আবেদন গ্রহণ করা হয়েছে" : "Application received"}</strong><span>{bn ? "আপনার রেফারেন্স নম্বর:" : "Your reference number:"} <b>{reference}</b></span><small>{bn ? "এই নম্বরটি সংরক্ষণ করুন। Admin team আবেদনটি পর্যালোচনা করবে।" : "Please keep this reference. The administration team will review your application."}</small></div>}
