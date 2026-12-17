@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import type { Locale } from "@/lib/locale";
 import { apiRequest } from "@/lib/api-client";
 
-type Section = "dashboard" | "intake" | "applications" | "payments" | "cases" | "partners" | "cms" | "users" | "settings";
+type Section = "dashboard" | "intake" | "applications" | "payments" | "cases" | "partners" | "cms" | "users" | "settings" | "profile" | "security";
 type AdminTheme = "light" | "dark";
 const ADMIN_THEME_EVENT = "llca-admin-theme-change";
 
@@ -89,6 +89,8 @@ const titles: Record<Section, [string, string]> = {
   cms: ["Website CMS", "ওয়েবসাইট CMS"],
   users: ["User & role management", "ইউজার ও রোল ব্যবস্থাপনা"],
   settings: ["Platform settings", "প্ল্যাটফর্ম সেটিংস"],
+  profile: ["Profile & settings", "প্রোফাইল ও সেটিংস"],
+  security: ["Security & MFA", "নিরাপত্তা ও MFA"],
 };
 
 export default function AdminWorkspaceShell({ locale, active, children }: { locale: Locale; active: Section; children: ReactNode }) {
@@ -212,8 +214,8 @@ export default function AdminWorkspaceShell({ locale, active, children }: { loca
             </button>
             {profileOpen && <div className="admin-profile-menu">
               <div className="admin-profile-menu-head"><strong>{user?.name ?? "Staff account"}</strong><small>{user?.email ?? user?.role?.replaceAll("_", " ")}</small></div>
-              <Link href={"/" + locale + "/admin/settings"} onClick={() => setProfileOpen(false)}>{bn ? "প্রোফাইল ও সেটিংস" : "Profile & settings"}</Link>
-              <Link href={"/" + locale + "/admin/mfa"} onClick={() => setProfileOpen(false)}>{bn ? "নিরাপত্তা ও MFA" : "Security & MFA"}</Link>
+              <Link href={"/" + locale + "/admin/profile"} onClick={() => setProfileOpen(false)}>{bn ? "প্রোফাইল ও সেটিংস" : "Profile & settings"}</Link>
+              <Link href={"/" + locale + "/admin/security"} onClick={() => setProfileOpen(false)}>{bn ? "নিরাপত্তা ও MFA" : "Security & MFA"}</Link>
               <Link href={"/" + locale} onClick={() => setProfileOpen(false)}>{bn ? "Public website" : "Public website"}</Link>
               <button type="button" onClick={() => void logout()}>{bn ? "সাইন আউট" : "Sign out"}</button>
             </div>}
