@@ -5,7 +5,6 @@ import ProfessionalTeamDirectory from "@/components/professional-team-directory"
 
 export function generateStaticParams() { return locales.map((locale) => ({ locale })); }
 
-;
 
 export default async function TeamPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params; if (!isLocale(locale)) notFound(); const bn = locale === "bn";

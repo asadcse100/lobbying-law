@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import type { Locale } from "@/lib/locale";
 import { apiRequest } from "@/lib/api-client";
 
@@ -71,7 +72,7 @@ export default function PublishedPeople({
           <div className="people-card-top">
             <div className="people-card-avatar">
               {photo
-                ? <img src={photo} alt={entry.title} loading="lazy" />
+                ? <Image src={photo} alt={entry.title} width={80} height={80} sizes="80px" unoptimized />
                 : <span aria-label={entry.title}>{initials}</span>}
             </div>
             {linkedin && <a className="people-linkedin" href={linkedin} target="_blank" rel="noopener noreferrer" aria-label={(bn ? entry.title + " এর LinkedIn প্রোফাইল" : entry.title + " on LinkedIn")}>
