@@ -48,7 +48,7 @@ export default function ProfessionalTeamDirectory({ locale }: { locale: Locale }
             <h3>{name}</h3>
             <p className="people-card-position">{role}</p>
             <p className="people-card-bio">{bn ? "Lobbying and The Law-এর পেশাগত টিমের সদস্য।" : "A member of the professional team at Lobbying and The Law."}</p>
-            <button type="button" className="people-card-read" onClick={() => setSelected([name, role, photo])}>
+            <button type="button" className="people-card-read" onClick={() => setSelected(members.find((member) => member[0] === name) ?? null)}>
               {bn ? "সম্পূর্ণ প্রোফাইল দেখুন" : "Read full profile"} <span aria-hidden="true">→</span>
             </button>
           </div>
