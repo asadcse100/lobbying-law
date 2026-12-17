@@ -1,60 +1,40 @@
 "use client";
-
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import type { Locale } from "@/lib/locale";
 import { apiRequest } from "@/lib/api-client";
 
-type Summary = {
-  counts: Record<string, number>;
-  recent_adr_requests: Array<{
-    reference: string;
-    applicant_type: string;
-    organisation: string | null;
-    dispute_category: string;
-    status: string;
-    created_at: string;
-  }>;
-};
+type Row={reference:string;applicant_type:string;organisation:string|null;dispute_category:string;status:string;created_at:string};
+type Summary={counts:Record<string,number>;recent_adr_requests:Row[]};
+const palette=["#315d83","#b37a43","#42947d","#7e78b9","#c16f76"];
+const dateKey=(d:Date)=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 
-export default function AdminDashboard({ locale }: { locale: Locale }) {
-  const router = useRouter();
-  const bn = locale === "bn";
-  const [data, setData] = useState<Summary | null>(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    let active = true;
-    apiRequest<{ data: Summary }>("/api/v1/admin/dashboard")
-      .then((result) => { if (active) setData(result.data); })
-      .catch((caught) => {
-        if (!active) return;
-        setError(caught instanceof Error ? caught.message : "Unable to load dashboard.");
-      });
-    return () => { active = false; };
-  }, []);
-
-  async function logout() {
-    try {
-      await apiRequest("/api/v1/auth/logout", { method: "POST", csrf: true });
-    } finally {
-      router.push("/" + locale + "/admin/login");
-    }
-  }
-
-  if (error) return <div className="auth-card"><p className="form-error">{error}</p><button className="button" onClick={() => router.push("/" + locale + "/admin/login")}>{bn ? "লগইন পেজ" : "Back to login"}</button></div>;
-  if (!data) return <div className="auth-card"><p>{bn ? "ড্যাশবোর্ড লোড হচ্ছে…" : "Loading dashboard…"}</p></div>;
-
-  const labels: Record<string, string> = bn
-    ? { new_enquiries:"নতুন enquiry", new_fee_quotes:"ফি কোটেশন", new_adr_requests:"নতুন ADR অনুরোধ", adr_in_screening:"যাচাই চলছে", awaiting_mutual_consent:"সম্মতির অপেক্ষায়" }
-    : { new_enquiries:"New enquiries", new_fee_quotes:"Fee quote requests", new_adr_requests:"New ADR requests", adr_in_screening:"In screening", awaiting_mutual_consent:"Awaiting consent" };
-
-  return <div className="admin-dashboard">
-    <div className="dashboard-top"><div><span className="section-index">LLCA / ADMINISTRATION</span><h2>{bn ? "Intake dashboard" : "Intake dashboard"}</h2><p>{bn ? "প্রাথমিক অনুরোধ ও enquiry-এর সারসংক্ষেপ।" : "Overview of public intake and enquiries."}</p><div className="admin-dashboard-links"><Link className="text-link" href={"/" + locale + "/admin/intake"}>{bn ? "ADR intake queue খুলুন" : "Open ADR intake queue"} ↗</Link><Link className="text-link" href={"/" + locale + "/admin/cases"}>{bn ? "Formal case management খুলুন" : "Open formal case management"} ↗</Link></div></div><button className="button button-outline" onClick={logout}>{bn ? "লগআউট" : "Sign out"}</button></div>
-    <div className="dashboard-stats">{Object.entries(data.counts).map(([key,value])=><article className="stat-card" key={key}><span>{labels[key] ?? key}</span><strong>{value}</strong></article>)}</div>
-    <section className="dashboard-table"><div className="dashboard-table-heading"><h3>{bn ? "সাম্প্রতিক ADR অনুরোধ" : "Recent ADR requests"}</h3><span>{bn ? "ব্যক্তিগত তথ্য সীমিতভাবে দেখানো হয়েছে" : "Limited personal data shown"}</span></div>
-      <div className="table-scroll"><table><thead><tr><th>Reference</th><th>{bn ? "আবেদনকারী" : "Applicant"}</th><th>{bn ? "প্রতিষ্ঠান" : "Organisation"}</th><th>{bn ? "অবস্থা" : "Status"}</th><th>{bn ? "তারিখ" : "Received"}</th></tr></thead><tbody>{data.recent_adr_requests.map((item)=><tr key={item.reference}><td><strong>{item.reference}</strong></td><td>{item.applicant_type}</td><td>{item.organisation ?? "—"}</td><td><span className="status-pill">{item.status}</span></td><td>{new Date(item.created_at).toLocaleDateString(locale === "bn" ? "bn-BD" : "en-GB")}</td></tr>)}{data.recent_adr_requests.length===0 && <tr><td colSpan={5}>{bn ? "এখনও কোনো অনুরোধ নেই" : "No ADR requests yet."}</td></tr>}</tbody></table></div>
-    </section>
-  </div>;
+export default function AdminDashboard({locale}:{locale:Locale}) {
+ const bn=locale==="bn";
+ const [data,setData]=useState<Summary|null>(null),[error,setError]=useState("");
+ const [month,setMonth]=useState(()=>new Date(new Date().getFullYear(),new Date().getMonth(),1));
+ const [selected,setSelected]=useState(()=>dateKey(new Date()));
+ useEffect(()=>{let live=true;apiRequest<{data:Summary}>("/api/v1/admin/dashboard").then(r=>{if(live)setData(r.data)}).catch(e=>{if(live)setError(e instanceof Error?e.message:"Unable to load dashboard.")});return()=>{live=false}},[]);
+ const labels:Record<string,string>=bn?{new_enquiries:"নতুন enquiry",new_fee_quotes:"ফি কোটেশন",new_adr_requests:"নতুন mediation অনুরোধ",adr_in_screening:"যাচাই চলছে",awaiting_mutual_consent:"সম্মতির অপেক্ষায়"}:{new_enquiries:"New enquiries",new_fee_quotes:"Fee quote requests",new_adr_requests:"New mediation requests",adr_in_screening:"In screening",awaiting_mutual_consent:"Awaiting consent"};
+ const stats=useMemo(()=>Object.entries(data?.counts??{}).map(([key,value])=>({key,label:labels[key]??key.replaceAll("_"," "),value:Number(value)||0})),[data,bn]);
+ const total=stats.reduce((n,x)=>n+x.value,0),max=Math.max(1,...stats.map(x=>x.value)),ring=2*Math.PI*39;
+ const events=useMemo(()=>{const map=new Map<string,Row[]>();for(const row of data?.recent_adr_requests??[]){const d=new Date(row.created_at);if(!Number.isNaN(d.getTime())){const k=dateKey(d);map.set(k,[...(map.get(k)??[]),row])}}return map},[data]);
+ const cells=useMemo(()=>{const y=month.getFullYear(),m=month.getMonth(),offset=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),length=Math.ceil((offset+n)/7)*7;return Array.from({length},(_,i)=>{const d=new Date(y,m,i-offset+1),key=dateKey(d);return{d,key,inMonth:d.getMonth()===m,count:events.get(key)?.length??0}})},[month,events]);
+ const recentDays=useMemo(()=>{const now=new Date();return Array.from({length:7},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-6+i),key=dateKey(d);return{d,key,count:events.get(key)?.length??0}})},[events]);
+ const maxDay=Math.max(1,...recentDays.map(x=>x.count)),selectedDate=new Date(selected+"T12:00:00"),selectedCount=events.get(selected)?.length??0;
+ const monthTitle=new Intl.DateTimeFormat(bn?"bn-BD":"en-GB",{month:"long",year:"numeric"}).format(month);
+ const weekdays=bn?["রবি","সোম","মঙ্গল","বুধ","বৃহ","শুক্র","শনি"]:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+ if(error)return <div className="auth-card"><p className="form-error">{error}</p><Link className="button" href={"/"+locale+"/admin/login"}>{bn?"লগইন পেজ":"Back to login"}</Link></div>;
+ if(!data)return <div className="auth-card"><p>{bn?"ড্যাশবোর্ড লোড হচ্ছে…":"Loading dashboard…"}</p></div>;
+ return <div className="admin-dashboard">
+  <div className="dashboard-top"><div><span className="section-index">LLCA / ADMINISTRATION</span><h2>{bn?"প্রশাসনিক ড্যাশবোর্ড":"Administration overview"}</h2><p>{bn?"নতুন অনুরোধ, চলমান কার্যক্রম ও সাম্প্রতিক কাজের সারসংক্ষেপ।":"A live overview of incoming requests, workflow queues and recent activity."}</p><div className="admin-dashboard-links"><Link className="text-link" href={"/"+locale+"/admin/intake"}>{bn?"Mediation intake queue":"Open mediation intake"} ↗</Link><Link className="text-link" href={"/"+locale+"/admin/cases"}>Case management ↗</Link></div></div><span className="admin-dashboard-updated"><i/>{bn?"লাইভ ডেটা":"Live data"}</span></div>
+  <div className="dashboard-stats">{stats.map(x=><article className="stat-card" key={x.key}><span>{x.label}</span><strong>{x.value.toLocaleString(bn?"bn-BD":"en-GB")}</strong></article>)}</div>
+  <section className="admin-report-grid">
+   <article className="admin-report-card admin-report-wide"><div className="admin-report-heading"><div><span>WORKFLOW REPORT</span><h3>{bn?"অনুরোধের অবস্থা":"Request status overview"}</h3></div><small>{bn?"সার্ভারের বর্তমান গণনা":"Current server counts"}</small></div><div className="admin-report-bars">{stats.map((x,i)=><div className="admin-report-bar-row" key={x.key}><span className="admin-report-bar-label">{x.label}</span><div className="admin-report-bar-track"><span className="admin-report-bar-fill" style={{width:(x.value/max*100)+"%",background:palette[i%palette.length]}}/></div><strong>{x.value}</strong></div>)}</div></article>
+   <article className="admin-report-card"><div className="admin-report-heading"><div><span>INTAKE MIX</span><h3>{bn?"মোট কার্যক্রম":"Workload mix"}</h3></div></div><div className="admin-donut-layout"><div className="admin-donut-wrap"><svg className="admin-donut" viewBox="0 0 110 110" role="img" aria-label={total+" records"}><circle cx="55" cy="55" r="39" fill="none" stroke="var(--admin-chart-track,#edf1f5)" strokeWidth="12"/>{stats.map((x,i)=>{const prior=stats.slice(0,i).reduce((s,v)=>s+v.value,0),len=total?x.value/total*ring:0,off=total?prior/total*ring:0;return <circle key={x.key} cx="55" cy="55" r="39" fill="none" stroke={palette[i%palette.length]} strokeWidth="12" strokeDasharray={len+" "+ring} strokeDashoffset={-off} transform="rotate(-90 55 55)"/>})}</svg><div className="admin-donut-total"><strong>{total}</strong><small>{bn?"মোট":"TOTAL"}</small></div></div><div className="admin-donut-legend">{stats.map((x,i)=><div key={x.key}><i style={{background:palette[i%palette.length]}}/><span>{x.label}</span><strong>{x.value}</strong></div>)}</div></div></article>
+   <article className="admin-report-card"><div className="admin-report-heading"><div><span>RECENT ACTIVITY</span><h3>{bn?"শেষ ৭ দিনের অনুরোধ":"Requests over 7 days"}</h3></div><small>{bn?"সাম্প্রতিক ৮টি রেকর্ডের ভিত্তিতে":"From latest 8 records"}</small></div><div className="admin-activity-chart">{recentDays.map(x=><div className="admin-activity-column" key={x.key}><strong>{x.count}</strong><div className="admin-activity-track"><span style={{height:(x.count?Math.max(10,x.count/maxDay*100):4)+"%"}}/></div><small>{new Intl.DateTimeFormat(bn?"bn-BD":"en-GB",{weekday:"short"}).format(x.d)}</small></div>)}</div></article>
+   <article className="admin-report-card admin-calendar-card"><div className="admin-report-heading"><div><span>SCHEDULE &amp; ACTIVITY</span><h3>{bn?"ক্যালেন্ডার":"Calendar"}</h3></div><div className="admin-calendar-controls"><button type="button" onClick={()=>setMonth(x=>new Date(x.getFullYear(),x.getMonth()-1,1))} aria-label="Previous month">‹</button><strong>{monthTitle}</strong><button type="button" onClick={()=>setMonth(x=>new Date(x.getFullYear(),x.getMonth()+1,1))} aria-label="Next month">›</button></div></div><div className="admin-calendar-grid">{weekdays.map(x=><span className="admin-calendar-weekday" key={x}>{x}</span>)}{cells.map(cell=><button key={cell.key} type="button" className={"admin-calendar-day"+(!cell.inMonth?" is-outside":"")+(cell.key===selected?" is-selected":"")+(cell.key===dateKey(new Date())?" is-today":"")} onClick={()=>setSelected(cell.key)} aria-pressed={cell.key===selected} aria-label={cell.d.toLocaleDateString(bn?"bn-BD":"en-GB")+", "+cell.count+" requests"}><span>{cell.d.getDate().toLocaleString(bn?"bn-BD":"en-GB")}</span>{cell.count>0&&<i aria-hidden="true"/>}</button>)}</div><div className="admin-calendar-selected"><strong>{selectedDate.toLocaleDateString(bn?"bn-BD":"en-GB",{day:"numeric",month:"long",year:"numeric"})}</strong><span>{selectedCount?(bn?selectedCount+"টি সাম্প্রতিক আবেদন":selectedCount+" recent request(s)"):(bn?"এই তারিখে সাম্প্রতিক কোনো আবেদন নেই":"No recent request recorded for this date")}</span></div></article>
+  </section>
+  <section className="dashboard-table"><div className="dashboard-table-heading"><h3>{bn?"সাম্প্রতিক Mediation অনুরোধ":"Recent mediation requests"}</h3><span>{bn?"ব্যক্তিগত তথ্য সীমিতভাবে দেখানো হয়েছে":"Limited personal data shown"}</span></div><div className="table-scroll"><table><thead><tr><th>Reference</th><th>{bn?"আবেদনকারী":"Applicant"}</th><th>{bn?"প্রতিষ্ঠান":"Organisation"}</th><th>{bn?"অবস্থা":"Status"}</th><th>{bn?"তারিখ":"Received"}</th></tr></thead><tbody>{data.recent_adr_requests.map(row=><tr key={row.reference}><td><strong>{row.reference}</strong></td><td>{row.applicant_type}</td><td>{row.organisation??"—"}</td><td><span className="status-pill">{row.status}</span></td><td>{new Date(row.created_at).toLocaleDateString(locale==="bn"?"bn-BD":"en-GB")}</td></tr>)}{!data.recent_adr_requests.length&&<tr><td colSpan={5}>{bn?"এখনও কোনো অনুরোধ নেই":"No mediation requests yet."}</td></tr>}</tbody></table></div></section>
+ </div>;
 }
