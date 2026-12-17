@@ -61,6 +61,7 @@ class PublicPaymentTest extends TestCase
         $response = $this->postJson('/api/v1/public/payments/checkout', [
             'invoice_reference' => $invoice->reference,
             'provider' => 'bkash',
+            'locale' => 'en',
         ]);
 
         $response->assertStatus(409);
