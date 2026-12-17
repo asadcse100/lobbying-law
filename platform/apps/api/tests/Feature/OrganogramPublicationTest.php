@@ -94,4 +94,67 @@ class OrganogramPublicationTest extends TestCase
         $this->assertStringNotContainsString('onclick', $entry->body);
         $this->assertStringNotContainsString('javascript:', $entry->body);
     }
+
+    public function test_organogram_rejects_missing_cross_language_and_circular_parent_relationships(): void
+    {
+        $editor = $this->contentManager();
+
+        $this->actingAs($editor)->postJson('/api/v1/admin/cms/entries', [
+            'content_type' => 'organogram',
+            'locale' => 'en',
+            'slug' => 'root-director',
+            'title' => 'Root Director',
+            'status' => 'published',
+        ])->assertCreated();
+
+        $root = ContentEntry::query()->where('slug', 'root-director')->firstOrFail();
+
+        $this->postJson('/api/v1/admin/cms/entries', [
+            'content_type' => 'organogram',
+            'locale' => 'en',
+            'slug' => 'missing-parent-child',
+            'title' => 'Missing Parent Child',
+            'status' => 'draft',
+            'metadata' => ['parent_slug' => 'unknown-parent'],
+        ])->assertUnprocessable()->assertJsonValidationErrors(['metadata.parent_slug']);
+
+        $this->postJson('/api/v1/admin/cms/entries', [
+            'content_type' => 'organogram',
+            'locale' => 'bn',
+            'slug' => 'bangla-child',
+            'title' => 'বাংলা child',
+            'status' => 'draft',
+            'metadata' => ['parent_slug' => 'root-director'],
+        ])->assertUnprocessable()->assertJsonValidationErrors(['metadata.parent_slug']);
+
+        $this->postJson('/api/v1/admin/cms/entries', [
+            'content_type' => 'organogram',
+            'locale' => 'en',
+            'slug' => 'child-director',
+            'title' => 'Child Director',
+            'status' => 'published',
+            'metadata' => ['parent_slug' => 'root-director'],
+        ])->assertCreated();
+
+        $child = ContentEntry::query()->where('slug', 'child-director')->firstOrFail();
+
+        $this->patchJson('/api/v1/admin/cms/entries/'.$root->id, [
+            'content_type' => 'organogram',
+            'locale' => 'en',
+            'slug' => 'root-director',
+            'title' => 'Root Director',
+            'status' => 'published',
+            'metadata' => ['parent_slug' => 'child-director'],
+        ])->assertUnprocessable()->assertJsonValidationErrors(['metadata.parent_slug']);
+
+        $this->assertDatabaseHas('content_entries', [
+            'id' => $root->id,
+            'slug' => 'root-director',
+        ]);
+        $this->assertDatabaseHas('content_entries', [
+            'id' => $child->id,
+            'slug' => 'child-director',
+        ]);
+    }
+
 }

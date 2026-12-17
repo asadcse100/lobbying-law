@@ -11,6 +11,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Validator;
 
 class AdminContentController extends Controller
 {
@@ -54,6 +56,7 @@ class AdminContentController extends Controller
         $contentType = $request->validate(['content_type' => ['required', Rule::in(self::CONTENT_TYPES)]])['content_type'];
         $this->ensureCanManage($request->user(), $contentType);
         $data = $this->validated($request);
+        $this->assertOrganogramHierarchy($data);
         $data['body'] = HtmlContentSanitizer::clean($data['body'] ?? null);
         $data['created_by'] = $request->user()->id;
         $data['updated_by'] = $request->user()->id;
@@ -72,6 +75,7 @@ class AdminContentController extends Controller
         $contentType = $request->validate(['content_type' => ['required', Rule::in(self::CONTENT_TYPES)]])['content_type'];
         $this->ensureCanManage($request->user(), $contentType);
         $data = $this->validated($request, $entry);
+        $this->assertOrganogramHierarchy($data, $entry);
         $data['body'] = HtmlContentSanitizer::clean($data['body'] ?? null);
         $data['updated_by'] = $request->user()->id;
         $data['published_at'] = $data['status'] === 'published' ? ($entry->published_at ?? now()) : null;
@@ -104,7 +108,7 @@ class AdminContentController extends Controller
         );
         if ($entry) $unique->ignore($entry->getKey());
 
-        return $request->validate([
+        $data = $request->validate([
             'content_type' => ['required', Rule::in(self::CONTENT_TYPES)],
             'locale' => ['required', Rule::in(['en', 'bn'])],
             'slug' => ['required', 'string', 'max:160', $unique],
@@ -116,6 +120,124 @@ class AdminContentController extends Controller
             'seo_description' => ['nullable', 'string', 'max:320'],
             'metadata' => ['nullable', 'array'],
         ]);
+
+        if ($data['content_type'] === 'organogram') {
+            $metadata = Validator::make($data['metadata'] ?? [], [
+                'position' => ['nullable', 'string', 'max:160'],
+                'department' => ['nullable', 'string', 'max:160'],
+                'parent_slug' => ['nullable', 'string', 'max:160', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
+                'display_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
+                'photo_url' => [
+                    'nullable',
+                    'string',
+                    'max:2048',
+                    function (string $attribute, mixed $value, \Closure $fail): void {
+                        if ($value === null || $value === '') {
+                            return;
+                        }
+                        $validRemote = filter_var($value, FILTER_VALIDATE_URL)
+                            && in_array(strtolower((string) parse_url($value, PHP_URL_SCHEME)), ['http', 'https'], true);
+                        $validLocal = is_string($value)
+                            && str_starts_with($value, '/')
+                            && ! str_starts_with($value, '//')
+                            && ! str_contains($value, '\\\\')
+                            && ! preg_match('/[\\x00-\\x20]/', $value);
+                        if (! $validRemote && ! $validLocal) {
+                            $fail('The photo URL must be an HTTP(S) URL or a local path beginning with a single slash.');
+                        }
+                    },
+                ],
+            ])->validate();
+
+            $data['metadata'] = array_merge($data['metadata'] ?? [], $metadata);
+        }
+
+        return $data;
+    }
+
+    private function assertOrganogramHierarchy(array $data, ?ContentEntry $entry = null): void
+    {
+        if (($data['content_type'] ?? null) !== 'organogram') {
+            return;
+        }
+
+        $locale = $data['locale'];
+        $slug = $data['slug'];
+        $parentSlug = trim((string) ($data['metadata']['parent_slug'] ?? ''));
+
+        if ($entry && $entry->content_type === 'organogram') {
+            $existingChildren = ContentEntry::query()
+                ->where('content_type', 'organogram')
+                ->where('locale', $entry->locale)
+                ->get(['id', 'slug', 'status', 'metadata']);
+
+            $children = $existingChildren->filter(
+                fn (ContentEntry $candidate): bool => ($candidate->metadata['parent_slug'] ?? null) === $entry->slug
+            );
+
+            if ($slug !== $entry->slug && $children->isNotEmpty()) {
+                throw ValidationException::withMessages([
+                    'slug' => 'This node has child entries. Reassign those children before changing its slug.',
+                ]);
+            }
+
+            if (($data['status'] ?? 'draft') !== 'published'
+                && $children->contains(fn (ContentEntry $child): bool => $child->status === 'published')) {
+                throw ValidationException::withMessages([
+                    'status' => 'A node with published children must remain published.',
+                ]);
+            }
+        }
+
+        if ($parentSlug === '') {
+            return;
+        }
+
+        $parent = ContentEntry::query()
+            ->where('content_type', 'organogram')
+            ->where('locale', $locale)
+            ->where('slug', $parentSlug)
+            ->first();
+
+        if (! $parent) {
+            throw ValidationException::withMessages([
+                'metadata.parent_slug' => 'Select an existing parent node in the same language.',
+            ]);
+        }
+
+        if ($entry && $parent->is($entry)) {
+            throw ValidationException::withMessages([
+                'metadata.parent_slug' => 'An organogram node cannot report to itself.',
+            ]);
+        }
+
+        if (($data['status'] ?? 'draft') === 'published' && $parent->status !== 'published') {
+            throw ValidationException::withMessages([
+                'status' => 'Publish the parent node before publishing this child node.',
+            ]);
+        }
+
+        $visited = [];
+        $cursor = $parent;
+        while ($cursor) {
+            if ($cursor->slug === $slug || isset($visited[$cursor->id])) {
+                throw ValidationException::withMessages([
+                    'metadata.parent_slug' => 'This reporting relationship would create a circular organogram.',
+                ]);
+            }
+
+            $visited[$cursor->id] = true;
+            $ancestorSlug = trim((string) ($cursor->metadata['parent_slug'] ?? ''));
+            if ($ancestorSlug === '') {
+                break;
+            }
+
+            $cursor = ContentEntry::query()
+                ->where('content_type', 'organogram')
+                ->where('locale', $locale)
+                ->where('slug', $ancestorSlug)
+                ->first();
+        }
     }
 
     private function audit(Request $request, ContentEntry $entry, string $action, array $before, array $after): void
