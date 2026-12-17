@@ -1324,3 +1324,59 @@ body{font-family:var(--sans);font-size:16px;line-height:1.65;color:var(--ink)}
 .admin-shell.admin-theme-dark .admin-consent-evidence p{color:#d3deeb}
 .admin-shell.admin-theme-dark .admin-consent-evidence small{color:#9eafc4}
 @media(max-width:740px){.admin-shell .admin-sidebar.is-collapsed .admin-sidebar-label{display:flex}}
+
+
+/* Admin content authoring and image-inspired three-column forms */
+.admin-shell .admin-management-form.admin-form-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.admin-shell .admin-management-form .admin-form-wide{grid-column:1/-1}
+.admin-shell .admin-form-grid label{min-width:0;gap:7px;color:#47748f;font-size:12px;font-weight:700}
+.admin-shell .admin-form-grid input,.admin-shell .admin-form-grid select,.admin-shell .admin-form-grid textarea{min-width:0;width:100%;min-height:43px;padding:10px 12px;border:1px solid #d7e0e8;border-radius:5px;background:#fff;color:#344b60;font:400 12px var(--sans);box-shadow:inset 0 1px 2px rgba(28,54,77,.035);transition:border-color .18s,box-shadow .18s}
+.admin-shell .admin-form-grid select{border-color:#3e9cc9;background-color:#3e9cc9;color:#fff;font-weight:600}
+.admin-shell .admin-form-grid input:focus,.admin-shell .admin-form-grid select:focus,.admin-shell .admin-form-grid textarea:focus{outline:0;border-color:#e18c8c;box-shadow:0 0 0 2px rgba(216,105,105,.14)}
+.admin-shell .admin-form-grid .admin-management-actions{padding:0;display:flex;gap:10px;flex-wrap:wrap}
+.rich-text-editor{min-width:0;overflow:hidden;border:1px solid #d9e2eb;border-radius:9px;background:#fff;box-shadow:0 3px 12px rgba(27,44,65,.035)}
+.rich-text-toolbar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:9px 10px;border-bottom:1px solid #e7edf3;background:#f6f9fc}
+.rich-text-toolbar button{min-height:30px;padding:5px 9px;border:1px solid #dce5ed;border-radius:6px;background:#fff;color:#405b73;font:700 11px var(--sans);cursor:pointer}
+.rich-text-toolbar button:hover{background:#eaf2f8;border-color:#b9ccdc;color:#1c5277}
+.rich-text-toolbar button:disabled{opacity:.5;cursor:not-allowed}
+.rich-text-toolbar-divider{width:1px;height:22px;margin:0 3px;background:#d8e1e9}
+.rich-text-editor-canvas{min-height:210px;padding:15px 16px;outline:0;color:#2c4057;font:400 13px/1.75 var(--sans);overflow-wrap:anywhere}
+.rich-text-editor-canvas:empty:before{content:attr(data-placeholder);color:#9aa8b6;pointer-events:none}
+.rich-text-editor-canvas h2{margin:15px 0 8px;font-size:22px;color:#263e57}
+.rich-text-editor-canvas h3{margin:12px 0 7px;font-size:18px;color:#263e57}
+.rich-text-editor-canvas p{margin:0 0 9px}
+.rich-text-editor-canvas ul,.rich-text-editor-canvas ol{padding-left:24px}
+.rich-text-editor-canvas blockquote{margin:12px 0;padding:8px 13px;border-left:3px solid #b58a54;background:#f7f4ee;color:#647487}
+.rich-text-editor-footer{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-top:1px solid #edf1f5;background:#fbfcfd;color:#8493a3;font-size:9px}
+.admin-shell.admin-theme-dark .admin-form-grid label{color:#a9c4d7}
+.admin-shell.admin-theme-dark .admin-form-grid input,.admin-shell.admin-theme-dark .admin-form-grid textarea{background:#0d1929!important;border-color:#35475e!important;color:#e2ebf6!important}
+.admin-shell.admin-theme-dark .admin-form-grid select{background:#287da8!important;border-color:#287da8!important;color:#fff!important}
+.admin-shell.admin-theme-dark .rich-text-editor{background:#0d1929;border-color:#35475e}
+.admin-shell.admin-theme-dark .rich-text-toolbar{background:#17263a;border-color:#35475e}
+.admin-shell.admin-theme-dark .rich-text-toolbar button{background:#20334a;border-color:#405772;color:#d2e0ef}
+.admin-shell.admin-theme-dark .rich-text-editor-canvas{color:#e0eaf5}
+.admin-shell.admin-theme-dark .rich-text-editor-canvas h2,.admin-shell.admin-theme-dark .rich-text-editor-canvas h3{color:#f0f5fb}
+.admin-shell.admin-theme-dark .rich-text-editor-footer{background:#142338;border-color:#35475e;color:#91a5bd}
+@media(max-width:900px){.admin-shell .admin-management-form.admin-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.admin-shell .admin-management-form.admin-form-grid{grid-template-columns:1fr}.admin-shell .admin-management-form .admin-form-wide{grid-column:auto}.rich-text-editor-footer{flex-direction:column}}
+/* Published company organogram */
+.organogram-tree{overflow-x:auto;padding:14px 2px 28px}
+.organogram-root-list{display:flex;justify-content:center;align-items:flex-start;gap:26px;min-width:max-content}
+.organogram-branch{position:relative;display:flex;flex-direction:column;align-items:center;min-width:210px;max-width:290px;padding-top:24px}
+.organogram-root-list>.organogram-branch{padding-top:0}
+.organogram-card{position:relative;z-index:1;width:100%;min-height:128px;padding:20px 18px;border:1px solid #d8d4c9;border-top:4px solid #b38a4c;border-radius:9px;background:#fffdf8;box-shadow:0 8px 22px rgba(35,45,53,.07);text-align:center}
+.organogram-photo{width:58px;height:58px;object-fit:cover;object-position:center 20%;border-radius:50%;margin:0 auto 9px;border:2px solid #e5d5b7}
+.organogram-card-copy{display:grid;justify-items:center;gap:5px}
+.organogram-department{color:#a17b46;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.organogram-card h3{margin:0;color:#1b344b;font:700 16px/1.35 var(--sans)}
+.organogram-card strong{color:#65778a;font-size:11px;font-weight:600;line-height:1.45}
+.organogram-card p{margin:5px 0 0;color:#718093;font-size:10px;line-height:1.6}
+.organogram-bio{color:#667689;font-size:10px;line-height:1.7}
+.organogram-bio p{margin:0 0 6px}
+.organogram-children{position:relative;display:flex;justify-content:center;align-items:flex-start;gap:17px;width:max-content;max-width:none;padding:27px 9px 0}
+.organogram-children:before{content:"";position:absolute;top:0;left:50%;height:16px;border-left:1px solid #c8b58f}
+.organogram-children>.organogram-branch:before{content:"";position:absolute;top:0;left:50%;height:24px;border-left:1px solid #c8b58f}
+.organogram-children:after{content:"";position:absolute;top:0;left:calc(50% - (100% - 18px)/2);right:calc(50% - (100% - 18px)/2);border-top:1px solid #c8b58f}
+.organogram-children>.organogram-branch:first-child:after{content:"";position:absolute;top:0;left:50%;width:50%;border-top:1px solid #c8b58f}
+.organogram-children>.organogram-branch:last-child:after{content:"";position:absolute;top:0;right:50%;width:50%;border-top:1px solid #c8b58f}
+@media(max-width:760px){.organogram-root-list{justify-content:flex-start}.organogram-branch{min-width:190px}.organogram-children{gap:12px}}

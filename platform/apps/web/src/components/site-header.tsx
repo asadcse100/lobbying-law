@@ -56,6 +56,7 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
         { href: "/about/mission-vision-values", label: bn ? "মিশন, ভিশন ও মূলনীতি" : "Mission, Vision & Core Values" },
         { href: "/board", label: bn ? "বোর্ড" : "Board" },
         { href: "/team", label: bn ? "টিম" : "Team" },
+        { href: "/organogram", label: bn ? "কোম্পানির অর্গানোগ্রাম" : "Company Organogram" },
         { href: "/partners", label: bn ? "পার্টনার" : "Partners" },
         { href: "/contact", label: bn ? "যোগাযোগ" : "Contact" },
       ],

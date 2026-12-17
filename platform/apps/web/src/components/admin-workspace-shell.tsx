@@ -66,6 +66,7 @@ const submenus: Partial<Record<Section, { href: string; en: string; bn: string; 
     { href: "/admin/cms?type=specialist_capability#cms-content-library", en: "Specialist Capabilities", bn: "বিশেষায়িত সক্ষমতা", permission: "cms.content.manage" },
     { href: "/admin/cms?type=board_member#cms-content-library", en: "Board profiles", bn: "বোর্ড প্রোফাইল", permission: "cms.content.manage" },
     { href: "/admin/cms?type=team_member#cms-content-library", en: "Team profiles", bn: "টিম প্রোফাইল", permission: "cms.content.manage" },
+    { href: "/admin/cms?type=organogram#cms-content-library", en: "Company Organogram", bn: "কোম্পানির অর্গানোগ্রাম", permission: "cms.content.manage" },
     { href: "/admin/cms?type=mission_value#cms-content-library", en: "Mission & Values", bn: "মিশন ও মূলনীতি", permission: "cms.content.manage" },
   ],
   settings: [

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { Locale } from "@/lib/locale";
 import { apiRequest } from "@/lib/api-client";
+import RichTextEditor from "@/components/rich-text-editor";
 
 type Entry = {
   id: number; content_type: string; locale: string; slug: string; title: string;
@@ -12,7 +13,7 @@ type Entry = {
 const types = [
   ["page", "Page"], ["insight", "Insight / article"], ["faq", "FAQ"], ["announcement", "Announcement"],
   ["specialist_capability", "Specialist capability"], ["panel_member", "Conciliation panel member"],
-  ["board_member", "Board profile"], ["team_member", "Team profile"], ["mission_value", "Mission / Vision / Core Value"],
+  ["board_member", "Board profile"], ["team_member", "Team profile"], ["mission_value", "Mission / Vision / Core Value"], ["organogram", "Company organogram"],
 ] as const;
 const empty = {
   content_type: "page", locale: "en", slug: "", title: "", excerpt: "", body: "",
@@ -22,6 +23,8 @@ const empty = {
 export default function AdminCmsManager({ locale, initialType = "" }: { locale: Locale; initialType?: string }) {
   const bn = locale === "bn";
   const [items, setItems] = useState<Entry[]>([]);
+  const [organogramEntries, setOrganogramEntries] = useState<Entry[]>([]);
+  const [orgFields, setOrgFields] = useState({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" });
   const [type, setType] = useState(initialType);
   const [form, setForm] = useState({ ...empty, content_type: initialType || empty.content_type });
   const [editing, setEditing] = useState<number | null>(null);
@@ -34,6 +37,14 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
     const result = await apiRequest<{ data: { data: Entry[] } }>("/api/v1/admin/cms/entries" + query);
     setItems(result.data.data);
   }, [type]);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest<{ data: { data: Entry[] } }>("/api/v1/admin/cms/entries?type=organogram")
+      .then((result) => { if (active) setOrganogramEntries(result.data.data); })
+      .catch(() => { if (active) setOrganogramEntries([]); });
+    return () => { active = false; };
+  }, [items]);
 
   useEffect(() => {
     let active = true;
@@ -50,6 +61,14 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
 
   function edit(entry: Entry) {
     setEditing(entry.id);
+    const metadata = entry.metadata ?? {};
+    setOrgFields({
+      position: String(metadata.position ?? ""),
+      department: String(metadata.department ?? ""),
+      parent_slug: String(metadata.parent_slug ?? ""),
+      display_order: String(metadata.display_order ?? "0"),
+      photo_url: String(metadata.photo_url ?? ""),
+    });
     setForm({
       content_type: entry.content_type, locale: entry.locale, slug: entry.slug, title: entry.title,
       excerpt: entry.excerpt ?? "", body: entry.body ?? "", status: entry.status,
@@ -62,7 +81,19 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
     event.preventDefault();
     setBusy(true); setError(""); setNotice("");
     try {
-      const metadata = JSON.parse(form.metadata || "{}") as Record<string, unknown>;
+      let metadata: Record<string, unknown>;
+      if (form.content_type === "organogram") {
+        metadata = {
+          position: orgFields.position.trim(),
+          department: orgFields.department.trim(),
+          parent_slug: orgFields.parent_slug || null,
+          display_order: Number(orgFields.display_order) || 0,
+          photo_url: orgFields.photo_url.trim() || null,
+        };
+        if (form.slug.trim() === orgFields.parent_slug.trim() && orgFields.parent_slug.trim()) throw new Error("An organogram node cannot be its own parent.");
+      } else {
+        metadata = JSON.parse(form.metadata || "{}") as Record<string, unknown>;
+      }
       if (!metadata || Array.isArray(metadata) || typeof metadata !== "object") throw new Error("Metadata must be a JSON object.");
       const payload = { ...form, metadata };
       delete (payload as Partial<typeof payload>).metadata;
@@ -71,7 +102,7 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
         method: editing ? "PATCH" : "POST", csrf: true, body: requestBody,
       });
       setNotice(bn ? "কনটেন্ট সংরক্ষণ হয়েছে।" : "Content saved.");
-      setEditing(null); setForm({ ...empty, content_type: type || empty.content_type }); await load();
+      setEditing(null); setForm({ ...empty, content_type: type || empty.content_type }); setOrgFields({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" }); await load();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not save content.");
     } finally { setBusy(false); }
@@ -88,23 +119,29 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
   }
 
   return <div className="admin-management-page">
-    <div className="dashboard-top"><div><span className="section-index">WEBSITE / CONTENT MANAGEMENT</span><h2>{bn ? "CMS ও কনটেন্ট" : "CMS & content"}</h2><p>{bn ? "দ্বিভাষিক পেজ, ইনসাইট, Conciliation Panel, Specialist Capabilities এবং team profile পরিচালনা করুন।" : "Manage bilingual pages, insights, Conciliation Panel, Specialist Capabilities and people profiles."}</p></div></div>
+    <div className="dashboard-top"><div><span className="section-index">WEBSITE / CONTENT MANAGEMENT</span><h2>{bn ? "CMS ও কনটেন্ট" : "CMS & content"}</h2><p>{bn ? "দ্বিভাষিক পেজ, ইনসাইট, Conciliation Panel, Specialist Capabilities এবং team profile পরিচালনা করুন।" : "Manage bilingual pages, insights, Conciliation Panel, Specialist Capabilities, Company Organogram and people profiles."}</p></div></div>
     {error && <p className="form-error" role="alert">{error}</p>}
     {notice && <p className="form-success" role="status">{notice}</p>}
     <section className="admin-management-card">
-      <div className="admin-management-heading"><h3>{editing ? "Edit content" : "Create content"}</h3></div>
-      <form className="admin-management-form" onSubmit={save}>
+      <div className="admin-management-heading"><h3>{editing ? "Edit content" : "Create content"}</h3><p>Structured content editor · changes remain Draft until published.</p></div>
+      <form className="admin-management-form admin-form-grid" onSubmit={save}>
         <label>Content type<select value={form.content_type} onChange={(event) => set("content_type", event.target.value)}>{types.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
         <label>Language<select value={form.locale} onChange={(event) => set("locale", event.target.value)}><option value="en">English</option><option value="bn">বাংলা</option></select></label>
         <label>Title<input required minLength={2} maxLength={220} value={form.title} onChange={(event) => set("title", event.target.value)} /></label>
         <label>Slug<input maxLength={160} value={form.slug} onChange={(event) => set("slug", event.target.value)} /></label>
         <label>Short description / excerpt<textarea maxLength={500} value={form.excerpt} onChange={(event) => set("excerpt", event.target.value)} /></label>
-        <label>Published content<textarea rows={8} maxLength={50000} value={form.body} onChange={(event) => set("body", event.target.value)} /></label>
-        <label>Metadata (JSON object)<textarea rows={4} value={form.metadata} onChange={(event) => set("metadata", event.target.value)} placeholder='{"category":"Commercial mediation","expertise":["Banking","Corporate"]}' /></label>
+        <label className="admin-form-wide">Published content<RichTextEditor value={form.body} onChange={(value) => set("body", value)} placeholder="Write the approved content here…" /></label>
+        {form.content_type === "organogram" ? <>
+          <label>Designation<input value={orgFields.position} onChange={(event) => setOrgFields((current) => ({ ...current, position: event.target.value }))} placeholder="e.g. Managing Director" /></label>
+          <label>Department<input value={orgFields.department} onChange={(event) => setOrgFields((current) => ({ ...current, department: event.target.value }))} placeholder="e.g. Executive Management" /></label>
+          <label>Reports to<select value={orgFields.parent_slug} onChange={(event) => setOrgFields((current) => ({ ...current, parent_slug: event.target.value }))}><option value="">Top level / Board</option>{organogramEntries.filter((entry) => entry.locale === form.locale && entry.id !== editing).map((entry) => <option value={entry.slug} key={entry.id}>{entry.title} — {String(entry.metadata?.position ?? entry.title)}</option>)}</select></label>
+          <label>Display order<input type="number" min="0" max="9999" value={orgFields.display_order} onChange={(event) => setOrgFields((current) => ({ ...current, display_order: event.target.value }))} /></label>
+          <label>Photo URL (optional)<input type="url" value={orgFields.photo_url} onChange={(event) => setOrgFields((current) => ({ ...current, photo_url: event.target.value }))} placeholder="https://… or /images/…" /></label>
+        </> : <label className="admin-form-wide">Metadata (JSON object)<textarea rows={4} value={form.metadata} onChange={(event) => set("metadata", event.target.value)} placeholder='{"category":"Commercial mediation","expertise":["Banking","Corporate"]}' /></label>}
         <label>SEO title<input maxLength={220} value={form.seo_title} onChange={(event) => set("seo_title", event.target.value)} /></label>
         <label>SEO description<textarea maxLength={320} value={form.seo_description} onChange={(event) => set("seo_description", event.target.value)} /></label>
         <label>Status<select value={form.status} onChange={(event) => set("status", event.target.value)}><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>
-        <div className="admin-management-actions"><button className="button" disabled={busy}>{busy ? "Saving…" : editing ? "Update" : "Create"}</button>{editing && <button type="button" className="button button-outline" onClick={() => { setEditing(null); setForm({ ...empty, content_type: type || empty.content_type }); }}>Cancel</button>}</div>
+        <div className="admin-management-actions admin-form-wide"><button className="button" disabled={busy}>{busy ? "Saving…" : editing ? "Update" : "Create"}</button>{editing && <button type="button" className="button button-outline" onClick={() => { setEditing(null); setForm({ ...empty, content_type: type || empty.content_type }); setOrgFields({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" }); }}>Cancel</button>}</div>
       </form>
       <p className="admin-management-note">Publishing a record makes it available on the matching public page for the selected language. Keep drafts unpublished until approved.</p>
     </section>

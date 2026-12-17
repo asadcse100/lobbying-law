@@ -48,7 +48,7 @@ export default function PublishedContent({
         <span className="published-content-type">{entry.metadata?.category ? String(entry.metadata.category) : type.replaceAll("_", " ")}</span>
         <h3>{entry.title}</h3>
         {entry.excerpt && <p className="published-content-excerpt">{entry.excerpt}</p>}
-        {entry.body && <p className="published-content-body">{entry.body}</p>}
+        {entry.body && <div className="published-content-body rich-content-rendered" dangerouslySetInnerHTML={{ __html: entry.body }} />}
         {entry.published_at && <time dateTime={entry.published_at}>{new Date(entry.published_at).toLocaleDateString(locale === "bn" ? "bn-BD" : "en-GB")}</time>}
       </article>
     ))}
