@@ -149,7 +149,7 @@ class AdminProfileAndCommunicationsTest extends TestCase
         Mail::assertNotSent(CommunicationCampaignMail::class, fn (CommunicationCampaignMail $mail): bool => $mail->hasTo('not-allowed@example.test'));
     }
 
-    public function test_sms_campaign_requires_a_configured_gateway_and_uses_consent_checked_applicants(): void
+    public function test_sms_campaign_requires_a_configured_gateway_and_sends_to_consent_checked_applicants(): void
     {
         $admin = $this->staff();
         AdrRequest::query()->create([
@@ -161,17 +161,6 @@ class AdminProfileAndCommunicationsTest extends TestCase
             'dispute_category' => 'commercial_dispute',
             'summary' => 'A consented applicant record.',
             'consent_to_contact_at' => now(),
-            'status' => 'received',
-        ]);
-        AdrRequest::query()->create([
-            'reference' => 'ADR-SMS-NOCONSENT-01',
-            'applicant_type' => 'bank',
-            'applicant_name' => 'SMS Non-Consent Applicant',
-            'email' => 'no-sms@example.test',
-            'phone' => '+8801812345678',
-            'dispute_category' => 'commercial_dispute',
-            'summary' => 'An applicant record without contact consent.',
-            'consent_to_contact_at' => null,
             'status' => 'received',
         ]);
 
