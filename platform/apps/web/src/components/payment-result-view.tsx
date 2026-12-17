@@ -28,31 +28,40 @@ export default function PaymentResultView({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const load = useCallback(async () => {
-    if (!paymentReference) {
-      setError(bn ? "পেমেন্ট রেফারেন্স পাওয়া যায়নি।" : "Payment reference is missing.");
-      setLoading(false);
-      return;
-    }
+  const retrieve = useCallback(async (): Promise<PaymentStatus> => {
+    if (!paymentReference) throw new Error(bn ? "পেমেন্ট রেফারেন্স পাওয়া যায়নি।" : "Payment reference is missing.");
+    const result = await apiRequest<{ data: PaymentStatus }>(
+      "/api/v1/public/payments/" + encodeURIComponent(paymentReference),
+    );
+    return result.data;
+  }, [bn, paymentReference]);
 
+  const load = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const result = await apiRequest<{ data: PaymentStatus }>(
-        "/api/v1/public/payments/" + encodeURIComponent(paymentReference),
-      );
-      setPayment(result.data);
+      setPayment(await retrieve());
     } catch (caught) {
       setPayment(null);
       setError(caught instanceof Error ? caught.message : (bn ? "পেমেন্টের অবস্থা পাওয়া যায়নি।" : "Payment status could not be retrieved."));
     } finally {
       setLoading(false);
     }
-  }, [bn, paymentReference]);
+  }, [bn, retrieve]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let active = true;
+    retrieve()
+      .then((result) => { if (active) setPayment(result); })
+      .catch((caught: unknown) => {
+        if (active) {
+          setPayment(null);
+          setError(caught instanceof Error ? caught.message : (bn ? "পেমেন্টের অবস্থা পাওয়া যায়নি।" : "Payment status could not be retrieved."));
+        }
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [bn, retrieve]);
 
   const paid = payment?.payment_status === "paid" && payment.invoice_status === "paid";
   const review = payment?.payment_status === "review";
