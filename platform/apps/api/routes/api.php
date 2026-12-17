@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\Admin\AdminContentController;
 use App\Http\Controllers\Api\V1\Admin\AdminPartnerController;
 use App\Http\Controllers\Api\V1\Admin\AdminProfessionalApplicationController;
 use App\Http\Controllers\Api\V1\Admin\AdminPaymentController;
+use App\Http\Controllers\Api\V1\Admin\AdminCommunicationController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\Portal\PortalCaseController;
 use App\Http\Controllers\Api\V1\Portal\PortalInvitationController;
@@ -82,6 +83,12 @@ Route::prefix('v1')->group(function (): void {
             Route::patch('/professional-applications/{application}/status', [AdminProfessionalApplicationController::class, 'updateStatus'])->middleware(['permission:intake.view', 'permission:intake.manage']);
             Route::get('/payments', [AdminPaymentController::class, 'index'])->middleware('permission:finance.view');
             Route::post('/payments', [AdminPaymentController::class, 'store'])->middleware('permission:finance.manage');
+
+            Route::prefix('communications')->middleware('permission:communications.manage')->group(function (): void {
+                Route::get('/categories', [AdminCommunicationController::class, 'categories']);
+                Route::get('/', [AdminCommunicationController::class, 'index']);
+                Route::post('/send', [AdminCommunicationController::class, 'send'])->middleware('throttle:5,1');
+            });
 
             Route::prefix('intake')->middleware('permission:intake.view')->group(function (): void {
                 Route::get('/adr-requests', [AdminIntakeController::class, 'adrRequests']);
