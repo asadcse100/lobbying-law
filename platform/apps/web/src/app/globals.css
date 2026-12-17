@@ -1205,3 +1205,71 @@ body{font-family:var(--sans);font-size:16px;line-height:1.65;color:var(--ink)}
 @media(max-width:1050px){.admin-report-grid{grid-template-columns:1fr 1fr}.admin-report-wide{grid-column:1/-1}.admin-donut-layout{grid-template-columns:130px minmax(0,1fr)}.admin-donut-wrap{width:128px;height:128px}}
 @media(max-width:760px){.admin-report-grid{grid-template-columns:1fr}.admin-report-wide,.admin-calendar-card{grid-column:auto}}
 @media(max-width:520px){.admin-report-card{padding:16px}.admin-report-heading{flex-direction:column;gap:8px}.admin-report-heading>small{text-align:left}.admin-report-bar-row{grid-template-columns:minmax(90px,1fr) minmax(65px,1fr) 30px;gap:8px}.admin-report-bar-label{font-size:10px}.admin-donut-layout{grid-template-columns:112px minmax(0,1fr);gap:10px}.admin-donut-wrap{width:110px;height:110px}.admin-donut-total strong{font-size:22px}.admin-calendar-grid{gap:3px}.admin-calendar-day{min-height:38px}.admin-calendar-selected{align-items:flex-start;flex-direction:column;gap:5px}.admin-calendar-selected span{text-align:left}}
+
+
+/* Final Admin usability pass: larger permission labels, tactile tables and clearer forms */
+.admin-shell .admin-role-matrix article{padding:20px 22px;gap:22px}
+.admin-shell .admin-role-matrix article>div:first-child strong{font-size:14px;line-height:1.45}
+.admin-shell .admin-role-matrix article>div:first-child small{font-size:11px;line-height:1.65}
+.admin-shell .admin-role-permissions{gap:8px}
+.admin-shell .admin-role-permissions span{padding:7px 10px;border:1px solid #dfe6ee;border-radius:7px;background:#f4f7fa;color:#40556d;font:600 11px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.admin-shell .admin-management-heading h3{font-size:18px;letter-spacing:-.015em}
+.admin-shell .admin-management-heading p{font-size:13px;line-height:1.75}
+.admin-shell .admin-management-form{gap:18px;padding:23px}
+.admin-shell .admin-management-form label{gap:8px;font-size:13px;line-height:1.45}
+.admin-shell .admin-management-form input,
+.admin-shell .admin-management-form select,
+.admin-shell .admin-management-form textarea,
+.admin-shell .admin-management-filters input,
+.admin-shell .admin-management-filters select{min-height:47px;padding:11px 13px;border-radius:9px;font-size:14px;transition:border-color .18s,box-shadow .18s,background .18s}
+.admin-shell .admin-management-table{border-collapse:separate;border-spacing:0}
+.admin-shell .admin-management-table th{padding:15px 17px;font-size:11px;letter-spacing:.075em}
+.admin-shell .admin-management-table td{padding:15px 17px;font-size:13px;line-height:1.5}
+.admin-shell .admin-management-table td strong{font-size:13px}
+.admin-shell .admin-management-table td small{font-size:11px}
+.admin-shell .admin-management-table select{min-height:38px;padding:7px 10px;font-size:12px}
+.admin-shell .admin-management-table tbody tr{transition:background .16s,box-shadow .16s}
+.admin-shell .admin-management-table tbody tr:nth-child(even){background:#fbfcfd}
+.admin-shell .admin-management-table tbody tr:hover{background:#f1f6fa;box-shadow:inset 3px 0 0 #b47a3d}
+.admin-shell .admin-management-form input:focus,
+.admin-shell .admin-management-form select:focus,
+.admin-shell .admin-management-form textarea:focus,
+.admin-shell .admin-management-filters input:focus,
+.admin-shell .admin-management-filters select:focus,
+.admin-shell .admin-management-table select:focus,
+.admin-shell .request-form input:focus,
+.admin-shell .request-form select:focus,
+.admin-shell .request-form textarea:focus{outline:none;border-color:#7e9dbb;box-shadow:0 0 0 3px rgba(75,117,157,.14)}
+.admin-shell .button,
+.admin-shell button.button,
+.admin-shell .admin-signout{min-height:42px;border-radius:9px;font-size:13px;font-weight:700;letter-spacing:0;transition:transform .16s,box-shadow .16s,background .16s,border-color .16s}
+.admin-shell .button:not(:disabled):hover,
+.admin-shell button.button:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 6px 15px rgba(29,56,84,.14)}
+.admin-shell button:disabled{cursor:not-allowed;opacity:.56}
+.admin-shell .admin-management-filters .button{min-width:100px}
+.admin-shell .admin-management-table .button-small{min-height:36px;padding:8px 12px;font-size:12px}
+.admin-shell .table-scroll,
+.admin-shell .admin-management-table-wrap{scrollbar-width:thin;scrollbar-color:#bac7d5 #edf1f5}
+.admin-shell .table-scroll::-webkit-scrollbar,
+.admin-shell .admin-management-table-wrap::-webkit-scrollbar{height:8px}
+.admin-shell .table-scroll::-webkit-scrollbar-thumb,
+.admin-shell .admin-management-table-wrap::-webkit-scrollbar-thumb{border-radius:10px;background:#bac7d5}
+.admin-shell.admin-theme-dark .admin-role-matrix article{border-color:#2b3c52}
+.admin-shell.admin-theme-dark .admin-role-permissions span{border-color:#3b5069;background:#20334a;color:#d1deed;font-size:11px}
+.admin-shell.admin-theme-dark .admin-management-table tbody tr:nth-child(even){background:#152338}
+.admin-shell.admin-theme-dark .admin-management-table tbody tr:hover{background:#1d3048;box-shadow:inset 3px 0 0 #c39a62}
+.admin-shell.admin-theme-dark .admin-management-table select{background:#0d1929;color:#e2ebf6}
+.admin-shell.admin-theme-dark .admin-management-table th{background:#1a2a40}
+.admin-shell.admin-theme-dark .admin-management-table td{border-color:#2b3c52}
+.admin-shell.admin-theme-dark .admin-management-form input:focus,
+.admin-shell.admin-theme-dark .admin-management-form select:focus,
+.admin-shell.admin-theme-dark .admin-management-form textarea:focus,
+.admin-shell.admin-theme-dark .admin-management-filters input:focus,
+.admin-shell.admin-theme-dark .admin-management-filters select:focus{border-color:#7398bd!important;box-shadow:0 0 0 3px rgba(115,152,189,.18)}
+.admin-shell.admin-theme-dark .button.button-outline{background:#17263a;border-color:#3a506a;color:#d7e2ef}
+.admin-shell.admin-theme-dark .button.button-outline:hover{background:#263c57;color:#fff}
+@media(max-width:760px){
+ .admin-shell .admin-role-matrix article{padding:17px}
+ .admin-shell .admin-management-form{padding:18px}
+ .admin-shell .admin-management-table td,.admin-shell .admin-management-table th{padding:12px}
+}
