@@ -29,10 +29,7 @@ class PublicPaymentController extends Controller
             'locale' => ['required', Rule::in(['en', 'bn'])],
         ]);
 
-        $enabledProviders = collect($gateway->enabledProviders())->pluck('provider')->all();
-        abort_unless(in_array($data['provider'], $enabledProviders, true), 422, 'This payment gateway is not currently available.');
-
-        $transaction = DB::transaction(function () use ($data): PaymentTransaction {
+        $transaction = DB::transaction(function () use ($data, $gateway): PaymentTransaction {
             $invoice = FeeInvoice::query()
                 ->where('reference', $data['invoice_reference'])
                 ->lockForUpdate()
@@ -40,6 +37,9 @@ class PublicPaymentController extends Controller
 
             abort_unless($invoice->status === 'open', 409, 'This invoice is not open for payment.');
             abort_if($invoice->expires_at && $invoice->expires_at->isPast(), 410, 'This invoice has expired.');
+
+            $enabledProviders = collect($gateway->enabledProviders())->pluck('provider')->all();
+            abort_unless(in_array($data['provider'], $enabledProviders, true), 422, 'This payment gateway is not currently available.');
 
             return PaymentTransaction::query()->create([
                 'fee_invoice_id' => $invoice->id,
