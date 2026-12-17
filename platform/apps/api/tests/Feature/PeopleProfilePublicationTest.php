@@ -73,8 +73,8 @@ class PeopleProfilePublicationTest extends TestCase
                 'linkedin_url' => 'https://example.test/person',
             ],
         ])->assertUnprocessable()->assertJsonValidationErrors([
-            'metadata.photo_url',
-            'metadata.linkedin_url',
+            'photo_url',
+            'linkedin_url',
         ]);
 
         $this->assertDatabaseCount('content_entries', 0);
