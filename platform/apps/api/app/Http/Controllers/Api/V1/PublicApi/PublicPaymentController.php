@@ -61,7 +61,9 @@ class PublicPaymentController extends Controller
         } catch (\Throwable $exception) {
             $transaction->forceFill(['status' => 'failed', 'gateway_response' => ['error' => 'Gateway initiation failed']])->save();
             report($exception);
-            throw new RuntimeException('The selected payment gateway is temporarily unavailable. Please contact the office or try another gateway.', 0, $exception);
+            throw new HttpResponseException(response()->json([
+                'message' => 'The selected payment gateway is temporarily unavailable. Please contact the office or try another gateway.',
+            ], 503));
         }
     }
 
