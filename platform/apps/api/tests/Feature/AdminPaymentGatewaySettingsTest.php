@@ -100,7 +100,7 @@ class AdminPaymentGatewaySettingsTest extends TestCase
         ])->assertOk();
 
         $record->refresh();
-        $this->assertArrayNotHasKey('signature_key', $record->credentials);
+        $this->assertNull($record->credentials['signature_key'] ?? null);
     }
 
     public function test_finance_manager_cannot_read_or_change_gateway_credentials(): void

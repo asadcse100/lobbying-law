@@ -188,7 +188,8 @@ class AdminSettingsController extends Controller
         $changed = [];
 
         foreach ($cleared as $key) {
-            unset($credentials[$key]);
+            // Explicit null overrides any legacy .env fallback for a cleared credential.
+            $credentials[$key] = null;
         }
 
         foreach ($credentialKeys as $key) {

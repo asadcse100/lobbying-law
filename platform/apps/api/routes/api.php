@@ -1,26 +1,26 @@
 <?php
 
-use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminCaseController;
-use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminDashboardController;
-use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminIntakeController;
-use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminUserController;
-use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminSettingsController;
-use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminContentController;
-use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminPartnerController;
-use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminProfessionalApplicationController;
-use App\\Http\\Controllers\\Api\\V1\\Admin\\AdminPaymentController;
-use App\\Http\\Controllers\\Api\\V1\\AuthController;
-use App\\Http\\Controllers\\Api\\V1\\Portal\\PortalCaseController;
-use App\\Http\\Controllers\\Api\\V1\\Portal\\PortalInvitationController;
-use App\\Http\\Controllers\\Api\\V1\\Portal\\PartnerPortalController;
-use App\\Http\\Controllers\\Api\\V1\\Portal\\ClientDocumentController;
-use App\\Http\\Controllers\\Api\\V1\\PublicApi\\StoreAdrRequestController;
-use App\\Http\\Controllers\\Api\\V1\\PublicApi\\StoreEnquiryController;
-use App\\Http\\Controllers\\Api\\V1\\PublicApi\\StoreFeeQuoteRequestController;
-use App\\Http\\Controllers\\Api\\V1\\PublicApi\\PublicContentController;
-use App\\Http\\Controllers\\Api\\V1\\PublicApi\\StoreProfessionalApplicationController;
-use App\\Http\\Controllers\\Api\\V1\\PublicApi\\PublicPaymentController;
-use Illuminate\\Support\\Facades\\Route;
+use App\Http\Controllers\Api\V1\Admin\AdminCaseController;
+use App\Http\Controllers\Api\V1\Admin\AdminDashboardController;
+use App\Http\Controllers\Api\V1\Admin\AdminIntakeController;
+use App\Http\Controllers\Api\V1\Admin\AdminUserController;
+use App\Http\Controllers\Api\V1\Admin\AdminSettingsController;
+use App\Http\Controllers\Api\V1\Admin\AdminContentController;
+use App\Http\Controllers\Api\V1\Admin\AdminPartnerController;
+use App\Http\Controllers\Api\V1\Admin\AdminProfessionalApplicationController;
+use App\Http\Controllers\Api\V1\Admin\AdminPaymentController;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\Portal\PortalCaseController;
+use App\Http\Controllers\Api\V1\Portal\PortalInvitationController;
+use App\Http\Controllers\Api\V1\Portal\PartnerPortalController;
+use App\Http\Controllers\Api\V1\Portal\ClientDocumentController;
+use App\Http\Controllers\Api\V1\PublicApi\StoreAdrRequestController;
+use App\Http\Controllers\Api\V1\PublicApi\StoreEnquiryController;
+use App\Http\Controllers\Api\V1\PublicApi\StoreFeeQuoteRequestController;
+use App\Http\Controllers\Api\V1\PublicApi\PublicContentController;
+use App\Http\Controllers\Api\V1\PublicApi\StoreProfessionalApplicationController;
+use App\Http\Controllers\Api\V1\PublicApi\PublicPaymentController;
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
     Route::prefix('public')->middleware('throttle:10,1')->group(function (): void {
