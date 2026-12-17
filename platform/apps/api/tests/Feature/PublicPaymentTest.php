@@ -33,6 +33,7 @@ class PublicPaymentTest extends TestCase
         $response = $this->postJson('/api/v1/public/payments/checkout', [
             'invoice_reference' => $invoice->reference,
             'provider' => 'aamarpay',
+            'locale' => 'en',
         ]);
 
         $response->assertOk()
