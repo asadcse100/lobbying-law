@@ -6,12 +6,13 @@ import { useRouter } from "next/navigation";
 import type { Locale } from "@/lib/locale";
 import { apiRequest } from "@/lib/api-client";
 
-type Section = "dashboard" | "intake" | "applications" | "cases" | "partners" | "cms" | "users" | "settings";
+type Section = "dashboard" | "intake" | "applications" | "payments" | "cases" | "partners" | "cms" | "users" | "settings";
 const groups = [
   { name: "WORKSPACE", bn: "কর্মক্ষেত্র", items: [
     ["dashboard", "/admin/dashboard", "▦", "Dashboard", "ড্যাশবোর্ড", "dashboard.view"],
     ["intake", "/admin/intake", "☷", "Intake queues", "ইনটেক কিউ", "intake.view"],
     ["applications", "/admin/applications", "✧", "Professional applications", "পেশাগত আবেদন", "intake.view"],
+    ["payments", "/admin/payments", "৳", "Payments & invoices", "পেমেন্ট ও ইনভয়েস", "finance.view"],
     ["cases", "/admin/cases", "▤", "Case management", "কেস ম্যানেজমেন্ট", "cases.manage"],
     ["partners", "/admin/partners", "◇", "Partners", "পার্টনার", "partners.view"],
   ] },
@@ -25,8 +26,11 @@ const groups = [
 ] as const;
 const submenus: Partial<Record<Section, { href: string; en: string; bn: string; permission: string }[]>> = {
   intake: [
-    { href: "/admin/intake", en: "ADR requests & fee quotes", bn: "মধ্যস্থতা ও ফি অনুরোধ", permission: "intake.view" },
+    { href: "/admin/intake", en: "Mediation requests & fee quotes", bn: "মধ্যস্থতা ও ফি অনুরোধ", permission: "intake.view" },
     { href: "/admin/applications", en: "Professional applications", bn: "পেশাগত আবেদন", permission: "intake.view" },
+  ],
+  payments: [
+    { href: "/admin/payments", en: "Invoices & transactions", bn: "ইনভয়েস ও লেনদেন", permission: "finance.view" },
   ],
   cms: [
     { href: "/admin/cms?type=page#cms-content-library", en: "Pages", bn: "পেজ", permission: "cms.pages.manage" },
@@ -48,6 +52,7 @@ const titles: Record<Section, [string, string]> = {
   dashboard: ["Administration dashboard", "প্রশাসনিক ড্যাশবোর্ড"],
   intake: ["Intake management", "ইনটেক ব্যবস্থাপনা"],
   applications: ["Professional applications", "পেশাগত আবেদন"],
+  payments: ["Payments & invoices", "পেমেন্ট ও ইনভয়েস"],
   cases: ["Case management", "কেস ব্যবস্থাপনা"],
   partners: ["Partner management", "পার্টনার ব্যবস্থাপনা"],
   cms: ["Website CMS", "ওয়েবসাইট CMS"],
@@ -56,9 +61,7 @@ const titles: Record<Section, [string, string]> = {
 };
 
 export default function AdminWorkspaceShell({ locale, active, children }: { locale: Locale; active: Section; children: ReactNode }) {
-  const router = useRouter();
-  const bn = locale === "bn";
-  const other = bn ? "en" : "bn";
+  const router = useRouter(); const bn = locale === "bn"; const other = bn ? "en" : "bn";
   const [user, setUser] = useState<{ name: string; role: string; permissions: string[] } | null>(null);
   useEffect(() => {
     let live = true;
@@ -68,10 +71,7 @@ export default function AdminWorkspaceShell({ locale, active, children }: { loca
     return () => { live = false; };
   }, [locale, router]);
   const allowed = useMemo(() => new Set(user?.permissions ?? []), [user]);
-  async function logout() {
-    try { await apiRequest("/api/v1/auth/logout", { method: "POST", csrf: true }); }
-    finally { router.replace("/" + locale + "/admin/login"); }
-  }
+  async function logout() { try { await apiRequest("/api/v1/auth/logout", { method: "POST", csrf: true }); } finally { router.replace("/" + locale + "/admin/login"); } }
 
   return <div className="admin-shell">
     <aside className="admin-sidebar">

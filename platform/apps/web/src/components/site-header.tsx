@@ -67,6 +67,7 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
         { href: "/mediators/apply", label: bn ? "মধ্যস্থতাকারী হিসেবে আবেদন" : "Apply as a Mediator" },
         { href: "/advisors/apply", label: bn ? "উপদেষ্টা হিসেবে আবেদন" : "Apply as an Advisor" },
         { href: "/ma-capital-advisor", label: "M&A and Capital Advisor" },
+        { href: "/payments", label: bn ? "ফি পেমেন্ট" : "Pay an invoice" },
       ],
     },
   ];

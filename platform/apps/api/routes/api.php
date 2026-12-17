@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\Admin\AdminSettingsController;
 use App\Http\Controllers\Api\V1\Admin\AdminContentController;
 use App\Http\Controllers\Api\V1\Admin\AdminPartnerController;
 use App\Http\Controllers\Api\V1\Admin\AdminProfessionalApplicationController;
+use App\Http\Controllers\Api\V1\Admin\AdminPaymentController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\Portal\PortalCaseController;
 use App\Http\Controllers\Api\V1\Portal\PortalInvitationController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\Api\V1\PublicApi\StoreEnquiryController;
 use App\Http\Controllers\Api\V1\PublicApi\StoreFeeQuoteRequestController;
 use App\Http\Controllers\Api\V1\PublicApi\PublicContentController;
 use App\Http\Controllers\Api\V1\PublicApi\StoreProfessionalApplicationController;
+use App\Http\Controllers\Api\V1\PublicApi\PublicPaymentController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -27,6 +29,18 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/fee-quote-requests', StoreFeeQuoteRequestController::class);
         Route::post('/adr-requests', StoreAdrRequestController::class);
         Route::post('/professional-applications', StoreProfessionalApplicationController::class);
+        Route::post('/payments/checkout', [PublicPaymentController::class, 'checkout']);
+    });
+
+    Route::prefix('public/payments')->group(function (): void {
+        Route::post('/aamarpay/success', [PublicPaymentController::class, 'aamarpaySuccess'])->middleware('throttle:30,1');
+        Route::post('/aamarpay/fail', [PublicPaymentController::class, 'aamarpayFail'])->middleware('throttle:30,1');
+        Route::post('/aamarpay/cancel', [PublicPaymentController::class, 'aamarpayCancel'])->middleware('throttle:30,1');
+        Route::post('/sslcommerz/success', [PublicPaymentController::class, 'sslSuccess'])->middleware('throttle:30,1');
+        Route::post('/sslcommerz/fail', [PublicPaymentController::class, 'sslFail'])->middleware('throttle:30,1');
+        Route::post('/sslcommerz/cancel', [PublicPaymentController::class, 'sslCancel'])->middleware('throttle:30,1');
+        Route::post('/sslcommerz/ipn', [PublicPaymentController::class, 'sslIpn'])->middleware('throttle:60,1');
+        Route::match(['get', 'post'], '/bkash/callback', [PublicPaymentController::class, 'bkashCallback'])->middleware('throttle:30,1');
     });
 
     Route::prefix('portal/invitations')->middleware('throttle:5,1')->group(function (): void {
@@ -60,6 +74,8 @@ Route::prefix('v1')->group(function (): void {
 
             Route::get('/professional-applications', [AdminProfessionalApplicationController::class, 'index'])->middleware('permission:intake.view');
             Route::patch('/professional-applications/{application}/status', [AdminProfessionalApplicationController::class, 'updateStatus'])->middleware(['permission:intake.view', 'permission:intake.manage']);
+            Route::get('/payments', [AdminPaymentController::class, 'index'])->middleware('permission:finance.view');
+            Route::post('/payments', [AdminPaymentController::class, 'store'])->middleware('permission:finance.manage');
 
             Route::prefix('intake')->middleware('permission:intake.view')->group(function (): void {
                 Route::get('/adr-requests', [AdminIntakeController::class, 'adrRequests']);
