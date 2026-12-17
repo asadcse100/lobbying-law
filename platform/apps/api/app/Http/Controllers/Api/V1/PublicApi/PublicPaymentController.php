@@ -21,6 +21,7 @@ class PublicPaymentController extends Controller
         $data = $request->validate([
             'invoice_reference' => ['required', 'string', 'max:32'],
             'provider' => ['required', Rule::in(['aamarpay', 'sslcommerz', 'bkash'])],
+            'locale' => ['required', Rule::in(['en', 'bn'])],
         ]);
 
         $transaction = DB::transaction(function () use ($data): PaymentTransaction {
@@ -36,6 +37,7 @@ class PublicPaymentController extends Controller
                 'fee_invoice_id' => $invoice->id,
                 'reference' => 'PAY'.now()->format('ymd').Str::upper(Str::random(12)),
                 'provider' => $data['provider'],
+                'locale' => $data['locale'],
                 'amount' => $invoice->amount,
                 'currency' => $invoice->currency,
                 'status' => 'pending',
@@ -69,6 +71,27 @@ class PublicPaymentController extends Controller
                 'message' => 'The selected payment gateway is temporarily unavailable. Please contact the office or try another gateway.',
             ], 503));
         }
+    }
+
+    public function status(string $reference): JsonResponse
+    {
+        $transaction = PaymentTransaction::query()
+            ->with('invoice:id,reference,status')
+            ->where('reference', $reference)
+            ->firstOrFail();
+
+        return response()->json([
+            'data' => [
+                'payment_reference' => $transaction->reference,
+                'invoice_reference' => $transaction->invoice->reference,
+                'payment_status' => $transaction->status,
+                'invoice_status' => $transaction->invoice->status,
+                'provider' => $transaction->provider,
+                'amount' => $transaction->amount,
+                'currency' => $transaction->currency,
+                'verified_at' => $transaction->verified_at?->toIso8601String(),
+            ],
+        ]);
     }
 
     public function aamarpaySuccess(Request $request, PaymentGatewayService $gateway): RedirectResponse
@@ -192,6 +215,7 @@ class PublicPaymentController extends Controller
             'payment' => $transaction->reference,
         ]);
 
-        return redirect()->away($base.'/en/payment-result?'.$query);
+        $locale = in_array($transaction->locale, ['en', 'bn'], true) ? $transaction->locale : 'en';
+        return redirect()->away($base.'/'.$locale.'/payment-result?'.$query);
     }
 }

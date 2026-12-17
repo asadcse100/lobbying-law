@@ -44,7 +44,8 @@ export default function SiteFooter({ locale }: { locale: Locale }) {
         <div className="footer-column">
           <strong>{bn ? "কোম্পানি" : "COMPANY"}</strong>
           <Link href={"/" + locale + "/about"}>{bn ? "আমাদের সম্পর্কে" : "About us"}</Link>
-          <Link href={"/" + locale + "/team"}>{bn ? "বোর্ড ও টিম" : "Board & team"}</Link>
+          <Link href={"/" + locale + "/board"}>{bn ? "পরিচালনা পর্ষদ" : "Board of Directors"}</Link>
+          <Link href={"/" + locale + "/team"}>{bn ? "পেশাগত টিম" : "Professional team"}</Link>
           <Link href={"/" + locale + "/partners"}>{bn ? "অংশীদার" : "Partners"}</Link>
           <Link href={"/" + locale + "/contact"}>{t.contact}</Link>
         </div>

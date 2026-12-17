@@ -16,7 +16,7 @@ export default function InvoicePaymentForm({ locale }: { locale: Locale }) {
       const response = await fetch("/api/v1/public/payments/checkout", {
         method: "POST", credentials: "same-origin",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ invoice_reference: invoiceReference.trim().toUpperCase(), provider }),
+        body: JSON.stringify({ invoice_reference: invoiceReference.trim().toUpperCase(), provider, locale }),
       });
       const result = await response.json();
       if (!response.ok) {

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class PaymentTransaction extends Model
 {
     protected $fillable = [
-        'fee_invoice_id', 'reference', 'provider', 'provider_transaction_id',
+        'fee_invoice_id', 'reference', 'provider', 'locale', 'provider_transaction_id',
         'gateway_payment_id', 'amount', 'currency', 'status', 'gateway_response', 'verified_at',
     ];
 

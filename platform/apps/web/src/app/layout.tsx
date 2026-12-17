@@ -3,6 +3,7 @@ import "./globals.css";
 import "./glass-theme.css";
 import "./content-theme.css";
 import "./application-theme.css";
+import "./payment-result-theme.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://lobbyingandlaw.com"),

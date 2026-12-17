@@ -33,6 +33,7 @@ Route::prefix('v1')->group(function (): void {
     });
 
     Route::prefix('public/payments')->group(function (): void {
+        Route::get('/{reference}', [PublicPaymentController::class, 'status'])->where('reference', '[A-Za-z0-9-]+')->middleware('throttle:30,1');
         Route::post('/aamarpay/success', [PublicPaymentController::class, 'aamarpaySuccess'])->middleware('throttle:30,1');
         Route::post('/aamarpay/fail', [PublicPaymentController::class, 'aamarpayFail'])->middleware('throttle:30,1');
         Route::post('/aamarpay/cancel', [PublicPaymentController::class, 'aamarpayCancel'])->middleware('throttle:30,1');

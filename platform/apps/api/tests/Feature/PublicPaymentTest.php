@@ -111,6 +111,27 @@ class PublicPaymentTest extends TestCase
         ]);
     }
 
+    public function test_payment_status_endpoint_returns_server_state_without_customer_details(): void
+    {
+        $invoice = $this->createInvoice('7200.00');
+        $transaction = PaymentTransaction::query()->create([
+            'fee_invoice_id' => $invoice->id,
+            'reference' => 'PAY261217STATUS123456',
+            'provider' => 'bkash',
+            'locale' => 'bn',
+            'amount' => '7200.00',
+            'currency' => 'BDT',
+            'status' => 'pending',
+        ]);
+
+        $this->getJson('/api/v1/public/payments/'.$transaction->reference)
+            ->assertOk()
+            ->assertJsonPath('data.payment_status', 'pending')
+            ->assertJsonPath('data.invoice_status', 'open')
+            ->assertJsonPath('data.amount', '7200.00')
+            ->assertJsonMissingPath('data.customer_email');
+    }
+
     private function createInvoice(string $amount): FeeInvoice
     {
         return FeeInvoice::query()->create([
