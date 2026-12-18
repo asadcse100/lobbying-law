@@ -53,7 +53,7 @@ export default function SiteFooter({ locale }: { locale: Locale }) {
         <div className="footer-column">
           <strong>{bn ? "রিসোর্স" : "RESOURCES"}</strong>
           <Link href={"/" + locale + "/resources"}>{bn ? "আইন ও সার্কুলার" : "Legal framework"}</Link>
-          <Link href={"/" + locale + "/insights"}>{bn ? "বিশ্লেষণ ও সংবাদ" : "Insights & news"}</Link>
+          <Link href={"/" + locale + "/insights"}>{bn ? "বিশ্লেষণ ও সংবাদ" : "Insights & articles"}</Link>
           <Link href={"/" + locale + "/faq"}>FAQ</Link>
           <a href="https://www.bb.org.bd/mediaroom/circulars/brpd-2/nov292026brpd-2l19.pdf" target="_blank" rel="noreferrer">Bangladesh Bank circular ↗</a>
         </div>

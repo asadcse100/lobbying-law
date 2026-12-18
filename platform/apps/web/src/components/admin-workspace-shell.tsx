@@ -69,6 +69,10 @@ const submenus: Partial<Record<Section, { href: string; en: string; bn: string; 
     { href: "/admin/cms?type=team_member#cms-content-library", en: "Team profiles", bn: "টিম প্রোফাইল", permission: "cms.content.manage" },
     { href: "/admin/cms?type=organogram#cms-content-library", en: "Company Organogram", bn: "কোম্পানির অর্গানোগ্রাম", permission: "cms.content.manage" },
     { href: "/admin/cms?type=mission_value#cms-content-library", en: "Mission & Values", bn: "মিশন ও মূলনীতি", permission: "cms.content.manage" },
+    { href: "/admin/cms?type=privacy_policy#cms-content-library", en: "Privacy Policy", bn: "Privacy Policy", permission: "cms.pages.manage" },
+    { href: "/admin/cms?type=terms_of_use#cms-content-library", en: "Terms of Use", bn: "ব্যবহারের শর্ত", permission: "cms.pages.manage" },
+    { href: "/admin/cms?type=disclaimer#cms-content-library", en: "Disclaimer", bn: "দায়-অস্বীকার", permission: "cms.pages.manage" },
+    { href: "/admin/cms?type=cookie_notice#cms-content-library", en: "Cookie Notice", bn: "কুকি নোটিশ", permission: "cms.pages.manage" },
   ],
   settings: [
     { href: "/admin/settings#settings-general", en: "General", bn: "সাধারণ", permission: "settings.general.manage" },
@@ -163,7 +167,7 @@ export default function AdminWorkspaceShell({ locale, active, children }: { loca
 
       <nav className="admin-nav-groups" aria-label={bn ? "প্রশাসনিক মেনু" : "Administration navigation"}>
         {groups.map((group) => {
-          const visible = group.items.filter((item) => allowed.has(item[5]));
+          const visible = group.items.filter((item) => item[0] === "cms" ? (allowed.has("cms.pages.manage") || allowed.has("cms.content.manage")) : allowed.has(item[5]));
           if (!visible.length) return null;
           const expanded = expandedGroups[group.name as NavGroupName];
           return <section key={group.name} className={"admin-nav-group" + (expanded ? " is-expanded" : "")}>

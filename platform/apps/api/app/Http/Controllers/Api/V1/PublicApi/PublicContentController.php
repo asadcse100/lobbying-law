@@ -11,13 +11,14 @@ use Illuminate\Validation\Rule;
 
 class PublicContentController extends Controller
 {
-    private const PUBLIC_TYPES = ['insight', 'specialist_capability', 'panel_member', 'board_member', 'team_member', 'mission_value', 'organogram'];
+    private const PUBLIC_TYPES = ['insight', 'specialist_capability', 'panel_member', 'board_member', 'team_member', 'mission_value', 'organogram', 'privacy_policy', 'terms_of_use', 'disclaimer', 'cookie_notice'];
 
     public function index(Request $request): JsonResponse
     {
         $filters = $request->validate([
             'type' => ['required', Rule::in(self::PUBLIC_TYPES)],
             'locale' => ['nullable', Rule::in(['en', 'bn'])],
+            'slug' => ['nullable', 'string', 'max:160'],
         ]);
 
         $locale = $filters['locale'] ?? 'en';
@@ -26,8 +27,9 @@ class PublicContentController extends Controller
             ->where('locale', $locale)
             ->where('status', 'published')
             ->whereNotNull('published_at')
+            ->when($filters['slug'] ?? null, fn ($query, $slug) => $query->where('slug', $slug))
             ->orderByDesc('published_at')
-            ->limit(60)
+            ->limit(($filters['slug'] ?? null) ? 1 : 60)
             ->get(['id', 'content_type', 'locale', 'slug', 'title', 'excerpt', 'body', 'metadata', 'published_at']);
 
         $entries->transform(function (ContentEntry $entry): ContentEntry {
@@ -39,6 +41,14 @@ class PublicContentController extends Controller
                 || ($photo !== '' && str_starts_with($photo, '/') && ! str_starts_with($photo, '//') && ! str_contains($photo, '\\'));
             if ($photo !== '' && ! $photoIsSafe) {
                 unset($metadata['photo_url']);
+            }
+
+            $coverImage = trim((string) ($metadata['cover_image'] ?? ''));
+            $coverScheme = strtolower((string) parse_url($coverImage, PHP_URL_SCHEME));
+            $coverIsSafe = ($coverScheme === 'https' && filter_var($coverImage, FILTER_VALIDATE_URL))
+                || ($coverImage !== '' && str_starts_with($coverImage, '/') && ! str_starts_with($coverImage, '//') && ! str_contains($coverImage, '\\'));
+            if ($coverImage !== '' && ! $coverIsSafe) {
+                unset($metadata['cover_image']);
             }
 
             $linkedin = trim((string) ($metadata['linkedin_url'] ?? ''));

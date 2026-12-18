@@ -14,6 +14,7 @@ const types = [
   ["page", "Page"], ["insight", "Insight / article"], ["faq", "FAQ"], ["announcement", "Announcement"],
   ["specialist_capability", "Specialist capability"], ["panel_member", "Conciliation panel member"],
   ["board_member", "Board profile"], ["team_member", "Team profile"], ["mission_value", "Mission / Vision / Core Value"], ["organogram", "Company organogram"],
+  ["privacy_policy", "Privacy Policy"], ["terms_of_use", "Terms of Use"], ["disclaimer", "Disclaimer"], ["cookie_notice", "Cookie Notice"],
 ] as const;
 const empty = {
   content_type: "page", locale: "en", slug: "", title: "", excerpt: "", body: "",
@@ -26,6 +27,8 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
   const [organogramEntries, setOrganogramEntries] = useState<Entry[]>([]);
   const [orgFields, setOrgFields] = useState({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" });
   const [profileFields, setProfileFields] = useState({ position: "", photo_url: "", linkedin_url: "", display_order: "0" });
+  const [insightFields, setInsightFields] = useState({ category: "", author: "Editorial Team", read_time: "5", cover_image: "", cover_image_alt: "" });
+  const [legalFields, setLegalFields] = useState({ effective_date: "", version: "1.0", review_status: "draft" });
   const [type, setType] = useState(initialType);
   const [form, setForm] = useState({ ...empty, content_type: initialType || empty.content_type });
   const [editing, setEditing] = useState<number | null>(null);
@@ -64,6 +67,8 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
     setEditing(entry.id);
     const metadata = entry.metadata ?? {};
     setProfileFields({ position: String(metadata.position ?? metadata.designation ?? metadata.role ?? ""), photo_url: String(metadata.photo_url ?? ""), linkedin_url: String(metadata.linkedin_url ?? ""), display_order: String(metadata.display_order ?? "0") });
+    setInsightFields({ category: String(metadata.category ?? ""), author: String(metadata.author ?? "Editorial Team"), read_time: String(metadata.read_time ?? "5"), cover_image: String(metadata.cover_image ?? ""), cover_image_alt: String(metadata.cover_image_alt ?? "") });
+    setLegalFields({ effective_date: String(metadata.effective_date ?? ""), version: String(metadata.version ?? "1.0"), review_status: String(metadata.review_status ?? "draft") });
     setOrgFields({
       position: String(metadata.position ?? ""),
       department: String(metadata.department ?? ""),
@@ -84,7 +89,11 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
     setBusy(true); setError(""); setNotice("");
     try {
       let metadata: Record<string, unknown>;
-      if (form.content_type === "board_member" || form.content_type === "team_member") {
+      if (form.content_type === "insight") {
+        metadata = { category: insightFields.category.trim() || "Insights", author: insightFields.author.trim() || "Editorial Team", read_time: Number(insightFields.read_time) || 5, cover_image: insightFields.cover_image.trim() || null, cover_image_alt: insightFields.cover_image_alt.trim() || null };
+      } else if (["privacy_policy", "terms_of_use", "disclaimer", "cookie_notice"].includes(form.content_type)) {
+        metadata = { effective_date: legalFields.effective_date || null, version: legalFields.version.trim() || "1.0", review_status: legalFields.review_status };
+      } else if (form.content_type === "board_member" || form.content_type === "team_member") {
         metadata = { position: profileFields.position.trim(), photo_url: profileFields.photo_url.trim() || null, linkedin_url: profileFields.linkedin_url.trim() || null, display_order: Number(profileFields.display_order) || 0 };
       } else if (form.content_type === "organogram") {
         metadata = {
@@ -106,7 +115,7 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
         method: editing ? "PATCH" : "POST", csrf: true, body: requestBody,
       });
       setNotice(bn ? "কনটেন্ট সংরক্ষণ হয়েছে।" : "Content saved.");
-      setEditing(null); setForm({ ...empty, content_type: type || empty.content_type }); setOrgFields({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" }); setProfileFields({ position: "", photo_url: "", linkedin_url: "", display_order: "0" }); await load();
+      setEditing(null); setForm({ ...empty, content_type: type || empty.content_type }); setOrgFields({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" }); setProfileFields({ position: "", photo_url: "", linkedin_url: "", display_order: "0" }); setInsightFields({ category: "", author: "Editorial Team", read_time: "5", cover_image: "", cover_image_alt: "" }); setLegalFields({ effective_date: "", version: "1.0", review_status: "draft" }); await load();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not save content.");
     } finally { setBusy(false); }
@@ -123,7 +132,7 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
   }
 
   return <div className="admin-management-page">
-    <div className="dashboard-top"><div><span className="section-index">WEBSITE / CONTENT MANAGEMENT</span><h2>{bn ? "CMS ও কনটেন্ট" : "CMS & content"}</h2><p>{bn ? "দ্বিভাষিক পেজ, ইনসাইট, Conciliation Panel, Specialist Capabilities এবং team profile পরিচালনা করুন।" : "Manage bilingual pages, insights, Conciliation Panel, Specialist Capabilities, Company Organogram, Board of Directors and Professional Team profiles."}</p></div></div>
+    <div className="dashboard-top"><div><span className="section-index">WEBSITE / CONTENT MANAGEMENT</span><h2>{bn ? "CMS ও কনটেন্ট" : "CMS & content"}</h2><p>{bn ? "দ্বিভাষিক পেজ, ইনসাইট, Conciliation Panel, Specialist Capabilities এবং team profile পরিচালনা করুন।" : "Manage bilingual pages, blog articles, legal notices, Conciliation Panel, Specialist Capabilities, Company Organogram, Board of Directors and Professional Team profiles."}</p></div></div>
     {error && <p className="form-error" role="alert">{error}</p>}
     {notice && <p className="form-success" role="status">{notice}</p>}
     <section className="admin-management-card">
@@ -134,8 +143,19 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
         <label>Title<input required minLength={2} maxLength={220} value={form.title} onChange={(event) => set("title", event.target.value)} /></label>
         <label>Slug<input maxLength={160} value={form.slug} onChange={(event) => set("slug", event.target.value)} /></label>
         <label>Short description / excerpt<textarea maxLength={500} value={form.excerpt} onChange={(event) => set("excerpt", event.target.value)} /></label>
-        <label className="admin-form-wide">Published content<RichTextEditor value={form.body} onChange={(value) => set("body", value)} placeholder="Write the approved content here…" /></label>
-        {(form.content_type === "board_member" || form.content_type === "team_member") ? <>
+        <label className="admin-form-wide">{["privacy_policy", "terms_of_use", "disclaimer", "cookie_notice"].includes(form.content_type) ? "Document content" : form.content_type === "insight" ? "Full article content" : "Published content"}<RichTextEditor value={form.body} onChange={(value) => set("body", value)} placeholder={form.content_type === "insight" ? "Write the full article…" : "Write the approved content here…"} /></label>
+        {form.content_type === "insight" ? <>
+          <label>Article category<input value={insightFields.category} onChange={(event) => setInsightFields((current) => ({ ...current, category: event.target.value }))} placeholder="e.g. Corporate Advisory & Regulatory Compliance" /></label>
+          <label>Author / editorial desk<input value={insightFields.author} onChange={(event) => setInsightFields((current) => ({ ...current, author: event.target.value }))} placeholder="Editorial Team" /></label>
+          <label>Reading time (minutes)<input type="number" min="1" max="120" value={insightFields.read_time} onChange={(event) => setInsightFields((current) => ({ ...current, read_time: event.target.value }))} /></label>
+          <label>Cover image URL<input type="text" inputMode="url" value={insightFields.cover_image} onChange={(event) => setInsightFields((current) => ({ ...current, cover_image: event.target.value }))} placeholder="/images/insights/article.jpg or https://…" /></label>
+          <label>Cover image alt text<input value={insightFields.cover_image_alt} onChange={(event) => setInsightFields((current) => ({ ...current, cover_image_alt: event.target.value }))} maxLength={180} placeholder="Describe the article cover image" /></label>
+        </> : ["privacy_policy", "terms_of_use", "disclaimer", "cookie_notice"].includes(form.content_type) ? <>
+          <label>Effective date<input type="date" value={legalFields.effective_date} onChange={(event) => setLegalFields((current) => ({ ...current, effective_date: event.target.value }))} /></label>
+          <label>Document version<input maxLength={40} value={legalFields.version} onChange={(event) => setLegalFields((current) => ({ ...current, version: event.target.value }))} placeholder="1.0" /></label>
+          <label>Review status<select value={legalFields.review_status} onChange={(event) => setLegalFields((current) => ({ ...current, review_status: event.target.value }))}><option value="draft">Awaiting legal review</option><option value="approved">Approved for publication</option></select></label>
+          <p className="legal-cms-review-note admin-form-wide">Publish only after the final wording, applicable jurisdiction, effective date and company approval have been verified. Draft documents are not exposed publicly.</p>
+        </> : (form.content_type === "board_member" || form.content_type === "team_member") ? <>
           <label>Designation / Position<input value={profileFields.position} onChange={(event) => setProfileFields((current) => ({ ...current, position: event.target.value }))} placeholder="e.g. Director" /></label>
           <label>Profile photo URL<input type="text" inputMode="url" value={profileFields.photo_url} onChange={(event) => setProfileFields((current) => ({ ...current, photo_url: event.target.value }))} placeholder="/images/team/name.jpg or https://…" /></label>
           <label>LinkedIn profile URL<input type="url" value={profileFields.linkedin_url} onChange={(event) => setProfileFields((current) => ({ ...current, linkedin_url: event.target.value }))} placeholder="https://www.linkedin.com/in/…" /></label>

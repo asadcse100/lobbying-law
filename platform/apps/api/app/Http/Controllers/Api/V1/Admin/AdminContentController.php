@@ -16,11 +16,11 @@ use Illuminate\Support\Facades\Validator;
 
 class AdminContentController extends Controller
 {
-    private const CONTENT_TYPES = ['page', 'insight', 'faq', 'announcement', 'specialist_capability', 'panel_member', 'board_member', 'team_member', 'mission_value', 'organogram'];
+    private const CONTENT_TYPES = ['page', 'insight', 'faq', 'announcement', 'specialist_capability', 'panel_member', 'board_member', 'team_member', 'mission_value', 'organogram', 'privacy_policy', 'terms_of_use', 'disclaimer', 'cookie_notice'];
 
     private function permissionFor(string $type): string
     {
-        return $type === 'page' ? 'cms.pages.manage' : 'cms.content.manage';
+        return in_array($type, ['page', 'privacy_policy', 'terms_of_use', 'disclaimer', 'cookie_notice'], true) ? 'cms.pages.manage' : 'cms.content.manage';
     }
 
     private function ensureCanManage(User $user, string $type): void
@@ -40,9 +40,10 @@ class AdminContentController extends Controller
         abort_unless($canPages || $canContent, 403);
         if (! empty($filters['type'])) $this->ensureCanManage($request->user(), $filters['type']);
 
+        $pageTypes = ['page', 'privacy_policy', 'terms_of_use', 'disclaimer', 'cookie_notice'];
         $entries = ContentEntry::query()
-            ->when(! $canPages, fn ($q) => $q->where('content_type', '!=', 'page'))
-            ->when(! $canContent, fn ($q) => $q->where('content_type', 'page'))
+            ->when(! $canPages, fn ($q) => $q->whereNotIn('content_type', $pageTypes))
+            ->when(! $canContent, fn ($q) => $q->whereIn('content_type', $pageTypes))
             ->when($filters['type'] ?? null, fn ($q, $type) => $q->where('content_type', $type))
             ->when($filters['locale'] ?? null, fn ($q, $locale) => $q->where('locale', $locale))
             ->when($filters['search'] ?? null, fn ($q, $search) => $q->where(fn ($n) => $n->where('title', 'like', '%'.$search.'%')->orWhere('slug', 'like', '%'.$search.'%')))
@@ -129,6 +130,21 @@ class AdminContentController extends Controller
                 'display_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
                 'photo_url' => ['nullable', 'string', 'max:2048', $this->safeProfileImageRule()],
             ];
+        } elseif ($data['content_type'] === 'insight') {
+            $rules = [
+                'category' => ['nullable', 'string', 'max:80'],
+                'author' => ['nullable', 'string', 'max:120'],
+                'read_time' => ['nullable', 'integer', 'min:1', 'max:120'],
+                'display_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
+                'cover_image' => ['nullable', 'string', 'max:2048', $this->safeProfileImageRule()],
+                'cover_image_alt' => ['nullable', 'string', 'max:180'],
+            ];
+        } elseif (in_array($data['content_type'], ['privacy_policy', 'terms_of_use', 'disclaimer', 'cookie_notice'], true)) {
+            $rules = [
+                'effective_date' => ['nullable', 'date'],
+                'version' => ['nullable', 'string', 'max:40'],
+                'review_status' => ['nullable', Rule::in(['draft', 'approved'])],
+            ];
         } elseif (in_array($data['content_type'], ['board_member', 'team_member'], true)) {
             $rules = [
                 'position' => ['nullable', 'string', 'max:160'],
@@ -153,6 +169,14 @@ class AdminContentController extends Controller
         if (isset($rules)) {
             $metadata = Validator::make($data['metadata'] ?? [], $rules)->validate();
             $data['metadata'] = array_merge($data['metadata'] ?? [], $metadata);
+        }
+
+        if (in_array($data['content_type'], ['privacy_policy', 'terms_of_use', 'disclaimer', 'cookie_notice'], true)
+            && $data['status'] === 'published'
+            && ($data['metadata']['review_status'] ?? 'draft') !== 'approved') {
+            throw ValidationException::withMessages([
+                'metadata.review_status' => 'A legal document must be marked Approved before it can be published.',
+            ]);
         }
 
         return $data;

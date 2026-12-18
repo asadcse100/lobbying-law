@@ -1,15 +1,25 @@
 import { notFound } from "next/navigation";
 import { isLocale, locales } from "@/lib/locale";
-import PublishedContent from "@/components/published-content";
+import PublishedInsights from "@/components/published-insights";
 
 export function generateStaticParams() { return locales.map((locale) => ({ locale })); }
 
 export default async function InsightsPage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params; if (!isLocale(locale)) notFound(); const bn = locale === "bn";
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const bn = locale === "bn";
   return <div className="inner-page">
-    <section className="inner-hero"><span className="section-index">RESOURCES / INSIGHTS</span><h1>{bn ? "বিশ্লেষণ ও আপডেট" : "Insights and updates"}</h1><p>{bn ? "ADR, ব্যাংক ঋণ পুনরুদ্ধার, মধ্যস্থতা ও প্রাসঙ্গিক regulatory developments নিয়ে সম্পাদিত তথ্য।" : "Editorial updates on mediation, bank recovery, legal strategy and relevant regulatory developments."}</p></section>
-    <section className="section-block"><div className="section-heading"><div><span className="section-index">EDITORIAL / PUBLISHED</span><h2>{bn ? "প্রকাশিত বিশ্লেষণ" : "Published insights"}</h2></div><p>{bn ? "প্রতিটি লেখা যাচাই ও editorial approval-এর পর প্রকাশিত হবে।" : "Each article is published after source verification and editorial approval."}</p></div>
-      <PublishedContent locale={locale} type="insight" emptyTitle={bn ? "নতুন বিশ্লেষণ শিগগির প্রকাশিত হবে" : "Insights will be published here"} emptyDescription={bn ? "Admin Panel → CMS & Content থেকে Insight তৈরি করে Publish করুন।" : "Create an Insight in Admin Panel → CMS & Content and publish it to display it here."} />
+    <section className="inner-hero insights-hero">
+      <span className="section-index">RESOURCES / INSIGHTS</span>
+      <h1>{bn ? "বিশ্লেষণ ও আপডেট" : "Insights & perspectives"}</h1>
+      <p>{bn ? "আইন, নীতি, মধ্যস্থতা, কর্পোরেট গভর্ন্যান্স এবং regulatory developments নিয়ে আমাদের বিশ্লেষণ ও মতামত।" : "Analysis and perspectives on law, policy, mediation, corporate governance and regulatory developments."}</p>
+    </section>
+    <section className="section-block insights-blog-section">
+      <div className="section-heading">
+        <div><span className="section-index">THE JOURNAL / LATEST ARTICLES</span><h2>{bn ? "সাম্প্রতিক প্রকাশনা" : "Latest articles"}</h2></div>
+        <p>{bn ? "সম্পাদিত, যাচাইকৃত এবং অনুমোদিত কনটেন্ট।" : "Editorially prepared, reviewed and approved perspectives."}</p>
+      </div>
+      <PublishedInsights locale={locale} />
     </section>
   </div>;
 }
