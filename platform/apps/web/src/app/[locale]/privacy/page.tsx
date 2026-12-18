@@ -6,7 +6,7 @@ export function generateStaticParams() { return locales.map((locale) => ({ local
 
 export default async function PrivacyPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params; if (!isLocale(locale)) notFound(); const bn = locale === "bn";
-  return <ManagedLegalPage locale={locale} type="privacy_policy" fallback={  return <div className="inner-page">
+  return <ManagedLegalPage locale={locale} type="privacy_policy" fallback={<div className="inner-page">
     <section className="inner-hero"><span className="section-index">LEGAL / PRIVACY</span><h1>{bn ? "গোপনীয়তা নোটিশ" : "Privacy notice"}</h1><p>{bn ? "এই পৃষ্ঠাটি প্রকাশের আগে কোম্পানির অনুমোদিত privacy policy ও প্রযোজ্য আইনগত পর্যালোচনা প্রয়োজন।" : "This page is a review draft and requires approval of the company's privacy policy and legal review before publication as a final notice."}</p></section>
     <section className="section-block legal-draft">
       <div className="draft-label">{bn ? "পর্যালোচনাধীন খসড়া" : "DRAFT — REQUIRES APPROVAL"}</div>
@@ -20,5 +20,5 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
       <h2>{bn ? "প্রকাশের আগে যে বিষয়গুলো নিশ্চিত করতে হবে" : "Items requiring confirmation before publication"}</h2>
       <p>{bn ? "তথ্য নিয়ন্ত্রক, processing purpose ও lawful basis, service providers/প্রাপক, cross-border transfer, retention period, data-subject rights, privacy contact এবং কার্যকর হওয়ার তারিখ কোম্পানির অনুমোদিত নীতিতে নির্ধারণ করতে হবে।" : "The approved notice must identify the data controller, processing purposes and lawful basis, service providers/recipients (including payment providers), any cross-border transfers, retention periods, data-subject rights, privacy contact and effective date."}</p>
     </section>
-  </div>;} />;
+  </div>} />;
 }
