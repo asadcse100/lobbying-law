@@ -1642,3 +1642,39 @@ body{font-family:var(--sans);font-size:16px;line-height:1.65;color:var(--ink)}
   .hero-section .home-hero-visual{height:clamp(380px,105vw,500px);min-height:380px;padding:8px}
   .hero-section .home-hero-visual:before{inset:12px}
 }
+
+/* Homepage hero: remove all translucent fills and opacity effects inside the hero only */
+.hero-section{
+  background:linear-gradient(110deg,#fffaf0 0%,#f1eee6 100%);
+  opacity:1;
+}
+.hero-section .button-outline{
+  background:#fffdf8;
+  border-color:#172b43;
+}
+.hero-section .button,
+.hero-section .button:hover{
+  box-shadow:none;
+}
+.hero-section .home-hero-visual{
+  background:#fff9ed;
+  border-color:#5c462b;
+  box-shadow:none;
+  opacity:1;
+  animation:none;
+}
+.hero-section .home-hero-visual:before{
+  border-color:#f7ebd5;
+  opacity:1;
+}
+.hero-section .home-hero-visual img{opacity:1}
+.hero-section .home-hero-seal{
+  background:#eddcb8;
+  border-color:#745831;
+  box-shadow:none;
+  opacity:1;
+}
+.hero-section .home-hero-caption{
+  background:#1f1812;
+  opacity:1;
+}
