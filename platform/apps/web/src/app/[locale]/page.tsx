@@ -25,7 +25,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </div>
       <div className="home-hero-visual">
         <Image src="/images/home-hero-building.webp" alt={bn ? "Lobbying and The Law-এর স্থাপত্যিক পরিচিতি" : "Architectural columns and lantern at the heart of Lobbying and The Law"} width={1600} height={800} priority sizes="(max-width: 850px) 92vw, 48vw" />
-        <Image className="home-hero-logo" src="https://lobbyingandlaw.com/images/logo.png" alt="Lobbying and The Law official emblem" width={512} height={512} priority />
+        <span className="home-hero-seal">L&amp;L<small>EST. 2001</small></span>
         <div className="home-hero-caption"><span>01</span><strong>{bn ? "আইনের ভিত্তিতে কৌশলগত প্রতিনিধিত্ব" : "STRATEGIC ADVOCACY ROOTED IN LAW"}</strong></div>
       </div>
     </section>
