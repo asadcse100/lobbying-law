@@ -1609,35 +1609,36 @@ body{font-family:var(--sans);font-size:16px;line-height:1.65;color:var(--ink)}
 @media(max-width:650px){.insights-blog-grid{grid-template-columns:1fr;gap:16px}.insight-blog-copy{padding:20px}.insight-article{padding:30px 16px 60px}.insight-article-header h1{font-size:36px}.insight-article-excerpt{font-size:13px}.insight-article-body{font-size:14px}.insight-article-body h2{font-size:25px}.insight-article-bottom{flex-direction:column}}
 
 
-/* Homepage hero: give the architectural image a wider, more balanced frame */
+/* Homepage hero: wider, taller architectural image; keep the photo fully opaque */
 .hero-section{
   grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
   gap:clamp(26px,3.2vw,52px);
   padding-inline:clamp(38px,5.5vw,96px);
 }
 .hero-section .hero-copy{max-width:690px}
-.home-hero-visual{
+.hero-section .home-hero-visual{
   width:100%;
   max-width:none;
-  height:auto;
-  min-height:0;
-  aspect-ratio:1.32 / 1;
+  height:clamp(580px,48vw,700px);
+  min-height:580px;
+  aspect-ratio:auto;
   margin-inline:0;
   padding:10px;
+  animation:none;
 }
-.home-hero-visual img{object-position:center 47%}
+.hero-section .home-hero-visual img{object-position:center 47%}
 @media(max-width:1120px){
   .hero-section{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px}
-  .home-hero-visual{aspect-ratio:1.2 / 1}
+  .hero-section .home-hero-visual{height:clamp(540px,62vw,660px);min-height:540px}
 }
 @media(max-width:850px){
   .hero-section{grid-template-columns:1fr;gap:38px}
-  .home-hero-visual{width:min(100%,760px);max-width:760px;aspect-ratio:1.55 / 1;margin-inline:auto}
+  .hero-section .home-hero-visual{width:min(100%,760px);max-width:760px;height:clamp(520px,68vw,620px);min-height:520px;margin-inline:auto}
 }
 @media(max-width:760px){
-  .home-hero-visual{width:100%;max-width:600px;height:clamp(300px,74vw,440px);aspect-ratio:auto;min-height:0;margin-inline:auto}
+  .hero-section .home-hero-visual{width:100%;max-width:600px;height:clamp(420px,88vw,520px);min-height:420px;margin-inline:auto}
 }
 @media(max-width:520px){
-  .home-hero-visual{height:clamp(290px,86vw,390px);padding:8px}
-  .home-hero-visual:before{inset:12px}
+  .hero-section .home-hero-visual{height:clamp(380px,105vw,500px);min-height:380px;padding:8px}
+  .hero-section .home-hero-visual:before{inset:12px}
 }
