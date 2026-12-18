@@ -1621,9 +1621,7 @@ body{font-family:var(--sans);font-size:16px;line-height:1.65;color:var(--ink)}
 .home-hero-visual:before{
   border-color:rgba(247,235,213,.95);
 }
-.home-hero-visual img{
-  opacity:.95;
-}
+
 .home-hero-seal{
   background:rgba(237,220,184,.95);
 }
