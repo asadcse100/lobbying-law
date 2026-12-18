@@ -1725,3 +1725,38 @@ body{font-family:var(--sans);font-size:16px;line-height:1.65;color:var(--ink)}
   background:#1f1812;
   opacity:1;
 }
+
+/* Homepage hero: use the official L&L emblem in place of the text seal */
+.hero-section .home-hero-logo{
+  position:absolute;
+  z-index:4;
+  top:clamp(18px,3vw,34px);
+  right:clamp(18px,3vw,34px);
+  left:auto;
+  display:block;
+  width:clamp(96px,10vw,132px);
+  height:auto;
+  aspect-ratio:1 / 1;
+  object-fit:contain;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  box-shadow:none;
+  opacity:1;
+  transform:none;
+  animation:none;
+}
+@media(max-width:850px){
+  .hero-section .home-hero-logo{
+    top:22px;
+    right:22px;
+    width:clamp(88px,15vw,118px);
+  }
+}
+@media(max-width:520px){
+  .hero-section .home-hero-logo{
+    top:16px;
+    right:16px;
+    width:88px;
+  }
+}
