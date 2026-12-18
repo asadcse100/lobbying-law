@@ -1731,7 +1731,8 @@ body{font-family:var(--sans);font-size:16px;line-height:1.65;color:var(--ink)}
   position:absolute;
   z-index:4;
   top:clamp(18px,3vw,34px);
-  right:clamp(18px,3vw,34px);
+  left:clamp(18px,3vw,34px);
+  right:auto;
   left:auto;
   display:block;
   width:clamp(96px,10vw,132px);
@@ -1749,14 +1750,16 @@ body{font-family:var(--sans);font-size:16px;line-height:1.65;color:var(--ink)}
 @media(max-width:850px){
   .hero-section .home-hero-logo{
     top:22px;
-    right:22px;
+    left:22px;
+    right:auto;
     width:clamp(88px,15vw,118px);
   }
 }
 @media(max-width:520px){
   .hero-section .home-hero-logo{
     top:16px;
-    right:16px;
+    left:16px;
+    right:auto;
     width:88px;
   }
 }
