@@ -31,7 +31,7 @@ class MediationApplicationDocumentsTest extends TestCase
         Storage::fake('local');
         $admin = $this->administrator();
 
-        $this->actingAs($admin)->postJson('/api/v1/admin/settings/mediation-documents/application_form', [
+        $this->actingAs($admin)->withHeader('Accept', 'application/json')->post('/api/v1/admin/settings/mediation-documents/application_form', [
             'title' => 'Mediation Application Form',
             'title_bn' => 'মধ্যস্থতার আবেদন ফরম',
             'description' => 'Download and complete this form.',
@@ -110,7 +110,8 @@ class MediationApplicationDocumentsTest extends TestCase
         Storage::fake('local');
 
         $this->actingAs($this->administrator())
-            ->postJson('/api/v1/admin/settings/mediation-documents/application_form', [
+            ->withHeader('Accept', 'application/json')
+            ->post('/api/v1/admin/settings/mediation-documents/application_form', [
                 'title' => 'Application',
                 'title_bn' => 'আবেদন',
                 'is_active' => true,
