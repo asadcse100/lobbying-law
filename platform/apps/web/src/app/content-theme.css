@@ -6,10 +6,10 @@
   color: #61727a;
   backdrop-filter: blur(14px);
   border-radius: 6px;
-  font-size: 11px;
+  font-size: max(11px, var(--site-font-min, 12px));
   line-height: 1.8;
 }
-.published-empty strong { display:block; margin-bottom:5px; color:var(--navy); font:500 19px var(--serif); }
+.published-empty strong { display:block; margin-bottom:5px; color:var(--navy); font:500 max(19px, var(--site-font-min, 12px)) var(--serif); }
 .published-empty p { margin:0; }
 .published-content-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
 .published-content-card {
@@ -21,11 +21,11 @@
   box-shadow:0 15px 38px rgba(25,47,57,.06);
   backdrop-filter:blur(16px) saturate(140%);
 }
-.published-content-type { color:#967448; font-size:8px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
-.published-content-card h3 { margin:12px 0 8px; color:var(--navy); font:500 23px/1.25 var(--serif); }
-.published-content-excerpt { margin:0; color:#63727a; font-size:11px; font-weight:600; line-height:1.75; }
-.published-content-body { margin:12px 0 0; color:#64737b; font-size:10px; line-height:1.9; white-space:pre-line; }
-.published-content-card time { display:block; margin-top:16px; color:#8a979c; font-size:8px; }
+.published-content-type { color:#967448; font-size:max(8px, var(--site-font-min, 12px)); font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
+.published-content-card h3 { margin:12px 0 8px; color:var(--navy); font:500 max(23px, var(--site-font-min, 12px))/1.25 var(--serif); }
+.published-content-excerpt { margin:0; color:#63727a; font-size:max(11px, var(--site-font-min, 12px)); font-weight:600; line-height:1.75; }
+.published-content-body { margin:12px 0 0; color:#64737b; font-size:max(10px, var(--site-font-min, 12px)); line-height:1.9; white-space:pre-line; }
+.published-content-card time { display:block; margin-top:16px; color:#8a979c; font-size:max(8px, var(--site-font-min, 12px)); }
 .about-overview-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:34px; align-items:center; }
 .about-overview-image { min-height:280px; aspect-ratio:3/2; overflow:hidden; border:1px solid rgba(255,255,255,.8); border-radius:6px; box-shadow:var(--glass-shadow); }
 .about-overview-image img { display:block; width:100%; height:100%; object-fit:cover; }
