@@ -7,11 +7,13 @@ use App\Models\AdrRequest;
 use App\Models\AdminAuditLog;
 use App\Models\Enquiry;
 use App\Models\FeeQuoteRequest;
+use App\Models\MediationApplicationSubmission;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -36,6 +38,58 @@ class AdminIntakeController extends Controller
         $this->applyFilters($query, $filters, ['reference', 'organisation', 'applicant_name', 'email']);
 
         return response()->json(['data' => $query->latest()->paginate(25)->withQueryString()]);
+    }
+
+    public function mediationApplications(Request $request): JsonResponse
+    {
+        $filters = $request->validate([
+            'status' => ['nullable', 'string', Rule::in([
+                'received', 'screening', 'awaiting_documents',
+                'awaiting_mutual_consent', 'declined', 'withdrawn',
+            ])],
+            'search' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        $query = MediationApplicationSubmission::query()->select([
+            'id', 'reference', 'application_type', 'original_filename',
+            'size_bytes', 'status', 'created_at',
+        ]);
+
+        $this->applyFilters($query, $filters, ['reference', 'application_type', 'original_filename']);
+
+        return response()->json(['data' => $query->latest()->paginate(25)->withQueryString()]);
+    }
+
+    public function downloadMediationApplication(Request $request, int $id)
+    {
+        $submission = MediationApplicationSubmission::query()->findOrFail($id);
+        $disk = Storage::disk('local');
+
+        abort_unless(
+            $submission->scan_status === 'clean' && $disk->exists($submission->storage_path),
+            404,
+            'The requested application document is not available.'
+        );
+
+        AdminAuditLog::query()->create([
+            'user_id' => $request->user()->id,
+            'action' => 'mediation_application.downloaded',
+            'subject_type' => MediationApplicationSubmission::class,
+            'subject_id' => $submission->id,
+            'after_payload' => [
+                'reference' => $submission->reference,
+                'sha256' => $submission->sha256,
+            ],
+            'ip_address' => $request->ip(),
+            'user_agent' => substr((string) $request->userAgent(), 0, 500),
+            'created_at' => now(),
+        ]);
+
+        return $disk->download($submission->storage_path, $submission->original_filename, [
+            'Content-Type' => 'application/pdf',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 
     public function enquiries(Request $request): JsonResponse
@@ -79,6 +133,24 @@ class AdminIntakeController extends Controller
             AdrRequest::class,
             $id,
             'adr_request.status_updated',
+            [
+                'received' => ['screening', 'declined', 'withdrawn'],
+                'screening' => ['awaiting_documents', 'awaiting_mutual_consent', 'declined', 'withdrawn'],
+                'awaiting_documents' => ['screening', 'awaiting_mutual_consent', 'declined', 'withdrawn'],
+                'awaiting_mutual_consent' => ['screening', 'declined', 'withdrawn'],
+                'declined' => [],
+                'withdrawn' => [],
+            ],
+        );
+    }
+
+    public function updateMediationApplicationStatus(Request $request, int $id): JsonResponse
+    {
+        return $this->updateStatus(
+            $request,
+            MediationApplicationSubmission::class,
+            $id,
+            'mediation_application.status_updated',
             [
                 'received' => ['screening', 'declined', 'withdrawn'],
                 'screening' => ['awaiting_documents', 'awaiting_mutual_consent', 'declined', 'withdrawn'],

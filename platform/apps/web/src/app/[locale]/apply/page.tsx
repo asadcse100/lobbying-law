@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { isLocale, locales } from "@/lib/locale";
-import AdrRequestForm from "@/components/adr-request-form";
 import MediationApplicationDownloads from "@/components/mediation-application-downloads";
+import MediationApplicationUpload from "@/components/mediation-application-upload";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -19,23 +19,23 @@ export default async function ApplyPage({ params }: { params: Promise<{ locale: 
         <h1>{bn ? "মধ্যস্থতার জন্য আবেদন" : "Apply for Mediation"}</h1>
         <p>
           {bn
-            ? "প্রাথমিক তথ্য জমা দিন। আমাদের টিম বিষয়টি পর্যালোচনা করে প্রযোজ্য প্রক্রিয়া ও প্রয়োজনীয় পরবর্তী পদক্ষেপ জানাবে।"
-            : "Submit initial information for review. Our team will explain the applicable process and any next steps."}
+            ? "সঠিক আবেদন ফরমটি ডাউনলোড করে পূরণ করুন এবং পূরণ করা PDF ফাইলটি অনলাইনে জমা দিন।"
+            : "Download the appropriate application form, complete the PDF, and submit the completed document securely online."}
         </p>
       </section>
 
-      <section className="section-block form-section">
+      <section className="section-block form-section mediation-application-section">
         <div className="form-intro">
-          <span className="section-index">01 / APPLICATION INTAKE</span>
+          <span className="section-index">01 / APPLICATION DOCUMENTS</span>
           <h2>{bn ? "আপনার তথ্য" : "Your information"}</h2>
           <p>
             {bn
-              ? "আবেদন জমা দেওয়া মানেই মামলা গ্রহণ বা মধ্যস্থতা শুরু নয়। যাচাই ও প্রয়োজনীয় পক্ষসমূহের পারস্পরিক লিখিত সম্মতি প্রযোজ্য।"
-              : "Submitting this request does not mean a case has been accepted or mediation has commenced. Screening and the required mutual written consent are still necessary."}
+              ? "Applicant type, Organization, নাম, Email, Phone, Dispute category, Counterparty, Claim amount range এবং Brief dispute summary—সব তথ্য PDF ফরমের মধ্যেই পূরণ করুন। এক পক্ষ বা একাধিক পক্ষের জন্য সঠিক ফরমটি বেছে নিন।"
+              : "Complete the applicant type, organisation, name, email, phone, dispute category, counterparty, claim amount range and brief dispute summary inside the PDF. Select the appropriate form for one party or multiple parties."}
           </p>
           <MediationApplicationDownloads locale={locale} />
         </div>
-        <AdrRequestForm locale={locale} />
+        <MediationApplicationUpload locale={locale} />
       </section>
     </div>
   );

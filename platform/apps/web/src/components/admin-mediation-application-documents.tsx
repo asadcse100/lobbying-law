@@ -169,7 +169,7 @@ export default function AdminMediationApplicationDocuments({ locale }: { locale:
               <h4>
                 {document.slot === "application_form"
                   ? (bn ? "১. আবেদন ফরম" : "1. Application form")
-                  : (bn ? "২. মধ্যস্থতা নির্দেশিকা" : "2. Mediation guidelines")}
+                  : (bn ? "২. একাধিক পক্ষের আবেদন ফরম" : "2. Multi-party application form")}
               </h4>
               <p>
                 {document.slot === "application_form"

@@ -17,12 +17,12 @@ class AdminMediationApplicationDocumentController extends Controller
 {
     private const SLOTS = [
         'application_form' => [
-            'title' => 'Mediation Application Form',
-            'title_bn' => 'মধ্যস্থতার আবেদন ফরম',
+            'title' => 'Mediation Application Form for One Party',
+            'title_bn' => 'এক পক্ষের জন্য মধ্যস্থতার আবেদন ফরম',
         ],
         'mediation_guidelines' => [
-            'title' => 'Mediation Guidelines',
-            'title_bn' => 'মধ্যস্থতা নির্দেশিকা',
+            'title' => 'Mediation Application Form for Multi Party',
+            'title_bn' => 'একাধিক পক্ষের জন্য মধ্যস্থতার আবেদন ফরম',
         ],
     ];
 
