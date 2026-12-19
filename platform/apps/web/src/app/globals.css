@@ -1610,12 +1610,12 @@ body{font-family:var(--sans);font-size:16px;line-height:1.65;color:var(--ink)}
 
 /* Homepage hero: 5% transparency and 20% wider image; retain original height and motion */
 .hero-section{
-  grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+  grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);
   background:linear-gradient(110deg,rgba(248,246,240,.95) 0%,rgba(241,238,230,.95) 100%);
 }
 .home-hero-visual{
-  width:108%;
-  max-width:684px;
+  width:111.4%;
+  max-width:821px;
   background:rgba(255,249,237,.95);
 }
 .home-hero-visual:before{
