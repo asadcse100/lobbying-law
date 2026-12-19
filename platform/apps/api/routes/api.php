@@ -5,6 +5,8 @@ use App\Http\Controllers\Api\V1\Admin\AdminDashboardController;
 use App\Http\Controllers\Api\V1\Admin\AdminIntakeController;
 use App\Http\Controllers\Api\V1\Admin\AdminUserController;
 use App\Http\Controllers\Api\V1\Admin\AdminSettingsController;
+use App\Http\Controllers\Api\V1\Admin\AdminMediationApplicationDocumentController;
+use App\Http\Controllers\Api\V1\PublicApi\PublicMediationApplicationDocumentController;
 use App\Http\Controllers\Api\V1\Admin\AdminContentController;
 use App\Http\Controllers\Api\V1\Admin\AdminPartnerController;
 use App\Http\Controllers\Api\V1\Admin\AdminProfessionalApplicationController;
@@ -26,12 +28,16 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function (): void {
     Route::prefix('public')->middleware('throttle:10,1')->group(function (): void {
         Route::get('/content', [PublicContentController::class, 'index']);
+        Route::get('/mediation-application-documents', [PublicMediationApplicationDocumentController::class, 'index']);
         Route::post('/enquiries', StoreEnquiryController::class);
         Route::post('/fee-quote-requests', StoreFeeQuoteRequestController::class);
         Route::post('/adr-requests', StoreAdrRequestController::class);
         Route::post('/professional-applications', StoreProfessionalApplicationController::class);
         Route::post('/payments/checkout', [PublicPaymentController::class, 'checkout']);
     });
+
+    Route::get('/public/mediation-application-documents/{document}/download', [PublicMediationApplicationDocumentController::class, 'download'])
+        ->whereNumber('document')->middleware('throttle:60,1');
 
     Route::prefix('public/payments')->group(function (): void {
         Route::get('/providers', [PublicPaymentController::class, 'providers'])->middleware('throttle:30,1');
@@ -66,6 +72,9 @@ Route::prefix('v1')->group(function (): void {
             Route::patch('/users/{user}', [AdminUserController::class, 'update'])->middleware(['permission:users.manage', 'permission:roles.assign']);
             Route::get('/settings', [AdminSettingsController::class, 'index']);
             Route::patch('/settings', [AdminSettingsController::class, 'update']);
+            Route::get('/settings/mediation-documents', [AdminMediationApplicationDocumentController::class, 'index'])->middleware('permission:settings.general.manage');
+            Route::post('/settings/mediation-documents/{slot}', [AdminMediationApplicationDocumentController::class, 'store'])->middleware('permission:settings.general.manage');
+            Route::delete('/settings/mediation-documents/{slot}', [AdminMediationApplicationDocumentController::class, 'destroy'])->middleware('permission:settings.general.manage');
             Route::get('/settings/payment-gateways', [AdminSettingsController::class, 'paymentGateways'])->middleware('permission:settings.integrations.manage');
             Route::put('/settings/payment-gateways/{provider}', [AdminSettingsController::class, 'updatePaymentGateway'])->middleware('permission:settings.integrations.manage');
 
