@@ -1,0 +1,12 @@
+import { notFound } from "next/navigation";
+import { isLocale, locales } from "@/lib/locale";
+import PublishedContent from "@/components/published-content";
+export function generateStaticParams() { return locales.map((locale) => ({ locale })); }
+export default async function RecognitionPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params; if (!isLocale(locale)) notFound(); const bn = locale === "bn";
+  return <div className="inner-page">
+    <section className="inner-hero"><span className="section-index">INSTITUTIONAL CREDENTIALS</span><h1>{bn ? "প্রাতিষ্ঠানিক স্বীকৃতি ও তালিকাভুক্তি" : "Institutional recognition & credentials"}</h1><p>{bn ? "প্রাতিষ্ঠানিক স্বীকৃতি, তালিকাভুক্তি ও সমর্থনকারী নথি কেবল যাচাই ও প্রকাশের অনুমতি সাপেক্ষে দেখানো হবে।" : "Institutional recognition, listings and supporting documents are shown only after verification and publication approval."}</p></section>
+    <section className="bank-feature"><div className="bank-feature-copy"><span className="section-index">BANGLADESH BANK / BRPD-2</span><h2>{bn ? "মধ্যস্থতা-সংক্রান্ত তালিকাভুক্তি" : "Listing for mediation services"}</h2><p>{bn ? "BRPD-2 Circular Letter No. 19, dated 29 November 2026. তালিকাভুক্তির সুনির্দিষ্ট পরিধি, শর্ত এবং প্রযোজ্য নির্দেশনা মেনে তথ্য ব্যবহার করতে হবে।" : "BRPD-2 Circular Letter No. 19, dated 29 November 2026. All public references remain subject to the exact scope, conditions and applicable directions of the listing."}</p><a className="text-link" href="https://www.bb.org.bd/mediaroom/circulars/brpd-2/nov292026brpd-2l19.pdf" target="_blank" rel="noreferrer">{bn ? "অফিসিয়াল সার্কুলার দেখুন" : "View official circular"} ↗</a></div><div className="bank-feature-aside"><span>BRPD-2 / 19</span><strong>29.11.2026</strong><p>Bangladesh Bank</p></div></section>
+    <section className="section-block"><div className="section-heading"><div><span className="section-index">01 / OTHER CREDENTIALS</span><h2>{bn ? "অন্যান্য যাচাইকৃত স্বীকৃতি" : "Other verified credentials"}</h2></div><p>{bn ? "Admin CMS থেকে প্রকাশের জন্য অনুমোদিত প্রাতিষ্ঠানিক তথ্য।" : "Institutional credentials approved for publication through the Admin CMS."}</p></div><PublishedContent locale={locale} type="credential" emptyTitle={bn ? "অতিরিক্ত স্বীকৃতি প্রকাশিত হয়নি" : "No additional credentials published"} emptyDescription={bn ? "Admin Panel → CMS & Content থেকে যাচাইকৃত credential যোগ করুন।" : "Add verified credentials from Admin Panel → CMS & Content."} /></section>
+  </div>;
+}
