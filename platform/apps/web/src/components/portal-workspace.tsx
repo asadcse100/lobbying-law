@@ -270,6 +270,7 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
       "mediator.appointment_proposed": ["মধ্যস্থতাকারী নিয়োগের প্রস্তাব", "Mediator appointment proposed"],
       "mediator.appointment_accepted": ["মধ্যস্থতাকারী নিয়োগ গ্রহণ করেছেন", "Mediator appointment accepted"],
       "mediator.appointment_declined": ["নিয়োগ প্রস্তাব প্রত্যাখ্যাত", "Appointment proposal declined"],
+      "mediator.appointment_ended": ["মধ্যস্থতাকারীর নিয়োগ সমাপ্ত", "Mediator appointment ended"],
       "case_hearing.scheduled": ["সেশন নির্ধারিত", "Session scheduled"],
       "case_hearing.status_updated": ["সেশনের অবস্থা হালনাগাদ", "Session status updated"],
       "mediation_case.outcome_recorded": ["কেসের ফলাফল নথিভুক্ত", "Case outcome recorded"]
