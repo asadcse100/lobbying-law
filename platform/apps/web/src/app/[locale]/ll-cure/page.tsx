@@ -13,7 +13,7 @@ export default async function LLCurePage({ params }: { params: Promise<{ locale:
     <div className="inner-page">
       <section className="inner-hero insights-hero ll-cure-hero">
         <span className="section-index">CAPABILITIES / LL-CURE</span>
-        <h1>Research. Restructure. Recover.</h1>
+        <h1>{bn ? "গবেষণা। পুনর্গঠন। পুনরুদ্ধার।" : "Research. Restructure. Recover."}</h1>
         <p>
           {bn
             ? "LL-CURE হলো ব্যবসা পুনর্গঠন, আর্থিক পুনরুদ্ধার এবং curative legal strategy-র জন্য Lobbying and The Law Company-এর গবেষণাভিত্তিক উদ্যোগ।"
