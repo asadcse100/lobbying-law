@@ -1768,3 +1768,76 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
   line-height:1.9;
   text-align:justify;
 }
+
+
+/* Additional brochure-led corporate content: scoped, responsive and independent of navigation. */
+.coverage-section{padding-top:78px}
+.coverage-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.92fr);gap:46px;align-items:center;margin-bottom:34px}
+.coverage-intro h2{max-width:730px;margin:12px 0 14px;color:var(--navy);font:500 clamp(30px,3.6vw,48px)/1.16 var(--serif);letter-spacing:-.02em}
+.coverage-intro p{max-width:650px;margin:0;color:var(--muted);font-size:15px;line-height:1.85}
+.pillars-visual{min-width:0;padding:14px 14px 4px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.72)}
+.pillars-visual svg{display:block;width:100%;height:auto;max-height:245px}
+.practice-area-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.practice-area-card{display:flex;min-width:0;min-height:218px;flex-direction:column;padding:20px 21px 18px;border:1px solid var(--line);border-top:3px solid #b38a4c;border-radius:4px;background:#fff;transition:transform .2s,border-color .2s,box-shadow .2s}
+.practice-area-card:hover{transform:translateY(-3px);border-color:#c6b38e;box-shadow:0 12px 26px rgba(21,43,59,.07)}
+.practice-area-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;color:#9b7c4e;font-size:11px;font-weight:800;letter-spacing:.16em}
+.practice-area-mark{color:#c7c0b2;font:600 15px var(--serif);letter-spacing:.08em}
+.practice-area-card h3{margin:0 0 9px;color:var(--navy);font:600 19px/1.35 var(--serif)}
+.practice-area-card p{flex:1;margin:0 0 17px;color:#687781;font-size:13px;line-height:1.75}
+.practice-tags{display:flex;flex-wrap:wrap;gap:6px}
+.practice-tag{display:inline-flex;align-items:center;padding:4px 8px;border-radius:3px;background:#f0eee8;color:#4c5c66;font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.practice-tag-mediation{background:#e7f0f5;color:#24577b}
+.practice-tag-lobbying{background:#eeedf7;color:#29265e}
+.practice-tag-legal{background:#f4eaf0;color:#77315f}
+.client-sector-section{background:#f0eee8}
+.client-sector-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.client-sector-card{display:grid;grid-template-columns:38px minmax(0,1fr);gap:13px;align-items:start;min-width:0;padding:21px;background:#fff;border:1px solid #e0ddd4}
+.client-sector-card>span{display:grid;place-items:center;width:34px;height:34px;border:1px solid #d8c7a7;border-radius:50%;color:#9a7847;font-size:11px;font-weight:800}
+.client-sector-card h3{margin:1px 0 7px;color:var(--navy);font:600 17px/1.35 var(--serif)}
+.client-sector-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.one-file-section{background:#fff}
+.one-file-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.one-file-step{position:relative;min-width:0;min-height:178px;padding:23px 22px;border-right:1px solid var(--line)}
+.one-file-step:last-child{border-right:0}
+.one-file-number{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#eee7d9;color:#8b6b42;font-size:12px;font-weight:800}
+.one-file-step h3{margin:20px 0 8px;color:var(--navy);font:600 19px/1.3 var(--serif)}
+.one-file-step p{margin:0;color:var(--muted);font-size:13px;line-height:1.75}
+.track-record-band{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(0,1.2fr);gap:40px;align-items:center;padding:62px 7vw;background:#102432;color:#fff}
+.track-record-heading .section-index{color:#d1b887}
+.track-record-heading h2{max-width:450px;margin:13px 0 0;color:#fff;font:500 clamp(27px,3vw,39px)/1.2 var(--serif)}
+.track-record-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.track-record-card{display:grid;align-content:start;gap:7px;min-height:155px;padding:20px;border:1px solid rgba(217,196,155,.32);background:rgba(255,255,255,.035)}
+.track-record-card strong{color:#e2c995;font:500 42px/1 var(--serif)}
+.track-record-card span{color:#fff;font-size:14px;font-weight:700}
+.track-record-card small{color:#bfccd1;font-size:12px;line-height:1.65}
+.track-record-note{grid-column:2;margin:-23px 0 0;color:#b8c4c9;font-size:11px;line-height:1.7}
+.company-track-section{padding-top:58px;padding-bottom:58px;background:#f0eee8}
+.company-track-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.company-track-grid article{padding:24px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--gold)}
+.company-track-grid article>strong{display:block;margin-bottom:9px;color:var(--navy);font:500 43px/1 var(--serif)}
+.company-track-grid h3{margin:0 0 7px;color:var(--navy);font:600 18px/1.35 var(--serif)}
+.company-track-grid p{margin:0;color:var(--muted);font-size:13px;line-height:1.75}
+.company-track-note{margin:14px 0 0;color:#78848b;font-size:11px;line-height:1.7}
+@media(max-width:1050px){
+  .coverage-intro{grid-template-columns:1fr;gap:22px}
+  .practice-area-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .track-record-band{grid-template-columns:1fr}
+  .track-record-note{grid-column:1;margin:0}
+}
+@media(max-width:760px){
+  .coverage-section{padding-top:58px}
+  .practice-area-grid,.client-sector-grid{grid-template-columns:1fr}
+  .one-file-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .one-file-step:nth-child(2){border-right:0}
+  .one-file-step:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .track-record-band{padding:48px 7vw}
+  .track-record-grid,.company-track-grid{grid-template-columns:1fr}
+  .pillars-visual{padding:8px 6px 0}
+  .pillars-visual svg{max-height:none}
+}
+@media(max-width:460px){
+  .one-file-grid{grid-template-columns:1fr}
+  .one-file-step{min-height:0;border-right:0;border-bottom:1px solid var(--line)}
+  .one-file-step:last-child{border-bottom:0}
+  .track-record-grid{grid-template-columns:1fr}
+}
