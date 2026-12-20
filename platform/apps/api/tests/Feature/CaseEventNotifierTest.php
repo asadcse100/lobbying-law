@@ -50,7 +50,7 @@ class CaseEventNotifierTest extends TestCase
         $notifier->notify($case->id, 'mediation_case.commenced', $actorMember->id, 9001);
 
         // Re-dispatching the same audit event must not create duplicate deliveries.
-        $notifier->notify($case->id, 'mediation_case.commenced', $actor->id, 9001);
+        $notifier->notify($case->id, 'mediation_case.commenced', $actorMember->id, 9001);
 
         Mail::assertSent(CaseEventUpdateMail::class, function (CaseEventUpdateMail $mail) use ($emailMember): bool {
             return $mail->hasTo($emailMember->email)
