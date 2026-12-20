@@ -1894,3 +1894,9 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
   .portal-report-note{color:#555!important}
   a{color:#111!important;text-decoration:none!important}
 }
+
+
+/* Editorial cards for CMS-managed reports, resources and mediator profiles. */
+.published-content-image{display:block;width:100%;height:190px;margin:0 0 16px;object-fit:cover;border-radius:6px;background:#f0eee8}
+.published-content-download{display:inline-flex;align-items:center;gap:7px;margin-top:12px;color:#8b6b3e;font-size:12px;font-weight:800;text-decoration:none}
+.published-content-download:hover{text-decoration:underline;text-underline-offset:3px}
