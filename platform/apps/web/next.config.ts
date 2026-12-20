@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/api/:path*", destination: `${apiOrigin}/api/:path*` },
       { source: "/sanctum/:path*", destination: `${apiOrigin}/sanctum/:path*` },
+      { source: "/storage/:path*", destination: `${apiOrigin}/storage/:path*` },
     ];
   },
   async headers() {
