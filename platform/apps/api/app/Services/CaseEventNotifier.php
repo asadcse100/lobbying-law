@@ -61,7 +61,17 @@ class CaseEventNotifier
             ->when($actorUserId, fn ($query) => $query->where('user_id', '!=', $actorUserId))
             ->get();
 
-        $portalUrl = rtrim((string) config('services.web_app_url', config('app.url')), '/').'/en/portal';
+        $portalBase = rtrim((string) config('services.web_app_url', config('app.url')), '/');
+        $portalScheme = strtolower((string) parse_url($portalBase, PHP_URL_SCHEME));
+        if (
+            ! filter_var($portalBase, FILTER_VALIDATE_URL)
+            || ! filled(parse_url($portalBase, PHP_URL_HOST))
+            || (app()->environment('production') && $portalScheme !== 'https')
+        ) {
+            report(new \RuntimeException('Case notification delivery skipped because WEB_APP_URL is invalid or not HTTPS in production.'));
+            return;
+        }
+        $portalUrl = $portalBase.'/en/portal';
 
         foreach ($members as $member) {
             $user = $member->user;
