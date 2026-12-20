@@ -36,6 +36,10 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       <Link className="about-link-card" href={"/"+locale+"/board"}><strong>{bn ? "পরিচালনা পর্ষদ" : "Board of Directors"}</strong><span>{bn ? "কোম্পানির নেতৃত্ব" : "Company governance"} ↗</span></Link>
       <Link className="about-link-card" href={"/"+locale+"/team"}><strong>{bn ? "পেশাগত টিম" : "Professional team"}</strong><span>{bn ? "উপদেষ্টা ও কর্মীবৃন্দ" : "Advisers and staff"} ↗</span></Link>
       <Link className="about-link-card" href={"/"+locale+"/contact"}><strong>{bn ? "যোগাযোগ" : "Contact"}</strong><span>{bn ? "অফিস ও যোগাযোগের তথ্য" : "Office and contact details"} ↗</span></Link>
+      <Link className="about-link-card" href={"/"+locale+"/recognition"}><strong>{bn ? "প্রাতিষ্ঠানিক স্বীকৃতি" : "Institutional recognition"}</strong><span>{bn ? "তালিকাভুক্তি ও অনুমোদিত নথি" : "Listing and approved credentials"} ↗</span></Link>
+      <Link className="about-link-card" href={"/"+locale+"/governance"}><strong>{bn ? "নৈতিকতা ও সুশাসন" : "Ethics & governance"}</strong><span>{bn ? "নীতি, স্বচ্ছতা ও পেশাগত মান" : "Policies, transparency and standards"} ↗</span></Link>
+      <Link className="about-link-card" href={"/"+locale+"/careers"}><strong>{bn ? "ক্যারিয়ার" : "Careers"}</strong><span>{bn ? "পেশাগত সুযোগ" : "Professional opportunities"} ↗</span></Link>
+      <Link className="about-link-card" href={"/"+locale+"/case-studies"}><strong>{bn ? "Case Studies" : "Case studies"}</strong><span>{bn ? "অনুমোদিত কাজের অভিজ্ঞতা" : "Approved experience summaries"} ↗</span></Link>
     </div></section>
   </div>;
 }
