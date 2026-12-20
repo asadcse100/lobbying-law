@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Validator;
@@ -97,6 +98,48 @@ class AdminContentController extends Controller
         return response()->json(['message' => 'Content entry deleted.']);
     }
 
+
+    public function uploadImage(Request $request): JsonResponse
+    {
+        $this->ensureCanManage($request->user(), 'specialist_capability');
+
+        $request->validate([
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
+        ]);
+
+        $file = $request->file('image');
+        $path = $file->store('cms/ll-cure', 'public');
+
+        if (! $path) {
+            throw new \\RuntimeException('The image could not be stored.');
+        }
+
+        AdminAuditLog::query()->create([
+            'user_id' => $request->user()->id,
+            'action' => 'cms.cover_image.uploaded',
+            'subject_type' => ContentEntry::class,
+            'subject_id' => null,
+            'before_payload' => null,
+            'after_payload' => [
+                'path' => $path,
+                'original_filename' => basename(str_replace('\\\\', '/', $file->getClientOriginalName())),
+                'size_bytes' => $file->getSize(),
+            ],
+            'ip_address' => $request->ip(),
+            'user_agent' => substr((string) $request->userAgent(), 0, 500),
+            'created_at' => now(),
+        ]);
+
+        return response()->json([
+            'message' => 'LL-CURE cover image uploaded.',
+            'data' => [
+                'url' => '/storage/'.$path,
+                'original_filename' => basename(str_replace('\\\\', '/', $file->getClientOriginalName())),
+                'size_bytes' => $file->getSize(),
+            ],
+        ], 201);
+    }
+
     private function validated(Request $request, ?ContentEntry $entry = null): array
     {
         $candidate = trim((string) ($request->input('slug') ?: $request->input('title')));
@@ -135,6 +178,13 @@ class AdminContentController extends Controller
                 'category' => ['nullable', 'string', 'max:80'],
                 'author' => ['nullable', 'string', 'max:120'],
                 'read_time' => ['nullable', 'integer', 'min:1', 'max:120'],
+                'display_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
+                'cover_image' => ['nullable', 'string', 'max:2048', $this->safeProfileImageRule()],
+                'cover_image_alt' => ['nullable', 'string', 'max:180'],
+            ];
+        } elseif ($data['content_type'] === 'specialist_capability') {
+            $rules = [
+                'category' => ['nullable', 'string', 'max:80'],
                 'display_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
                 'cover_image' => ['nullable', 'string', 'max:2048', $this->safeProfileImageRule()],
                 'cover_image_alt' => ['nullable', 'string', 'max:180'],
