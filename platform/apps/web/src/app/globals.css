@@ -1688,3 +1688,60 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
 .mediation-upload-file-name{color:var(--muted);font-size:max(10px, var(--site-font-min, 12px));line-height:1.6;overflow-wrap:anywhere}
 .mediation-upload-form button:disabled{opacity:.55;cursor:wait}
 @media(max-width:520px){.mediation-upload-form{padding:18px}}
+
+
+/* LL-CURE listing and detail presentation */
+.ll-cure-hero{padding-bottom:54px}
+.ll-cure-listing-section{padding-top:52px}
+.ll-cure-card .insight-blog-copy>p{font-size:12px;line-height:1.75}
+.ll-cure-card .insight-blog-meta{font-size:10px}
+.ll-cure-article-cover img{display:block;width:100%;max-height:560px;object-fit:cover}
+.ll-cure-detail-content{
+  max-width:760px;
+  margin:0 auto;
+  color:#374650;
+  font-size:12px;
+  line-height:1.9;
+  text-align:justify;
+  overflow-wrap:anywhere;
+}
+.ll-cure-detail-content p,
+.ll-cure-detail-content li,
+.ll-cure-detail-content blockquote,
+.ll-cure-detail-content td,
+.ll-cure-detail-content th{
+  font-size:12px;
+  line-height:1.9;
+  text-align:justify;
+}
+.ll-cure-detail-content p{margin:0 0 17px}
+.ll-cure-detail-content h2{
+  margin:30px 0 10px;
+  color:#1d3444;
+  font:500 22px/1.3 var(--serif);
+  text-align:left;
+}
+.ll-cure-detail-content h3{
+  margin:23px 0 9px;
+  color:#273d4b;
+  font:600 17px/1.4 var(--serif);
+  text-align:left;
+}
+.ll-cure-detail-content ul,.ll-cure-detail-content ol{margin:0 0 18px;padding-left:24px}
+.ll-cure-detail-content li{padding:3px 0 3px 4px}
+.ll-cure-detail-content img{display:block;max-width:100%;height:auto;margin:20px auto;border-radius:9px}
+.ll-cure-detail-content blockquote{margin:22px 0;padding:15px 20px;border-left:3px solid #b38a4c;background:#f5f1e8;color:#60707a}
+.ll-cure-detail-content a{color:#8f7043;text-decoration:underline;text-underline-offset:3px}
+.ll-cure-article .insight-article-excerpt{font-size:12px}
+.ll-cure-article .insight-article-header .insight-blog-meta{font-size:10px}
+
+.admin-cms-image-upload{display:grid;gap:12px;padding:17px;border:1px solid #dce3e9;border-radius:10px;background:#f8fafc}
+.admin-cms-image-upload>label{display:grid;gap:8px;color:#3b5268;font-size:12px;font-weight:700}
+.admin-cms-image-upload input[type=file]{width:100%;min-height:40px;padding:8px;border:1px dashed #b9c8d5;border-radius:7px;background:#fff;color:#40566b;font-size:12px}
+.admin-cms-image-help{color:#718294;font-size:11px;line-height:1.6}
+.admin-cms-image-preview{display:grid;grid-template-columns:120px minmax(0,1fr) auto;align-items:center;gap:13px;padding:10px;border:1px solid #e2e8ee;border-radius:8px;background:#fff}
+.admin-cms-image-preview img{display:block;width:120px;height:78px;object-fit:cover;border-radius:5px;background:#e8edf1}
+.admin-cms-image-preview>div{display:grid;gap:5px;min-width:0}
+.admin-cms-image-preview strong{color:#294158;font-size:12px}
+.admin-cms-image-preview small{color:#8492a0;font-size:10px;overflow-wrap:anywhere}
+@media(max-width:650px){.admin-cms-image-preview{grid-template-columns:84px minmax(0,1fr)}.admin-cms-image-preview img{width:84px;height:64px}.admin-cms-image-preview button{grid-column:1/-1;justify-self:start}}
