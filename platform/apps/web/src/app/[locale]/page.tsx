@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { copy, isLocale, locales } from "@/lib/locale";
+import PracticeAreaDirectory from "@/components/practice-area-directory";
 
 export function generateStaticParams() { return locales.map((locale) => ({ locale })); }
 
@@ -115,16 +116,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </svg>
         </div>
       </div>
-      <div className="practice-area-grid">
-        {practiceAreas.map((area, index) => (
-          <article className="practice-area-card" key={area.title}>
-            <div className="practice-area-top"><span>{String(index + 1).padStart(2, "0")}</span><span className="practice-area-mark">L&amp;L</span></div>
-            <h3>{area.title}</h3>
-            <p>{area.description}</p>
-            <div className="practice-tags">{area.pillars.map((pillar) => <span className={"practice-tag practice-tag-" + pillar.toLowerCase()} key={pillar}>{pillar}</span>)}</div>
-          </article>
-        ))}
-      </div>
+      <PracticeAreaDirectory locale={locale} fallback={practiceAreas} />
     </section>
 
     <section className="section-block client-sector-section">
@@ -165,6 +157,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className="track-record-card"><strong>67</strong><span>{bn ? "COVID-19 বিল সংক্রান্ত মামলা" : "COVID-19 bill cases"}</span><small>{bn ? "সরবরাহকারী ক্লায়েন্টদের পক্ষে জয়ের দাবি—ব্রোশিওরে প্রকাশিত" : "Reported as won for supplier clients in the company brochure"}</small></div>
       </div>
       <p className="track-record-note">{bn ? "পরিসংখ্যানগুলো প্রতিষ্ঠানের প্রকাশিত ব্রোশিওর থেকে নেওয়া। নির্দিষ্ট কেস, পরিচয় বা ফলাফল প্রকাশের আগে নথি ও ক্লায়েন্টের অনুমতি যাচাই করতে হবে।" : "Figures are taken from the company brochure. Supporting records and client permissions should be checked before publishing individual case details."}</p>
+      <Link className="text-link" href={"/"+locale+"/case-studies"}>{bn ? "যাচাইকৃত Case Studies দেখুন" : "Explore approved case studies"} ↗</Link>
     </section>
 
   </>;
