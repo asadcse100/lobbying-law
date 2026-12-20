@@ -214,11 +214,17 @@ class AdminContentController extends Controller
                     },
                 ],
             ];
+            if ($data['content_type'] === 'panel_member') {
+                $rules['panel_number'] = ['nullable', 'integer', 'min:1', 'max:99'];
+            }
         }
 
         if (isset($rules)) {
             $metadata = Validator::make($data['metadata'] ?? [], $rules)->validate();
             $data['metadata'] = array_merge($data['metadata'] ?? [], $metadata);
+            if ($data['content_type'] === 'panel_member') {
+                $data['metadata']['panel_number'] = (int) ($data['metadata']['panel_number'] ?? 1);
+            }
         }
 
         if (in_array($data['content_type'], ['privacy_policy', 'terms_of_use', 'disclaimer', 'cookie_notice'], true)
