@@ -101,6 +101,19 @@ Each party's consent record stores the exact bilingual wording snapshot, version
 
 Electronic mediation consent is deliberately disabled by default. It only becomes available when counsel-approved bilingual terms are configured and `ADR_CONSENT_TERMS_APPROVED=true` is set on the API host. Configure `ADR_CONSENT_TERMS_VERSION`, `ADR_CONSENT_TERMS_EN` and `ADR_CONSENT_TERMS_BN` with the approved text. Each consent records signer, decision, terms version/hash, timestamp, IP and user agent. The application record is not a substitute for legal approval of the process or wording.
 
+## Client case-event notifications
+
+Selected case workflow events generate a generic notification after the case audit transaction commits. Events include party consent being recorded, institutional consent, case registration, mediator declarations and appointment changes, hearing scheduling/status changes, mediation commencement and case outcome recording.
+
+- Only active users with an accepted, non-revoked membership in that exact case are eligible. The user who triggered the event is excluded.
+- Email requires a verified email address and the user's **Email updates** preference to be enabled in Profile & Settings.
+- SMS requires the user's **SMS updates** preference, a valid phone number, and an HTTPS SMS gateway configured with `SMS_GATEWAY_URL`, `SMS_GATEWAY_TOKEN` and `SMS_GATEWAY_SENDER_ID`.
+- Configure `WEB_APP_URL=https://lobbyingandlaw.com` (or the approved production host) and a real SMTP mailer. In production, notifications are suppressed if the portal URL is not HTTPS or the mailer is the `log` / `array` driver.
+- Messages contain only a generic secure-portal update and the portal entry link. They do not include case references, party names, case summaries, hearing details, settlement information or documents.
+- Delivery attempts are recorded in the internal audit log with the event, membership, channel and delivery status. Recipient email addresses and phone numbers are not copied into that delivery audit record.
+
+Users can change these optional service-update preferences at any time from **Profile & Settings**. Disabling a channel prevents future case-event messages through that channel; it does not revoke portal access or alter case membership.
+
 ## Private documents and scanning
 
 Documents are stored on Laravel's private `local` disk at `storage/app/private`, not the public disk or web root. There is no public document URL and no `storage:link` for case documents.
