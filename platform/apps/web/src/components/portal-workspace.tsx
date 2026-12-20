@@ -255,9 +255,9 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
     : ["Request & screening", "Consent & registration", "Mediator appointment", "Sessions & mediation", "Outcome recorded"];
   const progressIndex = (status: string) => {
     if (["settled", "partially_settled", "not_settled", "closed", "withdrawn"].includes(status)) return 4;
-    if (["scheduled", "under_mediation"].includes(status)) return 3;
-    if (status === "mediator_appointed") return 2;
-    if (["registered", "mediator_selection"].includes(status)) return 1;
+    if (["mediator_appointed", "scheduled", "under_mediation"].includes(status)) return 3;
+    if (["registered", "mediator_selection"].includes(status)) return 2;
+    if (status === "consent_pending") return 1;
     return 0;
   };
   const activityLabel = (action: string) => {
