@@ -121,7 +121,7 @@ class PortalRoleSecurityTest extends TestCase
         $creator = $this->makeUser('case_manager');
 
         foreach (['bank_representative', 'finance_company_representative', 'authorised_representative'] as $role) {
-            $case = $this->makeCase($creator, 'CASE-PORTAL-'.strtoupper($role));
+            $case = $this->makeCase($creator, 'CASE-PORTAL-'.(string) ($role === 'bank_representative' ? 'BANK' : ($role === 'finance_company_representative' ? 'FIN' : 'AUTH')));
             $user = $this->makeUser($role);
             $this->addMember($case, $user, $role);
 
