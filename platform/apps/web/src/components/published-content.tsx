@@ -55,6 +55,7 @@ export default function PublishedContent({
         })()}
         <span className="published-content-type">{entry.metadata?.category ? String(entry.metadata.category) : type.replaceAll("_", " ")}</span>
         <h3>{entry.title}</h3>
+        {typeof entry.metadata?.position === "string" && entry.metadata.position.trim() && <p className="published-content-position">{entry.metadata.position}</p>}
         {entry.excerpt && <p className="published-content-excerpt">{entry.excerpt}</p>}
         {entry.body && <div className="published-content-body rich-content-rendered" dangerouslySetInnerHTML={{ __html: entry.body }} />}
         {(() => {
