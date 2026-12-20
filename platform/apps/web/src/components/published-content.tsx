@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import type { Locale } from "@/lib/locale";
 import { apiRequest } from "@/lib/api-client";
 
@@ -45,6 +46,13 @@ export default function PublishedContent({
   return <div className="published-content-grid">
     {entries.map((entry) => (
       <article className="published-content-card" key={entry.id}>
+        {(() => {
+          const candidate = entry.metadata?.photo_url ?? entry.metadata?.cover_image;
+          const imageUrl = typeof candidate === "string" ? candidate.trim() : "";
+          const safeImage = (imageUrl.startsWith("/") && !imageUrl.startsWith("//") && !imageUrl.includes("\\"))
+            || imageUrl.startsWith("https://");
+          return safeImage ? <Image className="published-content-image" src={imageUrl} alt={String(entry.metadata?.cover_image_alt ?? entry.title)} width={720} height={420} unoptimized /> : null;
+        })()}
         <span className="published-content-type">{entry.metadata?.category ? String(entry.metadata.category) : type.replaceAll("_", " ")}</span>
         <h3>{entry.title}</h3>
         {entry.excerpt && <p className="published-content-excerpt">{entry.excerpt}</p>}
