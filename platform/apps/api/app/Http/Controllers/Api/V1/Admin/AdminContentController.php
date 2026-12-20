@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Validator;
 
 class AdminContentController extends Controller
 {
-    private const CONTENT_TYPES = ['page', 'insight', 'faq', 'announcement', 'specialist_capability', 'panel_member', 'board_member', 'team_member', 'mission_value', 'organogram', 'privacy_policy', 'terms_of_use', 'disclaimer', 'cookie_notice'];
+    private const CONTENT_TYPES = ['page', 'insight', 'faq', 'announcement', 'specialist_capability', 'practice_area', 'case_study', 'credential', 'resource', 'publication', 'career', 'governance', 'panel_member', 'board_member', 'team_member', 'mission_value', 'organogram', 'privacy_policy', 'terms_of_use', 'disclaimer', 'cookie_notice'];
 
     private function permissionFor(string $type): string
     {
