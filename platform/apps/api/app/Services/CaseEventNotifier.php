@@ -76,7 +76,7 @@ class CaseEventNotifier
                 && $this->emailReady()
                 && ! $this->alreadyDelivered($case->id, $eventAuditId, $member->id, 'email')
             ) {
-                $this->sendEmail($case, $member, $user, $event, $eventAuditId, $portalUrl);
+                $this->sendEmail($case, $member, $user, $actorUserId, $event, $eventAuditId, $portalUrl);
             }
 
             $phone = preg_replace('/[^0-9+]/', '', (string) ($user->phone ?? '')) ?? '';
@@ -87,7 +87,7 @@ class CaseEventNotifier
                 && $this->smsReady()
                 && ! $this->alreadyDelivered($case->id, $eventAuditId, $member->id, 'sms')
             ) {
-                $this->sendSms($case, $member, $user->id, $phone, $event, $eventAuditId, $portalUrl);
+                $this->sendSms($case, $member, $actorUserId, $phone, $event, $eventAuditId, $portalUrl);
             }
         }
     }
@@ -96,23 +96,24 @@ class CaseEventNotifier
         MediationCase $case,
         CaseMember $member,
         $user,
+        ?int $actorUserId,
         string $event,
         int $eventAuditId,
         string $portalUrl,
     ): void {
         try {
             Mail::to($user->email, $user->name)->send(new CaseEventUpdateMail($portalUrl));
-            $this->recordDelivery($case, $member, $user->id, $event, $eventAuditId, 'email', 'sent');
+            $this->recordDelivery($case, $member, $actorUserId, $event, $eventAuditId, 'email', 'sent');
         } catch (Throwable $exception) {
             report($exception);
-            $this->recordDelivery($case, $member, $user->id, $event, $eventAuditId, 'email', 'failed', 'mail_delivery_failed');
+            $this->recordDelivery($case, $member, $actorUserId, $event, $eventAuditId, 'email', 'failed', 'mail_delivery_failed');
         }
     }
 
     private function sendSms(
         MediationCase $case,
         CaseMember $member,
-        int $recipientUserId,
+        ?int $actorUserId,
         string $phone,
         string $event,
         int $eventAuditId,
@@ -132,10 +133,10 @@ class CaseEventNotifier
                 throw new \RuntimeException('SMS_PROVIDER_HTTP_'.$response->status());
             }
 
-            $this->recordDelivery($case, $member, $recipientUserId, $event, $eventAuditId, 'sms', 'sent');
+            $this->recordDelivery($case, $member, $actorUserId, $event, $eventAuditId, 'sms', 'sent');
         } catch (Throwable $exception) {
             report($exception);
-            $this->recordDelivery($case, $member, $recipientUserId, $event, $eventAuditId, 'sms', 'failed', 'sms_provider_unavailable_or_rejected');
+            $this->recordDelivery($case, $member, $actorUserId, $event, $eventAuditId, 'sms', 'failed', 'sms_provider_unavailable_or_rejected');
         }
     }
 
