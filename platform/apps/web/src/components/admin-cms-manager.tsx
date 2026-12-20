@@ -101,7 +101,7 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
         metadata = { category: capabilityFields.category.trim() || "Specialist capability", cover_image: capabilityFields.cover_image.trim() || null, cover_image_alt: capabilityFields.cover_image_alt.trim() || null, display_order: Number(capabilityFields.display_order) || 0 };
       } else if (["privacy_policy", "terms_of_use", "disclaimer", "cookie_notice"].includes(form.content_type)) {
         metadata = { effective_date: legalFields.effective_date || null, version: legalFields.version.trim() || "1.0", review_status: legalFields.review_status };
-      } else if (form.content_type === "board_member" || form.content_type === "team_member") {
+      } else if (form.content_type === "board_member" || form.content_type === "team_member" || form.content_type === "panel_member") {
         metadata = { position: profileFields.position.trim(), photo_url: profileFields.photo_url.trim() || null, linkedin_url: profileFields.linkedin_url.trim() || null, display_order: Number(profileFields.display_order) || 0 };
       } else if (form.content_type === "organogram") {
         metadata = {
@@ -167,7 +167,7 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
   }
 
   return <div className="admin-management-page">
-    <div className="dashboard-top"><div><span className="section-index">WEBSITE / CONTENT MANAGEMENT</span><h2>{bn ? "CMS ও কনটেন্ট" : "CMS & content"}</h2><p>{bn ? "দ্বিভাষিক পেজ, সেবার ক্ষেত্র, কেস স্টাডি, প্রাতিষ্ঠানিক স্বীকৃতি, রিসোর্স, প্রকাশনা, ক্যারিয়ার ও governance কনটেন্ট পরিচালনা করুন।" : "Manage bilingual pages, practice areas, case studies, institutional credentials, resources, publications, careers, governance, articles, panel profiles and company information."}</p></div></div>
+    <div className="dashboard-top"><div><span className="section-index">WEBSITE / CONTENT MANAGEMENT</span><h2>{bn ? "CMS ও কনটেন্ট" : "CMS & content"}</h2><p>{bn ? "দ্বিভাষিক পেজ, সেবার ক্ষেত্র, কেস স্টাডি, প্রাতিষ্ঠানিক স্বীকৃতি, রিসোর্স, প্রকাশনা, ক্যারিয়ার ও governance কনটেন্ট পরিচালনা করুন।" : "Manage bilingual pages, practice areas, case studies, institutional credentials, resources, publications, careers, governance, articles, mediator profiles and company information."}</p></div></div>
     {error && <p className="form-error" role="alert">{error}</p>}
     {notice && <p className="form-success" role="status">{notice}</p>}
     <section className="admin-management-card">
@@ -209,7 +209,7 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
           <label>Document version<input maxLength={40} value={legalFields.version} onChange={(event) => setLegalFields((current) => ({ ...current, version: event.target.value }))} placeholder="1.0" /></label>
           <label>Review status<select value={legalFields.review_status} onChange={(event) => setLegalFields((current) => ({ ...current, review_status: event.target.value }))}><option value="draft">Awaiting legal review</option><option value="approved">Approved for publication</option></select></label>
           <p className="legal-cms-review-note admin-form-wide">Publish only after the final wording, applicable jurisdiction, effective date and company approval have been verified. Draft documents are not exposed publicly.</p>
-        </> : (form.content_type === "board_member" || form.content_type === "team_member") ? <>
+        </> : (form.content_type === "board_member" || form.content_type === "team_member" || form.content_type === "panel_member") ? <>
           <label>Designation / Position<input value={profileFields.position} onChange={(event) => setProfileFields((current) => ({ ...current, position: event.target.value }))} placeholder="e.g. Director" /></label>
           <label>Profile photo URL<input type="text" inputMode="url" value={profileFields.photo_url} onChange={(event) => setProfileFields((current) => ({ ...current, photo_url: event.target.value }))} placeholder="/images/team/name.jpg or https://…" /></label>
           <label>LinkedIn profile URL<input type="url" value={profileFields.linkedin_url} onChange={(event) => setProfileFields((current) => ({ ...current, linkedin_url: event.target.value }))} placeholder="https://www.linkedin.com/in/…" /></label>
