@@ -262,6 +262,8 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
   };
   const activityLabel = (action: string) => {
     const labels: Record<string, [string, string]> = {
+      "case_consent.recorded": ["একটি পক্ষ সম্মতি জমা দিয়েছে", "Party consent recorded"],
+      "mediator.conflict_declaration_submitted": ["মধ্যস্থতাকারীর নিরপেক্ষতা ঘোষণা নথিভুক্ত", "Mediator declaration recorded"],
       "mediation_case.institution_consent_recorded": ["প্রাতিষ্ঠানিক সম্মতি নথিভুক্ত", "Institutional consent recorded"],
       "mediation_case.registered": ["কেস নিবন্ধিত", "Case registered"],
       "mediation_case.commenced": ["মধ্যস্থতা শুরু হয়েছে", "Mediation commenced"],
