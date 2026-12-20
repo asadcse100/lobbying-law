@@ -1841,3 +1841,56 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
   .one-file-step:last-child{border-bottom:0}
   .track-record-grid{grid-template-columns:1fr}
 }
+
+
+/* Client case progress and printable authorised report. */
+.portal-case-tools{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.portal-print-button{white-space:nowrap}
+.portal-progress-card,.portal-activity-card{margin:18px 0;padding:22px;border:1px solid #dce2e5;border-radius:10px;background:#fff}
+.portal-progress-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:19px}
+.portal-progress-heading h4{margin:6px 0 0;color:var(--navy);font:600 19px/1.35 var(--serif)}
+.portal-update-count{display:grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border-radius:20px;background:#edf1f2;color:var(--navy);font-size:12px;font-weight:800}
+.portal-progress-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:0;padding:0;list-style:none}
+.portal-progress-steps li{position:relative;display:grid;justify-items:center;gap:9px;min-width:0;padding:0 8px;color:#869198;text-align:center;font-size:11px;line-height:1.5}
+.portal-progress-steps li:before{position:absolute;top:15px;left:0;right:0;height:2px;background:#e4e8e9;content:"";z-index:0}
+.portal-progress-steps li:first-child:before{left:50%}
+.portal-progress-steps li:last-child:before{right:50%}
+.portal-progress-dot{position:relative;z-index:1;display:grid;place-items:center;width:31px;height:31px;border:1px solid #d8dfe1;border-radius:50%;background:#f5f6f4;color:#829097;font-size:10px;font-weight:800}
+.portal-progress-steps li.is-complete{color:#3f6654;font-weight:700}
+.portal-progress-steps li.is-complete .portal-progress-dot{border-color:#9bbbab;background:#eaf3ed;color:#356449}
+.portal-progress-steps li.is-current{color:var(--navy);font-weight:800}
+.portal-progress-steps li.is-current .portal-progress-dot{border-color:#b38a4c;background:#f5eddf;color:#74562d;box-shadow:0 0 0 4px rgba(179,138,76,.12)}
+.portal-progress-dates{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:20px;padding-top:14px;border-top:1px solid #edf0f0;color:#65737b;font-size:11px;line-height:1.6}
+.portal-report-note{margin:12px 0 0;color:#879197;font-size:10px;line-height:1.6}
+.portal-activity-list{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.portal-activity-list li{display:grid;grid-template-columns:13px minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid #edf0f0}
+.portal-activity-mark{width:9px;height:9px;margin-top:5px;border-radius:50%;background:#b38a4c;box-shadow:0 0 0 4px #f4efe5}
+.portal-activity-list li>div{display:grid;gap:4px}
+.portal-activity-list strong{color:#334a58;font-size:12px}
+.portal-activity-list time{color:#879197;font-size:10px}
+@media(max-width:760px){
+  .portal-case-tools{align-items:flex-start;margin-top:12px}
+  .portal-progress-card,.portal-activity-card{padding:17px}
+  .portal-progress-steps{grid-template-columns:1fr;gap:9px}
+  .portal-progress-steps li{grid-template-columns:31px minmax(0,1fr);justify-items:start;align-items:center;gap:10px;padding:0;text-align:left;font-size:12px}
+  .portal-progress-steps li:before{top:15px;bottom:-18px;left:15px;right:auto;width:2px;height:auto}
+  .portal-progress-steps li:first-child:before{top:15px}
+  .portal-progress-steps li:last-child:before{display:none}
+}
+@media print{
+  @page{size:A4;margin:16mm}
+  body{background:#fff!important;color:#111!important}
+  .site-header,.site-footer,.site-side-menu,.portal-case-list,.portal-documents-entry,.portal-actions,.portal-upload,.portal-print-button{display:none!important}
+  .portal-page,.portal-workspace,.portal-workspace-grid,.portal-case-detail{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:#fff!important;border:0!important;box-shadow:none!important}
+  .portal-workspace-head{display:none!important}
+  .portal-case-detail{font-size:11pt!important}
+  .portal-progress-card,.portal-activity-card,.portal-section,.portal-action-panel{break-inside:avoid;box-shadow:none!important;border:1px solid #bbb!important;background:#fff!important}
+  .portal-progress-steps{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+  .portal-progress-steps li{display:grid!important;justify-items:center!important;text-align:center!important;font-size:8pt!important}
+  .portal-progress-steps li:before{display:block!important;top:15px!important;left:0!important;right:0!important;width:auto!important;height:2px!important}
+  .portal-progress-steps li:first-child:before{left:50%!important}
+  .portal-progress-steps li:last-child:before{right:50%!important}
+  .portal-progress-steps li .portal-progress-dot{width:28px!important;height:28px!important}
+  .portal-report-note{color:#555!important}
+  a{color:#111!important;text-decoration:none!important}
+}
