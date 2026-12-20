@@ -195,7 +195,7 @@ class AdminContentController extends Controller
                 'version' => ['nullable', 'string', 'max:40'],
                 'review_status' => ['nullable', Rule::in(['draft', 'approved'])],
             ];
-        } elseif (in_array($data['content_type'], ['board_member', 'team_member'], true)) {
+        } elseif (in_array($data['content_type'], ['board_member', 'team_member', 'panel_member'], true)) {
             $rules = [
                 'position' => ['nullable', 'string', 'max:160'],
                 'display_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
