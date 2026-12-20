@@ -56,9 +56,21 @@ export default function PublishedOrganogram({ locale }: { locale: Locale }) {
     const photo = typeof node.metadata?.photo_url === "string" ? node.metadata.photo_url : "";
     const position = typeof node.metadata?.position === "string" ? node.metadata.position : "";
     const department = typeof node.metadata?.department === "string" ? node.metadata.department : "";
-    return <div className="organogram-branch" key={node.id}>
+    const tierLabel = ancestry.size === 0
+      ? (bn ? "পরিচালনা পর্ষদ" : "BOARD GOVERNANCE")
+      : ancestry.size === 1
+        ? (bn ? "নির্বাহী নেতৃত্ব" : "EXECUTIVE LEADERSHIP")
+        : ancestry.size === 2
+          ? (bn ? "বিভাগীয় নেতৃত্ব" : "FUNCTIONAL DEPARTMENT")
+          : (bn ? "টিম ও কার্যক্রম" : "TEAMS & FUNCTIONS");
+
+    return <div className={`organogram-branch organogram-level-${Math.min(ancestry.size, 3)}`} key={node.id}>
+      <div className="organogram-tier-label">
+        <span>{String(ancestry.size + 1).padStart(2, "0")}</span>
+        {tierLabel}
+      </div>
       <article className="organogram-card">
-        {photo && <img src={photo} alt="" className="organogram-photo" loading="lazy" />}
+        {photo && <img src={photo} alt={bn ? node.title + " এর ছবি" : node.title + " portrait"} className="organogram-photo" loading="lazy" />}
         <div className="organogram-card-copy">
           {department && <span className="organogram-department">{department}</span>}
           <h3>{node.title}</h3>
@@ -75,7 +87,28 @@ export default function PublishedOrganogram({ locale }: { locale: Locale }) {
   if (error) return <div className="published-empty" role="status">{bn ? "এই মুহূর্তে অর্গানোগ্রাম লোড করা যাচ্ছে না।" : "The company organogram is temporarily unavailable."}</div>;
   if (!items.length) return <div className="published-empty"><strong>{bn ? "অর্গানোগ্রাম প্রকাশের অপেক্ষায়" : "Organogram awaiting publication"}</strong><p>{bn ? "Admin Panel → CMS & Content → Company Organogram থেকে node তৈরি করে Published করুন।" : "Create and publish nodes from Admin Panel → CMS & Content → Company Organogram."}</p></div>;
 
-  return <div className="organogram-tree">
-    <div className="organogram-root-list">{hierarchy.roots.map((node) => renderNode(node, new Set()))}</div>
+  return <div className="organogram-visual">
+    <div className="organogram-visual-head">
+      <div className="organogram-visual-title">
+        <span>{bn ? "কোম্পানির সাংগঠনিক কাঠামো" : "CORPORATE ORGANISATIONAL CHART"}</span>
+        <strong>{bn ? "নেতৃত্ব, ব্যবস্থাপনা ও রিপোর্টিং কাঠামো" : "Governance, leadership & reporting structure"}</strong>
+      </div>
+      <div className="organogram-position-count">
+        <strong>{String(items.length).padStart(2, "0")}</strong>
+        <span>{bn ? "প্রকাশিত পদ" : "PUBLISHED POSITIONS"}</span>
+      </div>
+    </div>
+    <div className="organogram-tier-legend" aria-label={bn ? "অর্গানোগ্রাম স্তর" : "Organogram levels"}>
+      <span><i className="organogram-legend-board" />{bn ? "পরিচালনা পর্ষদ" : "Board governance"}</span>
+      <span><i className="organogram-legend-executive" />{bn ? "নির্বাহী নেতৃত্ব" : "Executive leadership"}</span>
+      <span><i className="organogram-legend-department" />{bn ? "বিভাগসমূহ" : "Departments"}</span>
+    </div>
+    <div className="organogram-tree">
+      <div className="organogram-root-list">{hierarchy.roots.map((node) => renderNode(node, new Set()))}</div>
+    </div>
+    <div className="organogram-visual-foot">
+      <span>{bn ? "শুধু প্রকাশিত ও অনুমোদিত কাঠামো প্রদর্শিত হচ্ছে।" : "Only published organisational information is displayed."}</span>
+      <span>LOBBYING AND THE LAW</span>
+    </div>
   </div>;
 }
