@@ -28,6 +28,9 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
   const [orgFields, setOrgFields] = useState({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" });
   const [profileFields, setProfileFields] = useState({ position: "", photo_url: "", linkedin_url: "", display_order: "0" });
   const [insightFields, setInsightFields] = useState({ category: "", author: "Editorial Team", read_time: "5", cover_image: "", cover_image_alt: "" });
+  const [capabilityFields, setCapabilityFields] = useState({ category: "", cover_image: "", cover_image_alt: "", display_order: "0" });
+  const [capabilityImageFile, setCapabilityImageFile] = useState<File | null>(null);
+  const [uploadingCapabilityImage, setUploadingCapabilityImage] = useState(false);
   const [legalFields, setLegalFields] = useState({ effective_date: "", version: "1.0", review_status: "draft" });
   const [type, setType] = useState(initialType);
   const [form, setForm] = useState({ ...empty, content_type: initialType || empty.content_type });
@@ -68,6 +71,8 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
     const metadata = entry.metadata ?? {};
     setProfileFields({ position: String(metadata.position ?? metadata.designation ?? metadata.role ?? ""), photo_url: String(metadata.photo_url ?? ""), linkedin_url: String(metadata.linkedin_url ?? ""), display_order: String(metadata.display_order ?? "0") });
     setInsightFields({ category: String(metadata.category ?? ""), author: String(metadata.author ?? "Editorial Team"), read_time: String(metadata.read_time ?? "5"), cover_image: String(metadata.cover_image ?? ""), cover_image_alt: String(metadata.cover_image_alt ?? "") });
+    setCapabilityFields({ category: String(metadata.category ?? ""), cover_image: String(metadata.cover_image ?? ""), cover_image_alt: String(metadata.cover_image_alt ?? ""), display_order: String(metadata.display_order ?? "0") });
+    setCapabilityImageFile(null);
     setLegalFields({ effective_date: String(metadata.effective_date ?? ""), version: String(metadata.version ?? "1.0"), review_status: String(metadata.review_status ?? "draft") });
     setOrgFields({
       position: String(metadata.position ?? ""),
@@ -91,6 +96,8 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
       let metadata: Record<string, unknown>;
       if (form.content_type === "insight") {
         metadata = { category: insightFields.category.trim() || "Insights", author: insightFields.author.trim() || "Editorial Team", read_time: Number(insightFields.read_time) || 5, cover_image: insightFields.cover_image.trim() || null, cover_image_alt: insightFields.cover_image_alt.trim() || null };
+      } else if (form.content_type === "specialist_capability") {
+        metadata = { category: capabilityFields.category.trim() || "Specialist capability", cover_image: capabilityFields.cover_image.trim() || null, cover_image_alt: capabilityFields.cover_image_alt.trim() || null, display_order: Number(capabilityFields.display_order) || 0 };
       } else if (["privacy_policy", "terms_of_use", "disclaimer", "cookie_notice"].includes(form.content_type)) {
         metadata = { effective_date: legalFields.effective_date || null, version: legalFields.version.trim() || "1.0", review_status: legalFields.review_status };
       } else if (form.content_type === "board_member" || form.content_type === "team_member") {
@@ -115,10 +122,37 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
         method: editing ? "PATCH" : "POST", csrf: true, body: requestBody,
       });
       setNotice(bn ? "কনটেন্ট সংরক্ষণ হয়েছে।" : "Content saved.");
-      setEditing(null); setForm({ ...empty, content_type: type || empty.content_type }); setOrgFields({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" }); setProfileFields({ position: "", photo_url: "", linkedin_url: "", display_order: "0" }); setInsightFields({ category: "", author: "Editorial Team", read_time: "5", cover_image: "", cover_image_alt: "" }); setLegalFields({ effective_date: "", version: "1.0", review_status: "draft" }); await load();
+      setEditing(null); setForm({ ...empty, content_type: type || empty.content_type }); setOrgFields({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" }); setProfileFields({ position: "", photo_url: "", linkedin_url: "", display_order: "0" }); setInsightFields({ category: "", author: "Editorial Team", read_time: "5", cover_image: "", cover_image_alt: "" }); setCapabilityFields({ category: "", cover_image: "", cover_image_alt: "", display_order: "0" }); setCapabilityImageFile(null); setLegalFields({ effective_date: "", version: "1.0", review_status: "draft" }); await load();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not save content.");
     } finally { setBusy(false); }
+  }
+
+  async function uploadCapabilityImage() {
+    if (!capabilityImageFile) return;
+    setUploadingCapabilityImage(true);
+    setError("");
+    setNotice("");
+    const body = new FormData();
+    body.set("image", capabilityImageFile);
+    try {
+      const result = await apiRequest<{ data: { url: string } }>("/api/v1/admin/cms/images", {
+        method: "POST",
+        csrf: true,
+        body,
+      });
+      setCapabilityFields((current) => ({
+        ...current,
+        cover_image: result.data.url,
+        cover_image_alt: current.cover_image_alt || capabilityImageFile.name.replace(/\\.[^.]+$/, ""),
+      }));
+      setCapabilityImageFile(null);
+      setNotice(bn ? "ছবি আপলোড হয়েছে। কনটেন্ট সংরক্ষণ করলে ছবিটি প্রকাশিত হবে।" : "Image uploaded. Save the content entry to publish it.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not upload image.");
+    } finally {
+      setUploadingCapabilityImage(false);
+    }
   }
 
   async function remove(entry: Entry) {
@@ -150,6 +184,25 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
           <label>Reading time (minutes)<input type="number" min="1" max="120" value={insightFields.read_time} onChange={(event) => setInsightFields((current) => ({ ...current, read_time: event.target.value }))} /></label>
           <label>Cover image URL<input type="text" inputMode="url" value={insightFields.cover_image} onChange={(event) => setInsightFields((current) => ({ ...current, cover_image: event.target.value }))} placeholder="/images/insights/article.jpg or https://…" /></label>
           <label>Cover image alt text<input value={insightFields.cover_image_alt} onChange={(event) => setInsightFields((current) => ({ ...current, cover_image_alt: event.target.value }))} maxLength={180} placeholder="Describe the article cover image" /></label>
+        </> : form.content_type === "specialist_capability" ? <>
+          <label>Capability category<input value={capabilityFields.category} onChange={(event) => setCapabilityFields((current) => ({ ...current, category: event.target.value }))} placeholder="e.g. Business & Financial Research" /></label>
+          <label>Cover image URL (optional)<input type="text" inputMode="url" value={capabilityFields.cover_image} onChange={(event) => setCapabilityFields((current) => ({ ...current, cover_image: event.target.value }))} placeholder="/storage/cms/ll-cure/image.webp or https://…" /></label>
+          <label>Image alt text<input maxLength={180} value={capabilityFields.cover_image_alt} onChange={(event) => setCapabilityFields((current) => ({ ...current, cover_image_alt: event.target.value }))} placeholder="Describe the image for accessibility" /></label>
+          <label>Display order<input type="number" min="0" max="9999" value={capabilityFields.display_order} onChange={(event) => setCapabilityFields((current) => ({ ...current, display_order: event.target.value }))} /></label>
+          <div className="admin-cms-image-upload admin-form-wide">
+            <label>Upload cover image (JPG, PNG or WebP; maximum 8 MB)
+              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setCapabilityImageFile(event.target.files?.[0] ?? null)} />
+            </label>
+            {capabilityImageFile && <small className="admin-cms-image-help">Selected: {capabilityImageFile.name}. Upload it before saving the content.</small>}
+            {capabilityFields.cover_image && <div className="admin-cms-image-preview">
+              <img src={capabilityFields.cover_image} alt={capabilityFields.cover_image_alt || "LL-CURE cover preview"} />
+              <div><strong>Current cover image</strong><small>{capabilityFields.cover_image}</small></div>
+              <button type="button" className="button button-outline button-small" onClick={() => setCapabilityFields((current) => ({ ...current, cover_image: "", cover_image_alt: "" }))}>Remove image</button>
+            </div>}
+            <button type="button" className="button button-outline button-small" disabled={!capabilityImageFile || uploadingCapabilityImage || busy} onClick={() => void uploadCapabilityImage()}>
+              {uploadingCapabilityImage ? "Uploading…" : "Upload image"}
+            </button>
+          </div>
         </> : ["privacy_policy", "terms_of_use", "disclaimer", "cookie_notice"].includes(form.content_type) ? <>
           <label>Effective date<input type="date" value={legalFields.effective_date} onChange={(event) => setLegalFields((current) => ({ ...current, effective_date: event.target.value }))} /></label>
           <label>Document version<input maxLength={40} value={legalFields.version} onChange={(event) => setLegalFields((current) => ({ ...current, version: event.target.value }))} placeholder="1.0" /></label>
@@ -170,7 +223,7 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
         <label>SEO title<input maxLength={220} value={form.seo_title} onChange={(event) => set("seo_title", event.target.value)} /></label>
         <label>SEO description<textarea maxLength={320} value={form.seo_description} onChange={(event) => set("seo_description", event.target.value)} /></label>
         <label>Status<select value={form.status} onChange={(event) => set("status", event.target.value)}><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>
-        <div className="admin-management-actions admin-form-wide"><button className="button" disabled={busy}>{busy ? "Saving…" : editing ? "Update" : "Create"}</button>{editing && <button type="button" className="button button-outline" onClick={() => { setEditing(null); setForm({ ...empty, content_type: type || empty.content_type }); setOrgFields({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" }); setProfileFields({ position: "", photo_url: "", linkedin_url: "", display_order: "0" }); }}>Cancel</button>}</div>
+        <div className="admin-management-actions admin-form-wide"><button className="button" disabled={busy}>{busy ? "Saving…" : editing ? "Update" : "Create"}</button>{editing && <button type="button" className="button button-outline" onClick={() => { setEditing(null); setForm({ ...empty, content_type: type || empty.content_type }); setOrgFields({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" }); setProfileFields({ position: "", photo_url: "", linkedin_url: "", display_order: "0" }); setCapabilityFields({ category: "", cover_image: "", cover_image_alt: "", display_order: "0" }); setCapabilityImageFile(null); }}>Cancel</button>}</div>
       </form>
       <p className="admin-management-note">Publishing a record makes it available on the matching public page for the selected language. Keep drafts unpublished until approved.</p>
     </section>
