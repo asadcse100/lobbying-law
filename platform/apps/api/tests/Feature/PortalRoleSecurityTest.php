@@ -116,6 +116,25 @@ class PortalRoleSecurityTest extends TestCase
             ->assertJsonPath('data.claim_amount_band', 'test-only-band');
     }
 
+    public function test_bank_finance_and_authorised_representatives_can_access_only_their_invited_role_cases(): void
+    {
+        $creator = $this->makeUser('case_manager');
+
+        foreach (['bank_representative', 'finance_company_representative', 'authorised_representative'] as $role) {
+            $case = $this->makeCase($creator, 'CASE-PORTAL-'.strtoupper($role));
+            $user = $this->makeUser($role);
+            $this->addMember($case, $user, $role);
+
+            $this->actingAs($user, 'sanctum')
+                ->getJson('/api/v1/portal/cases')
+                ->assertOk()
+                ->assertJsonFragment([
+                    'reference' => $case->reference,
+                    'membership_role' => $role,
+                ]);
+        }
+    }
+
     private function makeUser(string $role, bool $mfa = true): User
     {
         $user = User::query()->create([
