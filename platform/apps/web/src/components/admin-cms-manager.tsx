@@ -12,7 +12,7 @@ type Entry = {
 };
 const types = [
   ["page", "Page"], ["insight", "Insight / article"], ["faq", "FAQ"], ["announcement", "Announcement"],
-  ["specialist_capability", "Specialist capability"], ["panel_member", "Conciliation panel member"],
+  ["specialist_capability", "Specialist capability"], ["practice_area", "Practice area"], ["case_study", "Case study"], ["credential", "Institutional recognition / credential"], ["resource", "Resource / download"], ["publication", "Research / publication"], ["career", "Career opportunity"], ["governance", "Ethics & governance"], ["panel_member", "Mediation & expert panel member"],
   ["board_member", "Board profile"], ["team_member", "Team profile"], ["mission_value", "Mission / Vision / Core Value"], ["organogram", "Company organogram"],
   ["privacy_policy", "Privacy Policy"], ["terms_of_use", "Terms of Use"], ["disclaimer", "Disclaimer"], ["cookie_notice", "Cookie Notice"],
 ] as const;
@@ -167,7 +167,7 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
   }
 
   return <div className="admin-management-page">
-    <div className="dashboard-top"><div><span className="section-index">WEBSITE / CONTENT MANAGEMENT</span><h2>{bn ? "CMS ও কনটেন্ট" : "CMS & content"}</h2><p>{bn ? "দ্বিভাষিক পেজ, ইনসাইট, Conciliation Panel, Specialist Capabilities এবং team profile পরিচালনা করুন।" : "Manage bilingual pages, blog articles, legal notices, Conciliation Panel, Specialist Capabilities, Company Organogram, Board of Directors and Professional Team profiles."}</p></div></div>
+    <div className="dashboard-top"><div><span className="section-index">WEBSITE / CONTENT MANAGEMENT</span><h2>{bn ? "CMS ও কনটেন্ট" : "CMS & content"}</h2><p>{bn ? "দ্বিভাষিক পেজ, সেবার ক্ষেত্র, কেস স্টাডি, প্রাতিষ্ঠানিক স্বীকৃতি, রিসোর্স, প্রকাশনা, ক্যারিয়ার ও governance কনটেন্ট পরিচালনা করুন।" : "Manage bilingual pages, practice areas, case studies, institutional credentials, resources, publications, careers, governance, articles, panel profiles and company information."}</p></div></div>
     {error && <p className="form-error" role="alert">{error}</p>}
     {notice && <p className="form-success" role="status">{notice}</p>}
     <section className="admin-management-card">
