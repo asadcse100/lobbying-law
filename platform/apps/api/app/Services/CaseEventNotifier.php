@@ -13,6 +13,8 @@ use Throwable;
 class CaseEventNotifier
 {
     private const EVENTS = [
+        'case_consent.recorded',
+        'mediator.conflict_declaration_submitted',
         'mediation_case.institution_consent_recorded',
         'mediation_case.registered',
         'mediation_case.commenced',
@@ -23,7 +25,6 @@ class CaseEventNotifier
         'mediator.appointment_ended',
         'case_hearing.scheduled',
         'case_hearing.status_updated',
-        'case_member.revoked',
     ];
 
     private const PORTAL_ROLES = [
