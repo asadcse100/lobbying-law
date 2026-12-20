@@ -47,7 +47,7 @@ class CaseEventNotifierTest extends TestCase
         $this->addMember($case, $actorMember, 'borrower');
 
         $notifier = app(CaseEventNotifier::class);
-        $notifier->notify($case->id, 'mediation_case.commenced', $actor->id, 9001);
+        $notifier->notify($case->id, 'mediation_case.commenced', $actorMember->id, 9001);
 
         // Re-dispatching the same audit event must not create duplicate deliveries.
         $notifier->notify($case->id, 'mediation_case.commenced', $actor->id, 9001);
