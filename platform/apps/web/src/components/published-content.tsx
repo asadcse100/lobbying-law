@@ -21,7 +21,7 @@ export default function PublishedContent({
   emptyDescription,
 }: {
   locale: Locale;
-  type: "insight" | "specialist_capability" | "panel_member" | "board_member" | "team_member" | "mission_value";
+  type: "insight" | "faq" | "announcement" | "specialist_capability" | "practice_area" | "case_study" | "credential" | "resource" | "publication" | "career" | "governance" | "panel_member" | "board_member" | "team_member" | "mission_value";
   emptyTitle: string;
   emptyDescription: string;
 }) {
@@ -49,6 +49,13 @@ export default function PublishedContent({
         <h3>{entry.title}</h3>
         {entry.excerpt && <p className="published-content-excerpt">{entry.excerpt}</p>}
         {entry.body && <div className="published-content-body rich-content-rendered" dangerouslySetInnerHTML={{ __html: entry.body }} />}
+        {(() => {
+          const rawLink = entry.metadata?.download_url ?? entry.metadata?.link_url;
+          const link = typeof rawLink === "string" ? rawLink.trim() : "";
+          const safeLink = (link.startsWith("/") && !link.startsWith("//") && !link.includes("\\"))
+            || (link.startsWith("https://") && !link.includes("\\"));
+          return safeLink ? <a className="published-content-download" href={link} target={link.startsWith("https://") ? "_blank" : undefined} rel={link.startsWith("https://") ? "noopener noreferrer" : undefined}>{locale === "bn" ? "ডাউনলোড / বিস্তারিত" : (entry.metadata?.download_label ? String(entry.metadata.download_label) : "Download / read more")} ↗</a> : null;
+        })()}
         {entry.published_at && <time dateTime={entry.published_at}>{new Date(entry.published_at).toLocaleDateString(locale === "bn" ? "bn-BD" : "en-GB")}</time>}
       </article>
     ))}
