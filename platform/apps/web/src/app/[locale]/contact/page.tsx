@@ -14,7 +14,10 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
       <div className="contact-details">
         <span className="section-index">01 / DHAKA OFFICE</span><h2>{bn ? "আমাদের সঙ্গে কথা বলুন" : "Speak with our team"}</h2>
         <p>Lobbying and The Law (Bangladesh) Company Limited</p>
+        <span className="contact-address-label">{bn ? "কর্পোরেট অফিস" : "Corporate office"}</span>
         <address>Level-02, 60, Kazi Nazrul Islam Avenue,<br />Tejgaon, Dhaka – 1215,<br />Bangladesh</address>
+        <span className="contact-address-label">{bn ? "নিবন্ধিত ঠিকানা" : "Registered address"}</span>
+        <address>39 Poshchim Tejturi Bazar,<br />Farmgate, Dhaka – 1215,<br />Bangladesh</address>
         <a href="mailto:info@lobbyingandlaw.com">info@lobbyingandlaw.com</a>
         <a href="tel:+8809699800155">+880 9699 800 155</a>
         <a href="https://wa.me/8809699800155" target="_blank" rel="noreferrer">WhatsApp ↗</a>
