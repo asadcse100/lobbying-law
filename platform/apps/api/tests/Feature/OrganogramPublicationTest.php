@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\ContentEntry;
 use App\Models\User;
+use Database\Seeders\OrganogramSampleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -155,6 +156,51 @@ class OrganogramPublicationTest extends TestCase
             'id' => $child->id,
             'slug' => 'child-director',
         ]);
+    }
+
+    public function test_sample_organogram_seeder_creates_bilingual_draft_nodes_without_overwriting_existing_entries(): void
+    {
+        $seeder = app(OrganogramSampleSeeder::class);
+
+        $seeder->run();
+
+        $this->assertDatabaseCount('content_entries', 16);
+        $this->assertDatabaseHas('content_entries', [
+            'content_type' => 'organogram',
+            'locale' => 'en',
+            'slug' => 'board-of-directors',
+            'status' => 'draft',
+            'published_at' => null,
+        ]);
+        $this->assertDatabaseHas('content_entries', [
+            'content_type' => 'organogram',
+            'locale' => 'bn',
+            'slug' => 'board-of-directors',
+            'status' => 'draft',
+            'published_at' => null,
+        ]);
+
+        $executive = ContentEntry::query()
+            ->where('content_type', 'organogram')
+            ->where('locale', 'en')
+            ->where('slug', 'managing-director-ceo')
+            ->firstOrFail();
+
+        $this->assertSame('board-of-directors', $executive->metadata['parent_slug']);
+
+        $boardEntry = ContentEntry::query()
+            ->where('content_type', 'organogram')
+            ->where('locale', 'en')
+            ->where('slug', 'board-of-directors')
+            ->firstOrFail();
+
+        $boardEntry->update(['title' => 'Approved Board Title']);
+
+        // Running the seeder again must not duplicate entries or overwrite CMS edits.
+        $seeder->run();
+
+        $this->assertDatabaseCount('content_entries', 16);
+        $this->assertSame('Approved Board Title', $boardEntry->fresh()->title);
     }
 
 }
