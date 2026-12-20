@@ -93,6 +93,7 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
     event.preventDefault();
     setBusy(true); setError(""); setNotice("");
     try {
+      if (form.content_type === "specialist_capability" && capabilityImageFile) throw new Error("Upload the selected cover image before saving this capability.");
       let metadata: Record<string, unknown>;
       if (form.content_type === "insight") {
         metadata = { category: insightFields.category.trim() || "Insights", author: insightFields.author.trim() || "Editorial Team", read_time: Number(insightFields.read_time) || 5, cover_image: insightFields.cover_image.trim() || null, cover_image_alt: insightFields.cover_image_alt.trim() || null };
@@ -144,7 +145,7 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
       setCapabilityFields((current) => ({
         ...current,
         cover_image: result.data.url,
-        cover_image_alt: current.cover_image_alt || capabilityImageFile.name.replace(/\\.[^.]+$/, ""),
+        cover_image_alt: current.cover_image_alt || capabilityImageFile.name.replace(/\.[^.]+$/, ""),
       }));
       setCapabilityImageFile(null);
       setNotice(bn ? "ছবি আপলোড হয়েছে। কনটেন্ট সংরক্ষণ করলে ছবিটি প্রকাশিত হবে।" : "Image uploaded. Save the content entry to publish it.");
