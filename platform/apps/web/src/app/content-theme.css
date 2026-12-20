@@ -33,3 +33,10 @@
 .about-overview-grid .about-story p { margin:0; }
 @media(max-width:850px) { .published-content-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .about-overview-grid { grid-template-columns:1fr; } }
 @media(max-width:560px) { .published-content-grid { grid-template-columns:1fr; } .published-content-card { min-height:0; padding:19px; } }
+
+
+/* Numbered ADR panel sections */
+.published-panel-groups { display:grid; gap:34px; }
+.published-panel-group { min-width:0; }
+.published-panel-heading { margin:0 0 18px; padding-bottom:14px; border-bottom:1px solid rgba(150,116,72,.24); }
+.published-panel-heading h2 { margin:8px 0 0; color:var(--navy); font:500 clamp(25px,2.3vw,34px)/1.2 var(--serif); }
