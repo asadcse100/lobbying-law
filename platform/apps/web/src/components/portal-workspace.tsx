@@ -34,7 +34,9 @@ type Document = {
   scan_status: string;
   created_at: string;
 };
+type ActivityItem = { id: number; action: string; created_at: string };
 type PortalDetail = CaseSummary & {
+  activity: ActivityItem[];
   summary: string | null;
   dispute_category: string;
   claim_amount_band: string | null;
@@ -248,6 +250,32 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
     return labels[value] ?? words;
   };
 
+  const progressStages = bn
+    ? ["অনুরোধ ও যাচাই", "লিখিত সম্মতি ও নিবন্ধন", "মধ্যস্থতাকারী নিয়োগ", "সেশন ও মধ্যস্থতা", "ফলাফল নথিভুক্ত"]
+    : ["Request & screening", "Consent & registration", "Mediator appointment", "Sessions & mediation", "Outcome recorded"];
+  const progressIndex = (status: string) => {
+    if (["settled", "partially_settled", "not_settled", "closed", "withdrawn"].includes(status)) return 4;
+    if (["scheduled", "under_mediation"].includes(status)) return 3;
+    if (status === "mediator_appointed") return 2;
+    if (["registered", "mediator_selection"].includes(status)) return 1;
+    return 0;
+  };
+  const activityLabel = (action: string) => {
+    const labels: Record<string, [string, string]> = {
+      "mediation_case.institution_consent_recorded": ["প্রাতিষ্ঠানিক সম্মতি নথিভুক্ত", "Institutional consent recorded"],
+      "mediation_case.registered": ["কেস নিবন্ধিত", "Case registered"],
+      "mediation_case.commenced": ["মধ্যস্থতা শুরু হয়েছে", "Mediation commenced"],
+      "mediator.appointment_proposed": ["মধ্যস্থতাকারী নিয়োগের প্রস্তাব", "Mediator appointment proposed"],
+      "mediator.appointment_accepted": ["মধ্যস্থতাকারী নিয়োগ গ্রহণ করেছেন", "Mediator appointment accepted"],
+      "mediator.appointment_declined": ["নিয়োগ প্রস্তাব প্রত্যাখ্যাত", "Appointment proposal declined"],
+      "case_hearing.scheduled": ["সেশন নির্ধারিত", "Session scheduled"],
+      "case_hearing.status_updated": ["সেশনের অবস্থা হালনাগাদ", "Session status updated"],
+      "mediation_case.outcome_recorded": ["কেসের ফলাফল নথিভুক্ত", "Case outcome recorded"]
+    };
+    const pair = labels[action];
+    return pair ? pair[bn ? 0 : 1] : (bn ? "কেস আপডেট" : "Case update");
+  };
+
   const roleLabel = (value: string) => {
     if (!bn) return value.replaceAll("_", " ");
     const roles: Record<string, string> = {
@@ -317,8 +345,40 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
                 <span className="status-pill">{statusLabel(detail.status)}</span>
                 {detail.mediation_started_at && <small className="portal-muted">{bn ? "মধ্যস্থতা শুরু" : "Mediation commenced"}: {new Date(detail.mediation_started_at).toLocaleString(bn ? "bn-BD" : "en-GB")}</small>}
               </div>
-              <span className="portal-role">{roleLabel(detail.membership_role)}</span>
+              <div className="portal-case-tools">
+                <span className="portal-role">{roleLabel(detail.membership_role)}</span>
+                <button type="button" className="button button-outline portal-print-button" onClick={() => window.print()}>{bn ? "Progress Report প্রিন্ট / PDF" : "Print / Save progress report"} ↗</button>
+              </div>
             </div>
+
+            <section className="portal-progress-card" aria-label={bn ? "কেসের অগ্রগতি" : "Case progress"}>
+              <div className="portal-progress-heading">
+                <div><span className="section-index">{bn ? "CASE PROGRESS" : "CASE PROGRESS"}</span><h4>{bn ? "প্রক্রিয়ার বর্তমান ধাপ" : "Current process stage"}</h4></div>
+                <span className="status-pill">{statusLabel(detail.status)}</span>
+              </div>
+              <ol className="portal-progress-steps">
+                {progressStages.map((stage, index) => {
+                  const current = progressIndex(detail.status);
+                  const complete = index < current;
+                  return <li className={complete ? "is-complete" : index === current ? "is-current" : ""} key={stage}>
+                    <span className="portal-progress-dot">{complete ? "✓" : String(index + 1).padStart(2, "0")}</span>
+                    <span>{stage}</span>
+                  </li>;
+                })}
+              </ol>
+              <div className="portal-progress-dates">
+                {detail.registered_at && <span>{bn ? "নিবন্ধন" : "Registered"}: {new Date(detail.registered_at).toLocaleString(bn ? "bn-BD" : "en-GB")}</span>}
+                {detail.mediation_started_at && <span>{bn ? "মধ্যস্থতা শুরু" : "Mediation commenced"}: {new Date(detail.mediation_started_at).toLocaleString(bn ? "bn-BD" : "en-GB")}</span>}
+              </div>
+              <p className="portal-report-note">{bn ? "এই প্রতিবেদনটি আপনার অ্যাকাউন্টে অনুমোদিত তথ্যের ভিত্তিতে তৈরি। অভ্যন্তরীণ নোট বা সীমাবদ্ধ নথি এতে অন্তর্ভুক্ত নয়।" : "This report uses information authorised for your account. Internal notes and restricted documents are excluded."}</p>
+            </section>
+
+            <section className="portal-activity-card">
+              <div className="portal-progress-heading"><div><span className="section-index">{bn ? "CASE UPDATES" : "CASE UPDATES"}</span><h4>{bn ? "কেসের কার্যক্রম ও নোটিশ" : "Case activity & updates"}</h4></div><span className="portal-update-count">{detail.activity.length}</span></div>
+              {detail.activity.length ? <ol className="portal-activity-list">
+                {detail.activity.map((item) => <li key={item.id}><span className="portal-activity-mark" /><div><strong>{activityLabel(item.action)}</strong><time dateTime={item.created_at}>{new Date(item.created_at).toLocaleString(bn ? "bn-BD" : "en-GB")}</time></div></li>)}
+              </ol> : <p className="portal-muted">{bn ? "এখনো কোনো প্রকাশযোগ্য আপডেট নেই।" : "No client-visible updates have been recorded yet."}</p>}
+            </section>
 
             {detail.summary && <div className="portal-section">
               <h4>{bn ? "বিরোধের সারসংক্ষেপ" : "Dispute summary"}</h4>
