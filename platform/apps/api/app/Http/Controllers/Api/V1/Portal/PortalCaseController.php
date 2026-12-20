@@ -68,6 +68,7 @@ class PortalCaseController extends Controller
             'mediator.appointment_proposed',
             'mediator.appointment_accepted',
             'mediator.appointment_declined',
+            'mediator.appointment_ended',
             'case_hearing.scheduled',
             'case_hearing.status_updated',
             'mediation_case.outcome_recorded',
