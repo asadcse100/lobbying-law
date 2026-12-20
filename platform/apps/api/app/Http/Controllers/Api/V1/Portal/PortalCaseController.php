@@ -60,6 +60,8 @@ class PortalCaseController extends Controller
         // Expose only safe, client-facing case milestones. Internal audit payloads,
         // staff notes, actor identities and IP addresses are never returned to the portal.
         $publicActions = [
+            'case_consent.recorded',
+            'mediator.conflict_declaration_submitted',
             'mediation_case.institution_consent_recorded',
             'mediation_case.registered',
             'mediation_case.commenced',
