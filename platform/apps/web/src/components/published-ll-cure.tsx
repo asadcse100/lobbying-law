@@ -54,9 +54,13 @@ export default function PublishedLLCure({ locale }: { locale: Locale }) {
     </div>;
   }
 
+  const orderedItems = items.slice().sort((left, right) =>
+    Number(left.metadata?.display_order ?? 9999) - Number(right.metadata?.display_order ?? 9999),
+  );
+
   return (
     <div className="insights-blog-grid ll-cure-card-grid">
-      {items.map((item) => {
+      {orderedItems.map((item) => {
         const metadata = item.metadata ?? {};
         const category = String(metadata.category ?? (bn ? "বিশেষায়িত সক্ষমতা" : "Specialist capability"));
         const image = typeof metadata.cover_image === "string" ? metadata.cover_image : "";
