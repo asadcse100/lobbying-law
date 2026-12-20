@@ -75,17 +75,21 @@ class CaseEventNotifierTest extends TestCase
 
     private function makeUser(string $name, string $email, bool $emailConsent, bool $smsConsent, ?string $phone = null): User
     {
-        return User::query()->create([
+        $user = User::query()->create([
             'name' => $name,
             'email' => $email,
             'phone' => $phone,
             'password' => Hash::make('test-password-which-is-long-enough'),
             'role' => 'borrower',
             'is_active' => true,
-            'email_verified_at' => now(),
             'email_updates_consent' => $emailConsent,
             'sms_updates_consent' => $smsConsent,
         ]);
+
+        // Email verification is intentionally not mass assignable on the User model.
+        $user->forceFill(['email_verified_at' => now()])->save();
+
+        return $user;
     }
 
     private function makeCase(User $creator): MediationCase
