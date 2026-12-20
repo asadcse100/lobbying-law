@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import type { Locale } from "@/lib/locale";
 import { copy } from "@/lib/locale";
 
@@ -12,6 +13,8 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
   const t = copy[locale];
   const other = locale === "en" ? "bn" : "en";
   const bn = locale === "bn";
+  const pathname = usePathname();
+  const languageHref = pathname.replace(/^\/(en|bn)(?=\/|$)/, "/" + other) || "/" + other;
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -86,7 +89,9 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
           </span>
         </Link>
         <div className="header-actions">
-          <Link className="button button-small" href={"/" + locale + "/apply"}>{bn ? "মধ্যস্থতার জন্য আবেদন" : "Apply for Mediation"} ↗</Link>
+          <Link className="button button-outline button-small header-client-login" href={"/" + locale + "/admin/login"}>{bn ? "ক্লায়েন্ট লগইন" : "Client Login"} ↗</Link>
+          <Link className="button button-outline button-small header-language-button" href={languageHref} aria-label={bn ? "Switch language to English" : "বাংলায় পরিবর্তন করুন"}>{bn ? "English" : "বাংলা"} ⇄</Link>
+          <Link className="button button-small header-apply-button" href={"/" + locale + "/apply"}>{bn ? "মধ্যস্থতার জন্য আবেদন" : "Apply for Mediation"} ↗</Link>
         </div>
       </header>
 
@@ -121,7 +126,7 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
           </nav>
           <div className="side-menu-bottom">
             <Link href={"/" + locale + "/portal"} onClick={close}>{bn ? "কেস পোর্টাল" : "Case portal"} ↗</Link>
-            <Link href={"/" + other} onClick={close}>{bn ? "English" : "বাংলা"} ⇄</Link>
+            <Link href={languageHref} onClick={close}>{bn ? "English" : "বাংলা"} ⇄</Link>
           </div>
         </aside>
       </div>
