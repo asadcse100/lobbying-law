@@ -2272,3 +2272,18 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
 @media(prefers-reduced-motion:reduce){
   .organogram-card{transition:none}
 }
+
+
+/* Header access and locale controls. */
+.header-actions{flex-wrap:wrap}
+.header-client-login,.header-language-button,.header-apply-button{white-space:nowrap}
+.header-language-button{min-width:78px}
+@media(max-width:850px){
+  .header-actions{justify-content:flex-end;flex-wrap:wrap}
+}
+@media(max-width:520px){
+  .header-actions{width:100%;margin-left:0;justify-content:flex-end;gap:8px}
+  .header-actions .header-client-login{order:1;flex:1 1 auto}
+  .header-actions .header-language-button{order:2;flex:0 0 auto}
+  .header-actions .header-apply-button{order:3;flex:1 0 100%;width:100%}
+}
