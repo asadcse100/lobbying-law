@@ -111,7 +111,7 @@ class AdminContentController extends Controller
         $path = $file->store('cms/ll-cure', 'public');
 
         if (! $path) {
-            throw new \\RuntimeException('The image could not be stored.');
+            throw new \RuntimeException('The image could not be stored.');
         }
 
         AdminAuditLog::query()->create([
@@ -122,7 +122,7 @@ class AdminContentController extends Controller
             'before_payload' => null,
             'after_payload' => [
                 'path' => $path,
-                'original_filename' => basename(str_replace('\\\\', '/', $file->getClientOriginalName())),
+                'original_filename' => basename(str_replace('\\', '/', $file->getClientOriginalName())),
                 'size_bytes' => $file->getSize(),
             ],
             'ip_address' => $request->ip(),
@@ -134,7 +134,7 @@ class AdminContentController extends Controller
             'message' => 'LL-CURE cover image uploaded.',
             'data' => [
                 'url' => '/storage/'.$path,
-                'original_filename' => basename(str_replace('\\\\', '/', $file->getClientOriginalName())),
+                'original_filename' => basename(str_replace('\\', '/', $file->getClientOriginalName())),
                 'size_bytes' => $file->getSize(),
             ],
         ], 201);
