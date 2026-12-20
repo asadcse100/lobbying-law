@@ -1693,14 +1693,14 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
 /* LL-CURE listing and detail presentation */
 .ll-cure-hero{padding-bottom:54px}
 .ll-cure-listing-section{padding-top:52px}
-.ll-cure-card .insight-blog-copy>p{font-size:14px;line-height:1.75}
+.ll-cure-card .insight-blog-copy>p{font-size:16px;line-height:1.75}
 .ll-cure-card .insight-blog-meta{font-size:10px}
 .ll-cure-article-cover img{display:block;width:100%;max-height:560px;object-fit:cover}
 .ll-cure-detail-content{
   max-width:760px;
   margin:0 auto;
   color:#374650;
-  font-size:14px;
+  font-size:16px;
   line-height:1.9;
   text-align:justify;
   overflow-wrap:anywhere;
@@ -1710,7 +1710,7 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
 .ll-cure-detail-content blockquote,
 .ll-cure-detail-content td,
 .ll-cure-detail-content th{
-  font-size:14px;
+  font-size:16px;
   line-height:1.9;
   text-align:justify;
 }
@@ -1732,7 +1732,7 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
 .ll-cure-detail-content img{display:block;max-width:100%;height:auto;margin:20px auto;border-radius:9px}
 .ll-cure-detail-content blockquote{margin:22px 0;padding:15px 20px;border-left:3px solid #b38a4c;background:#f5f1e8;color:#60707a}
 .ll-cure-detail-content a{color:#8f7043;text-decoration:underline;text-underline-offset:3px}
-.ll-cure-article .insight-article-excerpt{font-size:14px}
+.ll-cure-article .insight-article-excerpt{font-size:16px}
 .ll-cure-article .insight-article-header .insight-blog-meta{font-size:10px}
 
 .admin-cms-image-upload{display:grid;gap:12px;padding:17px;border:1px solid #dce3e9;border-radius:10px;background:#f8fafc}
