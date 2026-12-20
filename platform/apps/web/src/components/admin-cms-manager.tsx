@@ -12,7 +12,7 @@ type Entry = {
 };
 const types = [
   ["page", "Page"], ["insight", "Insight / article"], ["faq", "FAQ"], ["announcement", "Announcement"],
-  ["specialist_capability", "Specialist capability"], ["practice_area", "Practice area"], ["case_study", "Case study"], ["credential", "Institutional recognition / credential"], ["resource", "Resource / download"], ["publication", "Research / publication"], ["career", "Career opportunity"], ["governance", "Ethics & governance"], ["panel_member", "Mediation & expert panel member"],
+  ["specialist_capability", "Specialist capability"], ["practice_area", "Practice area"], ["case_study", "Case study"], ["credential", "Institutional recognition / credential"], ["resource", "Resource / download"], ["publication", "Research / publication"], ["career", "Career opportunity"], ["governance", "Ethics & governance"], ["panel_member", "ADR Panel member"],
   ["board_member", "Board profile"], ["team_member", "Team profile"], ["mission_value", "Mission / Vision / Core Value"], ["organogram", "Company organogram"],
   ["privacy_policy", "Privacy Policy"], ["terms_of_use", "Terms of Use"], ["disclaimer", "Disclaimer"], ["cookie_notice", "Cookie Notice"],
 ] as const;
@@ -26,7 +26,7 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
   const [items, setItems] = useState<Entry[]>([]);
   const [organogramEntries, setOrganogramEntries] = useState<Entry[]>([]);
   const [orgFields, setOrgFields] = useState({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" });
-  const [profileFields, setProfileFields] = useState({ position: "", photo_url: "", linkedin_url: "", display_order: "0" });
+  const [profileFields, setProfileFields] = useState({ position: "", photo_url: "", linkedin_url: "", display_order: "0", panel_number: "1" });
   const [insightFields, setInsightFields] = useState({ category: "", author: "Editorial Team", read_time: "5", cover_image: "", cover_image_alt: "" });
   const [capabilityFields, setCapabilityFields] = useState({ category: "", cover_image: "", cover_image_alt: "", display_order: "0" });
   const [capabilityImageFile, setCapabilityImageFile] = useState<File | null>(null);
@@ -69,7 +69,7 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
   function edit(entry: Entry) {
     setEditing(entry.id);
     const metadata = entry.metadata ?? {};
-    setProfileFields({ position: String(metadata.position ?? metadata.designation ?? metadata.role ?? ""), photo_url: String(metadata.photo_url ?? ""), linkedin_url: String(metadata.linkedin_url ?? ""), display_order: String(metadata.display_order ?? "0") });
+    setProfileFields({ position: String(metadata.position ?? metadata.designation ?? metadata.role ?? ""), photo_url: String(metadata.photo_url ?? ""), linkedin_url: String(metadata.linkedin_url ?? ""), display_order: String(metadata.display_order ?? "0"), panel_number: String(metadata.panel_number ?? "1") });
     setInsightFields({ category: String(metadata.category ?? ""), author: String(metadata.author ?? "Editorial Team"), read_time: String(metadata.read_time ?? "5"), cover_image: String(metadata.cover_image ?? ""), cover_image_alt: String(metadata.cover_image_alt ?? "") });
     setCapabilityFields({ category: String(metadata.category ?? ""), cover_image: String(metadata.cover_image ?? ""), cover_image_alt: String(metadata.cover_image_alt ?? ""), display_order: String(metadata.display_order ?? "0") });
     setCapabilityImageFile(null);
@@ -103,6 +103,7 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
         metadata = { effective_date: legalFields.effective_date || null, version: legalFields.version.trim() || "1.0", review_status: legalFields.review_status };
       } else if (form.content_type === "board_member" || form.content_type === "team_member" || form.content_type === "panel_member") {
         metadata = { position: profileFields.position.trim(), photo_url: profileFields.photo_url.trim() || null, linkedin_url: profileFields.linkedin_url.trim() || null, display_order: Number(profileFields.display_order) || 0 };
+        if (form.content_type === "panel_member") metadata.panel_number = Number(profileFields.panel_number) || 1;
       } else if (form.content_type === "organogram") {
         metadata = {
           position: orgFields.position.trim(),
@@ -123,7 +124,7 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
         method: editing ? "PATCH" : "POST", csrf: true, body: requestBody,
       });
       setNotice(bn ? "কনটেন্ট সংরক্ষণ হয়েছে।" : "Content saved.");
-      setEditing(null); setForm({ ...empty, content_type: type || empty.content_type }); setOrgFields({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" }); setProfileFields({ position: "", photo_url: "", linkedin_url: "", display_order: "0" }); setInsightFields({ category: "", author: "Editorial Team", read_time: "5", cover_image: "", cover_image_alt: "" }); setCapabilityFields({ category: "", cover_image: "", cover_image_alt: "", display_order: "0" }); setCapabilityImageFile(null); setLegalFields({ effective_date: "", version: "1.0", review_status: "draft" }); await load();
+      setEditing(null); setForm({ ...empty, content_type: type || empty.content_type }); setOrgFields({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" }); setProfileFields({ position: "", photo_url: "", linkedin_url: "", display_order: "0", panel_number: "1" }); setInsightFields({ category: "", author: "Editorial Team", read_time: "5", cover_image: "", cover_image_alt: "" }); setCapabilityFields({ category: "", cover_image: "", cover_image_alt: "", display_order: "0" }); setCapabilityImageFile(null); setLegalFields({ effective_date: "", version: "1.0", review_status: "draft" }); await load();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not save content.");
     } finally { setBusy(false); }
@@ -214,6 +215,7 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
           <label>Profile photo URL<input type="text" inputMode="url" value={profileFields.photo_url} onChange={(event) => setProfileFields((current) => ({ ...current, photo_url: event.target.value }))} placeholder="/images/team/name.jpg or https://…" /></label>
           <label>LinkedIn profile URL<input type="url" value={profileFields.linkedin_url} onChange={(event) => setProfileFields((current) => ({ ...current, linkedin_url: event.target.value }))} placeholder="https://www.linkedin.com/in/…" /></label>
           <label>Display order<input type="number" min="0" max="9999" value={profileFields.display_order} onChange={(event) => setProfileFields((current) => ({ ...current, display_order: event.target.value }))} /></label>
+          {form.content_type === "panel_member" && <label>ADR Panel number<input type="number" min="1" max="99" step="1" required value={profileFields.panel_number} onChange={(event) => setProfileFields((current) => ({ ...current, panel_number: event.target.value }))} /><small>Members with the same number appear under the same heading, such as Panel -1 or Panel -2.</small></label>}
         </> : form.content_type === "organogram" ? <>
           <label>Designation<input value={orgFields.position} onChange={(event) => setOrgFields((current) => ({ ...current, position: event.target.value }))} placeholder="e.g. Managing Director" /></label>
           <label>Department<input value={orgFields.department} onChange={(event) => setOrgFields((current) => ({ ...current, department: event.target.value }))} placeholder="e.g. Executive Management" /></label>
@@ -224,7 +226,7 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
         <label>SEO title<input maxLength={220} value={form.seo_title} onChange={(event) => set("seo_title", event.target.value)} /></label>
         <label>SEO description<textarea maxLength={320} value={form.seo_description} onChange={(event) => set("seo_description", event.target.value)} /></label>
         <label>Status<select value={form.status} onChange={(event) => set("status", event.target.value)}><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>
-        <div className="admin-management-actions admin-form-wide"><button className="button" disabled={busy}>{busy ? "Saving…" : editing ? "Update" : "Create"}</button>{editing && <button type="button" className="button button-outline" onClick={() => { setEditing(null); setForm({ ...empty, content_type: type || empty.content_type }); setOrgFields({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" }); setProfileFields({ position: "", photo_url: "", linkedin_url: "", display_order: "0" }); setCapabilityFields({ category: "", cover_image: "", cover_image_alt: "", display_order: "0" }); setCapabilityImageFile(null); }}>Cancel</button>}</div>
+        <div className="admin-management-actions admin-form-wide"><button className="button" disabled={busy}>{busy ? "Saving…" : editing ? "Update" : "Create"}</button>{editing && <button type="button" className="button button-outline" onClick={() => { setEditing(null); setForm({ ...empty, content_type: type || empty.content_type }); setOrgFields({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" }); setProfileFields({ position: "", photo_url: "", linkedin_url: "", display_order: "0", panel_number: "1" }); setCapabilityFields({ category: "", cover_image: "", cover_image_alt: "", display_order: "0" }); setCapabilityImageFile(null); }}>Cancel</button>}</div>
       </form>
       <p className="admin-management-note">Publishing a record makes it available on the matching public page for the selected language. Keep drafts unpublished until approved.</p>
     </section>
