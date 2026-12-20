@@ -7,6 +7,7 @@ type Props = {
   onChange: (value: string) => void;
   placeholder?: string;
   disabled?: boolean;
+  locale?: "en" | "bn";
 };
 
 const commands = [
@@ -17,12 +18,17 @@ const commands = [
   { command: "insertOrderedList", label: "1. List", title: "Numbered list" },
 ] as const;
 
-export default function RichTextEditor({ value, onChange, placeholder, disabled = false }: Props) {
+export default function RichTextEditor({ value, onChange, placeholder, disabled = false, locale = "en" }: Props) {
   const editor = useRef<HTMLDivElement>(null);
+  const isComposing = useRef(false);
 
   useEffect(() => {
-    if (editor.current && editor.current.innerHTML !== value) {
-      editor.current.innerHTML = value || "";
+    const element = editor.current;
+    // Do not replace the editable DOM while a Bengali/IME composition is in progress.
+    if (!element || isComposing.current) return;
+    const nextValue = value || "";
+    if (element.innerHTML !== nextValue) {
+      element.innerHTML = nextValue;
     }
   }, [value]);
 
@@ -66,7 +72,18 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
       aria-multiline="true"
       aria-label="Rich text content"
       data-placeholder={placeholder ?? "Write content…"}
-      onInput={() => onChange(editor.current?.innerHTML ?? "")}
+      lang={locale}
+      onCompositionStart={() => { isComposing.current = true; }}
+      onCompositionEnd={() => {
+        isComposing.current = false;
+        onChange(editor.current?.innerHTML ?? "");
+      }}
+      onInput={() => {
+        if (!isComposing.current) onChange(editor.current?.innerHTML ?? "");
+      }}
+      onBlur={() => {
+        if (!isComposing.current) onChange(editor.current?.innerHTML ?? "");
+      }}
     />
     <div className="rich-text-editor-footer"><span>Formatting is supported in the published content.</span><span>HTML is sanitised on save.</span></div>
   </div>;
