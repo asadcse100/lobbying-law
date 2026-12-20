@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Models\AdminAuditLog;
 use App\Models\CaseConsent;
 use App\Models\CaseDocument;
 use App\Models\CaseHearing;
@@ -56,6 +57,32 @@ class PortalCaseController extends Controller
             'organization' => $party->organization?->name,
         ]);
 
+        // Expose only safe, client-facing case milestones. Internal audit payloads,
+        // staff notes, actor identities and IP addresses are never returned to the portal.
+        $publicActions = [
+            'mediation_case.institution_consent_recorded',
+            'mediation_case.registered',
+            'mediation_case.commenced',
+            'mediator.appointment_proposed',
+            'mediator.appointment_accepted',
+            'mediator.appointment_declined',
+            'case_hearing.scheduled',
+            'case_hearing.status_updated',
+            'mediation_case.outcome_recorded',
+        ];
+        $activity = AdminAuditLog::query()
+            ->where('subject_type', class_basename(MediationCase::class))
+            ->where('subject_id', $case->id)
+            ->whereIn('action', $publicActions)
+            ->latest('created_at')
+            ->limit(30)
+            ->get(['id', 'action', 'created_at'])
+            ->map(fn (AdminAuditLog $event): array => [
+                'id' => $event->id,
+                'action' => $event->action,
+                'created_at' => $event->created_at,
+            ])->values();
+
         $data = [
             'id' => $case->id,
             'reference' => $case->reference,
@@ -80,6 +107,7 @@ class PortalCaseController extends Controller
                 ? $case->appointments()->where('mediator_user_id', $request->user()->id)->latest()->value('status')
                 : null,
             'outcome' => $mediatorPending ? null : $case->outcome()->first(['outcome_type', 'outcome_summary', 'agreement_reference', 'closed_at']),
+            'activity' => $mediatorPending ? [] : $activity,
             'consent_terms' => $member->case_party_id && config('adr.consent_terms_approved')
                 ? [
                     'version' => config('adr.consent_terms_version'),
