@@ -54,12 +54,13 @@ export default function PublishedContent({
       || (link.startsWith("https://") && !link.includes("\\"));
     const rawCategory = entry.metadata?.category ? String(entry.metadata.category) : type.replaceAll("_", " ");
     const category = rawCategory.replace(/conciliation\s+panel/ig, "ADR Panel");
+    const title = entry.title.replace(/conciliation\s+panel/ig, "ADR Panel");
 
     return (
       <article className="published-content-card" key={entry.id}>
         {safeImage ? <Image className="published-content-image" src={imageUrl} alt={String(entry.metadata?.cover_image_alt ?? entry.title)} width={720} height={420} unoptimized /> : null}
         <span className="published-content-type">{category}</span>
-        <h3>{entry.title}</h3>
+        <h3>{title}</h3>
         {typeof entry.metadata?.position === "string" && entry.metadata.position.trim() && <p className="published-content-position">{entry.metadata.position}</p>}
         {entry.excerpt && <p className="published-content-excerpt">{entry.excerpt}</p>}
         {entry.body && <div className="published-content-body rich-content-rendered" dangerouslySetInnerHTML={{ __html: entry.body }} />}
