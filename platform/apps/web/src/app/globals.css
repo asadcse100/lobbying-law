@@ -1902,3 +1902,373 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
 .published-content-download:hover{text-decoration:underline;text-underline-offset:3px}
 
 .published-content-position{margin:-5px 0 10px;color:#8b6b3e;font-size:12px;font-weight:700;line-height:1.5}
+
+
+/* Premium, responsive company organogram */
+.organogram-visual{
+  --org-navy:#102b43;
+  --org-navy-deep:#0b2034;
+  --org-gold:#b68b4e;
+  --org-gold-light:#e8d5b2;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  padding:clamp(20px,3.2vw,42px);
+  border:1px solid rgba(180,148,99,.28);
+  border-radius:24px;
+  background:
+    radial-gradient(ellipse at 50% -12%,rgba(207,177,125,.22),transparent 39%),
+    linear-gradient(145deg,#f8f7f2 0%,#eef2f3 52%,#f7f5ef 100%);
+  box-shadow:0 22px 58px rgba(19,43,61,.10),inset 0 1px 0 rgba(255,255,255,.95);
+}
+.organogram-visual:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  opacity:.24;
+  pointer-events:none;
+  background-image:linear-gradient(rgba(21,55,77,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(21,55,77,.045) 1px,transparent 1px);
+  background-size:34px 34px;
+  mask-image:linear-gradient(to bottom,black,transparent 78%);
+}
+.organogram-visual-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  padding-bottom:22px;
+  border-bottom:1px solid rgba(28,57,78,.12);
+}
+.organogram-visual-title{display:grid;gap:7px}
+.organogram-visual-title>span{
+  color:#9a7848;
+  font-size:max(11px,var(--site-font-min,12px));
+  font-weight:800;
+  letter-spacing:.17em;
+}
+.organogram-visual-title>strong{
+  color:var(--org-navy);
+  font:600 clamp(20px,2.1vw,29px)/1.25 var(--serif);
+}
+.organogram-position-count{
+  display:grid;
+  justify-items:center;
+  gap:2px;
+  flex:0 0 auto;
+  min-width:88px;
+  padding:10px 15px;
+  border:1px solid rgba(182,139,78,.34);
+  border-radius:14px;
+  background:rgba(255,255,255,.64);
+}
+.organogram-position-count strong{
+  color:var(--org-navy);
+  font:600 27px/1 var(--serif);
+  font-variant-numeric:tabular-nums;
+}
+.organogram-position-count span{
+  color:#8a7554;
+  font-size:max(9px,var(--site-font-min,12px));
+  font-weight:800;
+  letter-spacing:.08em;
+}
+.organogram-tier-legend{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 22px;
+  padding:18px 0 6px;
+}
+.organogram-tier-legend>span{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  color:#627485;
+  font-size:max(12px,var(--site-font-min,12px));
+  font-weight:600;
+}
+.organogram-tier-legend i{
+  display:inline-block;
+  width:9px;
+  height:9px;
+  border-radius:3px;
+}
+.organogram-legend-board{background:#bd965a}
+.organogram-legend-executive{background:#315a78}
+.organogram-legend-department{background:#6d9d9b}
+.organogram-tree{
+  overflow:visible;
+  padding:28px 0 34px;
+}
+.organogram-root-list{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  justify-items:center;
+  align-items:start;
+  gap:30px;
+  width:100%;
+  min-width:0;
+}
+.organogram-branch{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  width:100%;
+  min-width:0;
+  max-width:none;
+  padding-top:0;
+}
+.organogram-tier-label{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:27px;
+  margin:0 0 10px;
+  color:#7e6b4f;
+  font-size:max(10px,var(--site-font-min,12px));
+  font-weight:800;
+  letter-spacing:.13em;
+  text-align:center;
+}
+.organogram-tier-label>span{
+  display:grid;
+  place-items:center;
+  width:24px;
+  height:24px;
+  border:1px solid rgba(182,139,78,.46);
+  border-radius:50%;
+  background:rgba(255,255,255,.8);
+  color:#9c7745;
+  font-size:10px;
+  letter-spacing:0;
+  font-variant-numeric:tabular-nums;
+}
+.organogram-card{
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:17px;
+  width:100%;
+  min-height:128px;
+  padding:23px 24px;
+  overflow:hidden;
+  border:1px solid rgba(30,62,82,.13);
+  border-left:4px solid #6b9c9a;
+  border-radius:16px;
+  background:rgba(255,255,255,.92);
+  box-shadow:0 12px 28px rgba(28,51,67,.075),inset 0 1px 0 rgba(255,255,255,.95);
+  text-align:center;
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+.organogram-card:after{
+  content:"";
+  position:absolute;
+  top:-35px;
+  right:-34px;
+  width:105px;
+  height:105px;
+  border:1px solid rgba(182,139,78,.13);
+  border-radius:50%;
+  pointer-events:none;
+}
+.organogram-card-copy{
+  position:relative;
+  z-index:1;
+  display:grid;
+  justify-items:center;
+  gap:7px;
+  width:100%;
+}
+.organogram-photo{
+  position:relative;
+  z-index:1;
+  flex:0 0 auto;
+  width:70px;
+  height:70px;
+  object-fit:cover;
+  object-position:center 20%;
+  border:3px solid #ead9b9;
+  border-radius:50%;
+  background:#edf0f1;
+  box-shadow:0 4px 12px rgba(12,35,52,.12);
+}
+.organogram-department{
+  color:#987346;
+  font-size:max(10px,var(--site-font-min,12px));
+  font-weight:800;
+  letter-spacing:.10em;
+  text-transform:uppercase;
+}
+.organogram-card h3{
+  margin:0;
+  color:#19384f;
+  font:700 clamp(17px,1.3vw,20px)/1.35 var(--sans);
+  letter-spacing:-.015em;
+}
+.organogram-card strong{
+  color:#61788a;
+  font-size:max(13px,var(--site-font-min,12px));
+  font-weight:700;
+  line-height:1.5;
+}
+.organogram-card p{
+  max-width:460px;
+  margin:3px 0 0;
+  color:#71808c;
+  font-size:max(13px,var(--site-font-min,12px));
+  line-height:1.7;
+}
+.organogram-bio{
+  max-width:520px;
+  color:#71808c;
+  font-size:max(13px,var(--site-font-min,12px));
+  line-height:1.75;
+}
+.organogram-bio p{margin:0 0 6px}
+.organogram-level-0>.organogram-card{
+  width:min(100%,520px);
+  min-height:154px;
+  padding:29px 34px;
+  border:1px solid rgba(229,206,166,.45);
+  border-top:4px solid #d4b47c;
+  border-left:1px solid rgba(229,206,166,.45);
+  border-radius:19px;
+  background:linear-gradient(128deg,#10283e 0%,#183b56 58%,#244b60 100%);
+  box-shadow:0 18px 42px rgba(12,34,51,.22),inset 0 1px 0 rgba(255,255,255,.10);
+}
+.organogram-level-0>.organogram-card:before{
+  content:"";
+  position:absolute;
+  inset:9px;
+  border:1px solid rgba(225,197,151,.17);
+  border-radius:12px;
+  pointer-events:none;
+}
+.organogram-level-0 .organogram-card h3{color:#fff;font:600 clamp(22px,2vw,30px)/1.2 var(--serif)}
+.organogram-level-0 .organogram-card strong{color:#e4d1ac}
+.organogram-level-0 .organogram-card p,.organogram-level-0 .organogram-bio{color:#c7d3dc}
+.organogram-level-0 .organogram-department{color:#e4c58f}
+.organogram-level-0 .organogram-photo{border-color:#d9bc89}
+.organogram-level-1>.organogram-card{
+  width:min(100%,470px);
+  min-height:146px;
+  border-top:3px solid #3c6684;
+  border-left:1px solid rgba(30,62,82,.13);
+  background:linear-gradient(135deg,#fff 0%,#f4f7f8 100%);
+  box-shadow:0 15px 34px rgba(28,51,67,.12);
+}
+.organogram-level-1 .organogram-card h3{font:600 clamp(20px,1.8vw,26px)/1.25 var(--serif);color:#173b56}
+.organogram-level-1 .organogram-department{color:#47718c}
+.organogram-children{
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  gap:22px;
+  width:100%;
+  max-width:1200px;
+  margin:0 auto;
+  padding:52px 0 0;
+}
+.organogram-children:before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:50%;
+  height:27px;
+  border-left:1px solid rgba(157,124,76,.65);
+}
+.organogram-children:after{
+  content:"";
+  display:none;
+  position:absolute;
+  top:27px;
+  left:calc(16.666% - 1px);
+  right:calc(16.666% - 1px);
+  border-top:1px solid rgba(157,124,76,.58);
+}
+.organogram-children:has(>.organogram-branch:nth-child(2)):after{display:block}
+.organogram-children>.organogram-branch{
+  align-self:stretch;
+}
+.organogram-children>.organogram-branch:before{
+  content:"";
+  position:absolute;
+  top:-25px;
+  left:50%;
+  height:25px;
+  border-left:1px solid rgba(157,124,76,.65);
+}
+.organogram-level-2>.organogram-card,
+.organogram-level-3>.organogram-card{
+  flex:1 1 auto;
+  min-height:100%;
+  align-items:flex-start;
+  border-top:3px solid #77a6a1;
+  border-left:1px solid rgba(30,62,82,.12);
+  padding:23px 20px;
+  background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(246,249,248,.96));
+}
+.organogram-level-2 .organogram-card-copy,
+.organogram-level-3 .organogram-card-copy{align-content:center}
+.organogram-level-2 .organogram-department,
+.organogram-level-3 .organogram-department{color:#4e8581}
+.organogram-visual-foot{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding-top:17px;
+  border-top:1px solid rgba(28,57,78,.12);
+  color:#7d8b92;
+  font-size:max(10px,var(--site-font-min,12px));
+  line-height:1.6;
+}
+.organogram-visual-foot>span:last-child{
+  color:#9a7848;
+  font-weight:800;
+  letter-spacing:.13em;
+  white-space:nowrap;
+}
+@media(hover:hover){
+  .organogram-card:hover{
+    transform:translateY(-4px);
+    border-color:rgba(182,139,78,.55);
+    box-shadow:0 19px 38px rgba(28,51,67,.13);
+  }
+}
+@media(max-width:1050px){
+  .organogram-children{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .organogram-children:after{left:25%;right:25%}
+}
+@media(max-width:650px){
+  .organogram-visual{padding:19px 15px;border-radius:17px}
+  .organogram-visual-head{align-items:flex-start}
+  .organogram-visual-title>strong{font-size:21px}
+  .organogram-position-count{min-width:70px;padding:9px 10px}
+  .organogram-tier-legend{gap:9px 14px;padding-top:14px}
+  .organogram-tree{padding:22px 0}
+  .organogram-children{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:43px}
+  .organogram-children:after{display:none!important}
+  .organogram-children:before{height:20px}
+  .organogram-children>.organogram-branch:before{top:-22px;height:22px}
+  .organogram-card{min-height:0;padding:20px 17px}
+  .organogram-level-0>.organogram-card{min-height:135px;padding:25px 20px}
+  .organogram-level-1>.organogram-card{min-height:126px}
+  .organogram-visual-foot{align-items:flex-start;flex-direction:column;gap:7px}
+}
+@media(max-width:420px){
+  .organogram-visual-head{gap:10px}
+  .organogram-position-count{min-width:60px}
+  .organogram-position-count strong{font-size:23px}
+  .organogram-position-count span{font-size:9px}
+  .organogram-tier-legend>span{font-size:11px}
+  .organogram-tier-label{font-size:10px;letter-spacing:.08em}
+}
+@media(prefers-reduced-motion:reduce){
+  .organogram-card{transition:none}
+}
