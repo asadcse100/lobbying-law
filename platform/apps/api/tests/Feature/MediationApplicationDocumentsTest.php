@@ -92,6 +92,50 @@ class MediationApplicationDocumentsTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_application_pdf_upload_fails_closed_when_the_malware_scanner_is_unavailable(): void
+    {
+        Storage::fake('local');
+        $admin = $this->administrator();
+
+        $this->mock(ClamAvDocumentScanner::class, function ($mock): void {
+            $mock->shouldReceive('scan')->once()->andReturn('unavailable');
+        });
+
+        $this->actingAs($admin)->withHeader('Accept', 'application/json')
+            ->post('/api/v1/admin/settings/mediation-documents/application_form', [
+                'title' => 'Mediation Application Form',
+                'title_bn' => 'মধ্যস্থতার আবেদন ফরম',
+                'is_active' => true,
+                'file' => UploadedFile::fake()->createWithContent('mediation-application.pdf', "%PDF-1.4\\nApplication form\\n%%EOF"),
+            ])
+            ->assertStatus(503);
+
+        $this->assertDatabaseCount('mediation_application_documents', 0);
+        $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
+    public function test_application_pdf_upload_rejects_a_malware_detection(): void
+    {
+        Storage::fake('local');
+        $admin = $this->administrator();
+
+        $this->mock(ClamAvDocumentScanner::class, function ($mock): void {
+            $mock->shouldReceive('scan')->once()->andReturn('infected');
+        });
+
+        $this->actingAs($admin)->withHeader('Accept', 'application/json')
+            ->post('/api/v1/admin/settings/mediation-documents/application_form', [
+                'title' => 'Mediation Application Form',
+                'title_bn' => 'মধ্যস্থতার আবেদন ফরম',
+                'is_active' => true,
+                'file' => UploadedFile::fake()->createWithContent('mediation-application.pdf', "%PDF-1.4\\nApplication form\\n%%EOF"),
+            ])
+            ->assertStatus(422);
+
+        $this->assertDatabaseCount('mediation_application_documents', 0);
+        $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
     public function test_only_staff_with_general_settings_permission_can_manage_application_documents(): void
     {
         $editor = User::query()->forceCreate([
