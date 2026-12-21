@@ -54,6 +54,16 @@ jobs:
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
+      clamav:
+        image: clamav/clamav:1.5
+        ports:
+          - 3310:3310
+        options: >-
+          --health-cmd="clamdscan --ping=1 --no-summary"
+          --health-interval=15s
+          --health-timeout=10s
+          --health-start-period=120s
+          --health-retries=20
     defaults:
       run:
         working-directory: platform/apps/api
@@ -90,4 +100,8 @@ jobs:
           DB_DATABASE: lobbying_law_adr
           DB_USERNAME: llca_ci
           DB_PASSWORD: llca_ci_password
+          CLAMAV_HOST: 127.0.0.1
+          CLAMAV_PORT: 3310
+          CLAMAV_TIMEOUT: 120
+          CLAMAV_INTEGRATION_TESTS: "true"
         run: php artisan test --display-warnings
