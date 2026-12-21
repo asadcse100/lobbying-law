@@ -7,7 +7,6 @@ use App\Models\ClientDocument;
 use App\Models\MediationApplicationDocument;
 use App\Models\MediationApplicationSubmission;
 use Illuminate\Console\Command;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 
