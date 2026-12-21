@@ -7,7 +7,7 @@ import type { Locale } from "@/lib/locale";
 import { apiRequest } from "@/lib/api-client";
 
 type Provider = { id:number; label:string; base_url:string; model:string; is_enabled:boolean; is_default:boolean; api_key_configured:boolean; api_key_masked:string|null };
-type Agent = { id:number; slug:string; name:string; description:string|null; is_enabled:boolean; provider_profile_id:number|null; provider:{id:number;label:string;model:string;is_enabled:boolean}|null };
+type Agent = { id:number; slug:string; name:string; agent_type:string; description:string|null; is_enabled:boolean; provider_profile_id:number|null; provider:{id:number;label:string;model:string;is_enabled:boolean}|null };
 type Knowledge = { id:number; type:string; locale:string; title:string; slug:string; published_at:string|null; edit_url:string };
 type Activity = { id:number; agent_slug:string; provider_label:string|null; model:string|null; status:string; data_scope:string; locale:string|null; total_tokens:number; duration_ms:number; error_code:string|null; created_at:string };
 type Summary = { agents_total:number; agents_enabled:number; providers_total:number; providers_enabled:number; knowledge_sources:number; runs_total:number; runs_failed:number; tokens_total:number; runtime:{reachable?:boolean;public_assistant_enabled?:boolean}; recent_activity:Activity[] };
