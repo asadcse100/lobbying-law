@@ -100,8 +100,8 @@ A successful command means the SMTP transport accepted the message; it does not 
 - Enable versioning on both the document bucket and its separate backup bucket.
 - Store database backups encrypted with age and additionally encrypted at rest in S3 with KMS.
 - Keep backup credentials/age identity separate from application credentials.
-- Run platform/ops/backup/backup-staging.sh using a dedicated staging DB option file and a separate backup bucket.
-- Restore to a fresh disposable staging database and a fresh empty documents bucket using platform/ops/backup/restore-staging.sh. The script requires an explicit RESTORE_CONFIRM=RESTORE-STAGING acknowledgement.
+- Run `bash platform/ops/backup/backup-staging.sh` using a dedicated staging DB option file and a separate backup bucket.
+- Restore to a fresh disposable staging database and a fresh empty documents bucket using `bash platform/ops/backup/restore-staging.sh`. The script requires an explicit RESTORE_CONFIRM=RESTORE-STAGING acknowledgement.
 - Verify record counts, critical references, document SHA-256 values, a sample download, and case/portal permissions after restore.
 - Record elapsed restore time and obtain a second-person review of the evidence.
 
