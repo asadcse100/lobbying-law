@@ -317,7 +317,7 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
 .site-shell:not(:has(.admin-shell)):not(:has(.admin-auth-shell)){
   min-height:100vh;
   background-color:#efe1c8;
-  background-image:linear-gradient(180deg,rgba(250,244,232,.32),rgba(250,244,232,.50)),url('/images/vintage-paper-background.webp');
+  background-image:linear-gradient(180deg,rgba(250,244,232,.10),rgba(250,244,232,.16)),url('/images/hero-banner.jpeg');
   background-position:center top;
   background-repeat:no-repeat;
   background-size:cover;
