@@ -81,6 +81,12 @@ class StoreOnlineMediationApplicationController extends Controller
             $rules['p'.$index.'_phone'] = ['nullable', 'string', 'max:40'];
         }
 
+        $rules['proc.*'] = ['required', 'string', Rule::in([
+            'none', 'notice', 'artha', 'exec', 'auction', 'cheque',
+            'appeal', 'court', 'abroad', 'arb', 'arbabroad',
+        ])];
+        $rules['want.*'] = ['sometimes', 'string', Rule::in(['resched', 'exit', 'interest', 'security'])];
+
         Validator::make($answers, $rules)->validate();
 
         if ($partyCount < 2 || $partyCount > 6) {
