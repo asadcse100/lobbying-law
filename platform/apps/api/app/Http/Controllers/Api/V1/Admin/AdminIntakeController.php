@@ -8,6 +8,7 @@ use App\Models\AdminAuditLog;
 use App\Models\Enquiry;
 use App\Models\FeeQuoteRequest;
 use App\Models\MediationApplicationSubmission;
+use App\Models\OnlineMediationApplication;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
@@ -90,6 +91,71 @@ class AdminIntakeController extends Controller
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, no-store',
         ]);
+    }
+
+    public function onlineMediationApplications(Request $request): JsonResponse
+    {
+        $filters = $request->validate([
+            'status' => ['nullable', 'string', Rule::in([
+                'received', 'screening', 'awaiting_documents',
+                'awaiting_mutual_consent', 'declined', 'withdrawn',
+            ])],
+            'search' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        $query = OnlineMediationApplication::query()->select([
+            'id', 'reference', 'applicant_type', 'applicant_name', 'organisation',
+            'email', 'phone', 'counterparty_name', 'dispute_category',
+            'claim_amount_band', 'summary', 'party_count', 'language',
+            'status', 'created_at',
+        ]);
+
+        $this->applyFilters($query, $filters, ['reference', 'applicant_name', 'email', 'organisation']);
+
+        return response()->json(['data' => $query->latest()->paginate(25)->withQueryString()]);
+    }
+
+    public function showOnlineMediationApplication(int $id): JsonResponse
+    {
+        $application = OnlineMediationApplication::query()->findOrFail($id);
+
+        return response()->json([
+            'data' => [
+                'id' => $application->id,
+                'reference' => $application->reference,
+                'applicant_name' => $application->applicant_name,
+                'email' => $application->email,
+                'phone' => $application->phone,
+                'organisation' => $application->organisation,
+                'counterparty_name' => $application->counterparty_name,
+                'dispute_category' => $application->dispute_category,
+                'claim_amount_band' => $application->claim_amount_band,
+                'summary' => $application->summary,
+                'party_count' => $application->party_count,
+                'language' => $application->language,
+                'status' => $application->status,
+                'created_at' => $application->created_at,
+                'application_data' => $application->application_data,
+            ],
+        ]);
+    }
+
+    public function updateOnlineMediationApplicationStatus(Request $request, int $id): JsonResponse
+    {
+        return $this->updateStatus(
+            $request,
+            OnlineMediationApplication::class,
+            $id,
+            'online_mediation_application.status_updated',
+            [
+                'received' => ['screening', 'declined', 'withdrawn'],
+                'screening' => ['awaiting_documents', 'awaiting_mutual_consent', 'declined', 'withdrawn'],
+                'awaiting_documents' => ['screening', 'awaiting_mutual_consent', 'declined', 'withdrawn'],
+                'awaiting_mutual_consent' => ['screening', 'declined', 'withdrawn'],
+                'declined' => [],
+                'withdrawn' => [],
+            ],
+        );
     }
 
     public function enquiries(Request $request): JsonResponse
