@@ -67,6 +67,8 @@ jobs:
           coverage: none
       - name: Install Composer dependencies
         run: composer install --no-interaction --prefer-dist
+      - name: Prepare Laravel environment file for CI
+        run: touch .env
       - name: Verify migrations against MySQL 8.4
         env:
           APP_ENV: testing
