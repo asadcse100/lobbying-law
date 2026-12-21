@@ -100,8 +100,8 @@ A successful command means the SMTP transport accepted the message; it does not 
 - Enable versioning on both the document bucket and its separate backup bucket.
 - Store database backups encrypted with age and additionally encrypted at rest in S3 with KMS.
 - Keep backup credentials/age identity separate from application credentials.
-- Run `bash platform/ops/backup/backup-staging.sh` using a dedicated staging DB option file and a separate backup bucket.
-- Restore to a fresh disposable staging database and a fresh empty documents bucket using `bash platform/ops/backup/restore-staging.sh`. The script requires an explicit RESTORE_CONFIRM=RESTORE-STAGING acknowledgement.
+- Run `bash platform/ops/backup/backup-staging.sh` with `APP_ENV=staging`, a protected `MYSQL_CNF` file (mode 0600), `DB_NAME`, `BACKUP_AGE_RECIPIENT`, `BACKUP_BUCKET`, `DOCUMENTS_BUCKET`, `DOCUMENTS_BACKUP_BUCKET`, `BACKUP_KMS_KEY_ID` and `AWS_REGION`.
+- Restore to a fresh disposable staging database and a fresh empty documents bucket using `bash platform/ops/backup/restore-staging.sh`. Supply `RESTORE_TARGET=staging`, `RESTORE_CONFIRM=RESTORE-STAGING`, `MYSQL_CNF`, `DB_NAME`, `BACKUP_DB_OBJECT`, `BACKUP_DB_SHA256_OBJECT`, `BACKUP_AGE_IDENTITY`, `DOCUMENTS_SNAPSHOT_URI`, `RESTORED_DOCUMENTS_BUCKET`, `DOCUMENTS_BACKUP_BUCKET` and `AWS_REGION`. The restore script verifies the encrypted database backup SHA-256 before decrypting.
 - Verify record counts, critical references, document SHA-256 values, a sample download, and case/portal permissions after restore.
 - Record elapsed restore time and obtain a second-person review of the evidence.
 
