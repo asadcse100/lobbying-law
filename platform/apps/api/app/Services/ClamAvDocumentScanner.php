@@ -1,6 +1,6 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
 use Throwable;
 
@@ -19,13 +19,13 @@ class ClamAvDocumentScanner
         }
 
         try {
-            if (! $this->writeAll($socket, "zPING\\0")) {
+            if (! $this->writeAll($socket, "zPING\0")) {
                 return false;
             }
 
             $reply = $this->readReply($socket);
 
-            return trim(str_replace("\\0", '', $reply)) === 'PONG';
+            return trim(str_replace("\0", '', $reply)) === 'PONG';
         } catch (Throwable) {
             return false;
         } finally {
@@ -55,7 +55,7 @@ class ClamAvDocumentScanner
         }
 
         try {
-            if (! $this->writeAll($socket, "zINSTREAM\\0")) {
+            if (! $this->writeAll($socket, "zINSTREAM\0")) {
                 return 'unavailable';
             }
 
@@ -92,11 +92,11 @@ class ClamAvDocumentScanner
                 return 'unavailable';
             }
 
-            if (preg_match('/\\bFOUND\\b/i', $reply) === 1) {
+            if (preg_match('/\bFOUND\b/i', $reply) === 1) {
                 return 'infected';
             }
 
-            if (preg_match('/\\bOK\\b/i', $reply) === 1) {
+            if (preg_match('/\bOK\b/i', $reply) === 1) {
                 return 'clean';
             }
 
