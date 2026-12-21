@@ -35,7 +35,8 @@ class ClientDocumentController extends Controller {
   $file=$data['document'];$scan=$scanner->scan($file->getPathname());
   if($scan!=='clean')return response()->json(['message'=>$scan==='infected'?'The file was rejected because malware was detected.':'The security scanner is unavailable. The file was not stored.'],$scan==='infected'?422:503);
   $path='client-documents/'.$request->user()->id.'/'.Str::uuid().'.'.$file->guessExtension();
-  if(!Storage::disk('local')->put($path,file_get_contents($file->getPathname()))){
+  $disk=Storage::disk(config('adr.document_disk', 'local'));
+  if(!$disk->put($path,file_get_contents($file->getPathname()),['visibility'=>'private'])){
    return response()->json(['message'=>'The secure document store is unavailable. No document record was created.'],503);
   }
   try {
@@ -55,7 +56,7 @@ class ClientDocumentController extends Controller {
     return $document;
    });
   } catch (\Throwable $exception) {
-   Storage::disk('local')->delete($path);
+   Storage::disk(config('adr.document_disk', 'local'))->delete($path);
    throw $exception;
   }
   return response()->json(['data'=>['id'=>$document->id,'title'=>$document->title,'filename'=>$document->original_filename,'category'=>$document->category,'size_bytes'=>$document->size_bytes,'created_at'=>$document->created_at]],201);
@@ -65,13 +66,13 @@ class ClientDocumentController extends Controller {
   $owner=$document->owner_user_id===$request->user()->id;
   $orgAccess=$document->access_scope==='organization'&&$document->organization_id!==null&&in_array($document->organization_id,$orgIds,true);
   abort_unless($owner||$orgAccess,404);abort_unless($document->scan_status==='clean'&&$document->archived_at===null,404);
-  abort_unless(Storage::disk('local')->exists($document->storage_path),404);
+  abort_unless(Storage::disk(config('adr.document_disk', 'local'))->exists($document->storage_path),404);
   AdminAuditLog::query()->create([
    'user_id'=>$request->user()->id,'action'=>'client_document.downloaded','subject_type'=>'ClientDocument','subject_id'=>$document->id,
    'after_payload'=>['access_scope'=>$document->access_scope,'organization_id'=>$document->organization_id,'sha256'=>$document->sha256],
    'ip_address'=>$request->ip(),'user_agent'=>substr((string)$request->userAgent(),0,500),'created_at'=>now()
   ]);
-  return Storage::disk('local')->download($document->storage_path,$document->original_filename,['X-Content-Type-Options'=>'nosniff','Cache-Control'=>'private, no-store']);
+  return Storage::disk(config('adr.document_disk', 'local'))->download($document->storage_path,$document->original_filename,['X-Content-Type-Options'=>'nosniff','Cache-Control'=>'private, no-store']);
  }
  private function activeOrganizationIds(int $userId):array {
   return DB::table('organization_user')->join('organizations','organizations.id','=','organization_user.organization_id')->where('organization_user.user_id',$userId)->where('organizations.status','active')->whereNotNull('organization_user.accepted_at')->whereNull('organization_user.revoked_at')->pluck('organization_user.organization_id')->map(fn($id)=>(int)$id)->all();
