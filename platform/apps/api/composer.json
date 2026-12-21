@@ -58,5 +58,8 @@
     }
   },
   "minimum-stability": "stable",
-  "prefer-stable": true
+  "prefer-stable": true,
+  "suggest": {
+    "league/flysystem-aws-s3-v3": "Install this adapter before enabling the private_documents_s3 disk."
+  }
 }
