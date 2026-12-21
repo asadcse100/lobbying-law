@@ -16,7 +16,7 @@ From `platform/`:
 
 ```powershell
 Copy-Item .env.example .env
-docker compose up -d mysql redis
+docker compose up -d mysql redis clamav
 Copy-Item apps/api/.env.example apps/api/.env
 ```
 
@@ -31,6 +31,11 @@ php artisan key:generate
 php artisan migrate
 php artisan serve --host=127.0.0.1 --port=8000
 ```
+
+Verify the malware scanner before accepting any uploads:
+
+    php artisan llca:check-clamav
+    php artisan llca:check-clamav --test-signature
 
 Create the first staff administrator interactively:
 
@@ -84,12 +89,36 @@ Set `INTERNAL_SERVICE_TOKEN`, `OPENAI_API_KEY`, `OPENAI_MODEL` and `ALLOWED_PUBL
 2. Deploy Laravel API on PHP 8.3+ and Next.js on a supported Node.js runtime.
 3. Keep MySQL, Redis and the AI service on private networking; expose only required HTTPS application endpoints.
 4. Configure exact CORS origins, Sanctum stateful domains, secure cookies, SMTP, queues and private object storage.
+   - Use an isolated private AWS S3 bucket with Block Public Access and AWS KMS encryption. Set ADR_DOCUMENT_DISK=private_documents_s3 only after copying and verifying existing documents.
+   - Keep the ClamAV TCP endpoint on localhost or a private trusted network. Never expose port 3310 publicly. Run llca:check-clamav --test-signature during staging acceptance.
+   - Configure MAIL_MAILER=smtp from the secret manager and use llca:send-test-email to verify relay submission and inbox receipt.
 5. Configure the Vite site's `VITE_API_BASE_URL` as a build-time environment variable and verify its origin against Laravel CORS settings.
 6. Run migrations and automated tests; verify enquiry submission from both public frontends.
 7. Verify login, MFA, role matrix, invitation lifecycle, case-level authorization and document access with synthetic data.
-8. Install and verify ClamAV on every API node. The document service must fail closed when the scanner is missing or unavailable.
-9. Complete legal content review, accessibility/mobile QA, independent security review, encrypted backup restore test and rollback rehearsal.
+8. Start and verify the private ClamAV daemon on every API node. Run php artisan llca:check-clamav --test-signature. All document upload paths must fail closed when scanning is unavailable or the test signature is not detected.
+9. Follow platform/STAGING-UAT.md. Run the synthetic-data UAT checklist, private-storage migration dry-run/copy, SMTP verification, encrypted backup/restore rehearsal and rollback rehearsal. Commission an independent security review.
 10. Obtain written business, legal and compliance approval before any production cutover.
 
+## Private document storage migration
+
+The API supports local private storage for development and a private S3 disk for production/staging acceptance. Before changing ADR_DOCUMENT_DISK, create and configure the encrypted S3 bucket, then run:
+
+    cd platform/apps/api
+    php artisan llca:copy-private-documents --source=local --target=private_documents_s3 --dry-run
+    php artisan llca:copy-private-documents --source=local --target=private_documents_s3
+
+The command copies CaseDocument, ClientDocument, MediationApplicationDocument and MediationApplicationSubmission objects without changing their database paths. It verifies SHA-256 checksums before reporting success. Do not switch ADR_DOCUMENT_DISK until every row is copied and representative S3 objects report the required ServerSideEncryption metadata. Existing source objects must be retained until restore acceptance.
+
+## SMTP and backup operations
+
+Send a controlled staging email only after SMTP credentials are configured:
+
+    cd platform/apps/api
+    php artisan llca:send-test-email a-mailbox-you-control@example.com
+
+The command reports SMTP transport acceptance; a human must confirm inbox delivery and domain authentication.
+
+The scripts under platform/ops/backup require mysqldump/mysql, age, AWS CLI, separate versioned backup buckets, a protected MySQL client option file and age keys. Run them with bash and complete a restore into a fresh disposable staging target. Never use a production database or bucket for this rehearsal.
+
 ## Release limitations
-Automated CI passing is not a substitute for live staging UAT, security review, legal approval or backup restoration. The Compose stack does not install ClamAV; CI mocks the scanner only. Electronic mediation consent remains disabled by default. Do not accept confidential case material or real party documents until every applicable release gate has passed.
+Automated CI passing is not a substitute for live staging UAT, actual ClamAV daemon verification, SMTP inbox verification, independent security review, legal approval or backup restoration. CI mocks the scanner and does not connect to the deployed SMTP/S3 services. Electronic mediation consent remains disabled by default. Do not accept confidential case material or real party documents until every applicable release gate has passed.
