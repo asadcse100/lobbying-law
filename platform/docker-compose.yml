@@ -34,6 +34,16 @@ services:
       timeout: 3s
       retries: 10
 
+  clamav:
+    image: clamav/clamav:1.5
+    container_name: llca-platform-clamav
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3310:3310"
+    volumes:
+      - llca_clamav_data:/var/lib/clamav
+
 volumes:
   llca_mysql_data:
   llca_redis_data:
+  llca_clamav_data:
