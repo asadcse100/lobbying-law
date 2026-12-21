@@ -28,7 +28,7 @@ The supplied handwritten reference contains member lists for Panels 1–3 only. 
 
 A separate Laravel API + Next.js + MySQL platform is being developed without replacing the existing live Vite website.
 
-- Development branch: [staging/adr-platform-foundation](https://github.com/asadcse100/lobbying-law/tree/feature/adr-platform-foundation)
+- Development branch: [staging/adr-platform-foundation](https://github.com/asadcse100/lobbying-law/tree/staging/adr-platform-foundation)
 - Product architecture: [platform/PRODUCT-ARCHITECTURE.md](platform/PRODUCT-ARCHITECTURE.md)
 - Local setup: [platform/README.md](platform/README.md)
 - Laravel API setup and public endpoints: [platform/apps/api/README.md](platform/apps/api/README.md)
