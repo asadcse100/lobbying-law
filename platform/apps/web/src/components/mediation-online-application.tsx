@@ -49,7 +49,7 @@ const disputeFields: Field[] = [
   { id: "cur", kind: "select", label: tx("Currency", "মুদ্রা"), options: [
     ch("BDT", "BDT (Taka)", "বিডিটি (টাকা)"), ch("USD", "USD", "ইউএসডি"), ch("other", "Other (state it with the amount)", "অন্য (পরিমাণের সঙ্গে লিখুন)"),
   ] },
-  { id: "amount", kind: "text", label: tx("Amount in dispute, with any counterclaim", "বিরোধের অর্থের পরিমাণ, পাল্টা দাবিসহ"), hint: tx("An estimate is fine.", "আনুমানিক পরিমাণ দিলেও চলবে।") },
+  { id: "amount", kind: "text", label: tx("Amount in dispute, with any counterclaim", "বিরোধের অর্থের পরিমাণ, পাল্টা দাবিসহ"), hint: tx("An estimate is fine.", "আনুমানিক পরিমাণ দিলেও চলবে।"), max: 120 },
   { id: "more", kind: "textarea", label: tx("Anything else LLCA should know", "এলএলসিএর আরও যা জানা দরকার"), full: true, max: 2000 },
 ];
 
