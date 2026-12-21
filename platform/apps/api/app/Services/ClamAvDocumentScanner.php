@@ -173,7 +173,7 @@ class ClamAvDocumentScanner
             }
 
             $reply .= $chunk;
-            $terminator = strpos($reply, "\\0");
+            $terminator = strpos($reply, "\0");
 
             if ($terminator !== false) {
                 return substr($reply, 0, $terminator);
