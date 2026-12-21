@@ -32,7 +32,7 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
       links: [
         { href: "/adr", label: bn ? "Mediation overview" : "Overview" },
         { href: "/bank-recovery-adr", label: t.bank },
-        { href: "/panels", label: bn ? "Conciliation Panel" : "Conciliation Panel" },
+        { href: "/panels", label: "ADR Panel" },
         { href: "/fee-quote", label: bn ? "ফি ও কোটেশন" : "Fees & quotation" },
         { href: "/apply", label: bn ? "মধ্যস্থতার জন্য আবেদন" : "Apply for Mediation" },
       ],
@@ -89,7 +89,7 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
           </span>
         </Link>
         <div className="header-actions">
-          <Link className="button button-outline button-small header-client-login" href={"/" + locale + "/admin/login"}>{bn ? "ক্লায়েন্ট লগইন" : "Client Login"} ↗</Link>
+          <Link className="button button-outline button-small header-client-login" href={"/" + locale + "/client/login"}>{bn ? "ক্লায়েন্ট লগইন" : "Client Login"} ↗</Link>
           <Link className="button button-outline button-small header-language-button" href={languageHref} aria-label={bn ? "Switch language to English" : "বাংলায় পরিবর্তন করুন"}>{bn ? "English" : "বাংলা"} ⇄</Link>
           <Link className="button button-small header-apply-button" href={"/" + locale + "/apply"}>{bn ? "মধ্যস্থতার জন্য আবেদন" : "Apply for Mediation"} ↗</Link>
         </div>
@@ -126,6 +126,8 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
           </nav>
           <div className="side-menu-bottom">
             <Link href={"/" + locale + "/portal"} onClick={close}>{bn ? "কেস পোর্টাল" : "Case portal"} ↗</Link>
+            <Link href={"/" + locale + "/client/login"} onClick={close}>{bn ? "ক্লায়েন্ট লগইন" : "Client Login"} ↗</Link>
+            <Link href={"/" + locale + "/mediator/login"} onClick={close}>{bn ? "মধ্যস্থতাকারী লগইন" : "Mediator Login"} ↗</Link>
             <Link href={languageHref} onClick={close}>{bn ? "English" : "বাংলা"} ⇄</Link>
           </div>
         </aside>
