@@ -42,6 +42,12 @@ services:
       - "127.0.0.1:3310:3310"
     volumes:
       - llca_clamav_data:/var/lib/clamav
+    healthcheck:
+      test: ["CMD-SHELL", "clamdscan --ping=1 --no-summary"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 120s
 
 volumes:
   llca_mysql_data:
