@@ -2378,7 +2378,7 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
 
 
 /* Institutional ADR panel directory */
-.panels-page{background:#f6f4ee}
+.panels-page{background:transparent}
 .panels-page .panels-hero{
   position:relative;
   display:grid;
@@ -2388,8 +2388,8 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
   overflow:hidden;
   padding:clamp(54px,7vw,92px) clamp(26px,8vw,120px);
   background:
-    radial-gradient(circle at 86% 22%,rgba(185,145,83,.18),transparent 27%),
-    linear-gradient(115deg,#f9f7f1 0%,#f0ece2 100%);
+    radial-gradient(circle at 86% 22%,rgba(185,145,83,.15),transparent 27%),
+    linear-gradient(115deg,rgba(249,247,241,.78) 0%,rgba(240,236,226,.70) 100%);
 }
 .panels-hero-inner{position:relative;z-index:1;max-width:950px}
 .panels-hero .section-index{color:#927348}
