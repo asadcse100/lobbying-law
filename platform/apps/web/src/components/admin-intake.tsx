@@ -1,10 +1,10 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { Fragment, FormEvent, useCallback, useEffect, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import { apiRequest } from "@/lib/api-client";
 
-type Queue = "adr" | "mediation_applications" | "enquiries" | "fee_quotes";
+type Queue = "online_mediation" | "adr" | "mediation_applications" | "enquiries" | "fee_quotes";
 
 type IntakeItem = {
   id: number;
@@ -29,6 +29,8 @@ type IntakeItem = {
   application_type?: "one_party" | "multi_party";
   original_filename?: string;
   size_bytes?: number;
+  party_count?: number;
+  language?: string;
 };
 
 type Page = {
@@ -39,6 +41,7 @@ type Page = {
 };
 
 const statusOptions: Record<Queue, string[]> = {
+  online_mediation: ["received", "screening", "awaiting_documents", "awaiting_mutual_consent", "declined", "withdrawn"],
   adr: ["received", "screening", "awaiting_documents", "awaiting_mutual_consent", "declined", "withdrawn"],
   mediation_applications: ["received", "screening", "awaiting_documents", "awaiting_mutual_consent", "declined", "withdrawn"],
   enquiries: ["new", "in_progress", "responded", "closed", "spam"],
@@ -46,6 +49,7 @@ const statusOptions: Record<Queue, string[]> = {
 };
 
 const endpoints: Record<Queue, string> = {
+  online_mediation: "online-mediation-applications",
   adr: "adr-requests",
   mediation_applications: "mediation-applications",
   enquiries: "enquiries",
@@ -61,7 +65,7 @@ function formatFileSize(bytes?: number): string {
 
 export default function AdminIntake({ locale }: { locale: Locale }) {
   const bn = locale === "bn";
-  const [queue, setQueue] = useState<Queue>("mediation_applications");
+  const [queue, setQueue] = useState<Queue>("online_mediation");
   const [page, setPage] = useState<Page | null>(null);
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
@@ -70,6 +74,9 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
   const [busyId, setBusyId] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [onlineDetails, setOnlineDetails] = useState<Record<number, any>>({});
+  const [detailBusyId, setDetailBusyId] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     const params = new URLSearchParams({ page: String(pageNumber) });
@@ -124,6 +131,7 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
     setQuery("");
     setPageNumber(1);
     setPage(null);
+    setExpandedId(null);
     setError("");
     setLoading(true);
   }
@@ -153,6 +161,58 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
     }
   }
 
+  async function toggleOnlineDetails(id: number) {
+    if (expandedId === id) { setExpandedId(null); return; }
+    setExpandedId(id);
+    if (onlineDetails[id]) return;
+    setDetailBusyId(id);
+    try {
+      const result = await apiRequest<{ data: any }>("/api/v1/admin/intake/online-mediation-applications/" + id);
+      setOnlineDetails((current) => ({ ...current, [id]: result.data }));
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to load the full application.");
+      setExpandedId(null);
+    } finally { setDetailBusyId(null); }
+  }
+
+  function onlineAnswerLabel(key: string, bangla: boolean): string {
+    const party = /^p([0-5])_(type|name|person|country|parent|phone|email|address|firm|counsel)$/.exec(key);
+    if (party) {
+      const labels: Record<string, string> = {
+        type: bangla ? "পক্ষের ধরন" : "Party type", name: bangla ? "নাম" : "Name",
+        person: bangla ? "যোগাযোগের ব্যক্তি" : "Contact person", country: bangla ? "জাতীয়তা / নিবন্ধনের দেশ" : "Nationality / country of registration",
+        parent: bangla ? "প্রধান কার্যালয়ের দেশ" : "Parent company / head office country", phone: bangla ? "ফোন" : "Phone",
+        email: "Email", address: bangla ? "ঠিকানা" : "Address", firm: bangla ? "আইনি প্রতিনিধি" : "Law firm / representative",
+        counsel: bangla ? "প্রধান আইনজীবী" : "Lead lawyer",
+      };
+      return (bangla ? "পক্ষ " : "Party ") + (Number(party[1]) + 1) + " — " + labels[party[2]];
+    }
+    const labels: Record<string, string> = {
+      kind: bangla ? "বিরোধের ধরন" : "Dispute category", loantype: bangla ? "ঋণের ধরন" : "Loan type",
+      branch: bangla ? "ব্যাংকের শাখা" : "Bank branch", want: bangla ? "আলোচনার বিষয়" : "Topics for discussion",
+      nature: bangla ? "বিরোধের বিবরণ" : "Dispute description", cur: bangla ? "মুদ্রা" : "Currency",
+      amount: bangla ? "দাবির পরিমাণ" : "Amount in dispute", more: bangla ? "অতিরিক্ত তথ্য" : "Additional information",
+      proc: bangla ? "চলমান কার্যক্রম" : "Proceedings under way", caseno: bangla ? "মামলা নম্বর ও আদালত" : "Case numbers and courts",
+      nextdate: bangla ? "পরবর্তী তারিখ" : "Next hearing / deadline", nextwhat: bangla ? "তারিখের কার্যক্রম" : "Next date details",
+      agree: bangla ? "মধ্যস্থতায় সম্মতি" : "Agreement to mediate", share: bangla ? "যোগাযোগের সম্মতি" : "Consent to contact other parties",
+      mediator: bangla ? "মধ্যস্থতাকারী নির্বাচন" : "Mediator selection", medname: bangla ? "পছন্দের মধ্যস্থতাকারী" : "Preferred mediator",
+      manner: bangla ? "মধ্যস্থতার পদ্ধতি" : "Mediation format", hybrid: bangla ? "অনলাইনে অংশগ্রহণকারী" : "Online attendees",
+      language: bangla ? "মধ্যস্থতার ভাষা" : "Mediation language", langother: bangla ? "অন্যান্য ভাষা" : "Other language",
+      days: bangla ? "সম্ভাব্য সময়" : "Expected duration", date1: bangla ? "পছন্দের তারিখ" : "Preferred date",
+      dates: bangla ? "বিকল্প তারিখ" : "Alternative dates", time: bangla ? "শুরুর সময়" : "Start time",
+      other: bangla ? "অন্যান্য প্রয়োজন" : "Other requirements", d1: bangla ? "তথ্যের সত্যতা ঘোষণা" : "Truth declaration",
+      d2: bangla ? "আবেদনের শর্তাবলি স্বীকার" : "Request terms acknowledged", d3: bangla ? "তথ্য ব্যবহারের সম্মতি" : "Information-use consent",
+      sign: bangla ? "স্বাক্ষর" : "Typed signature",
+    };
+    return labels[key] ?? key.replaceAll("_", " ");
+  }
+
+  function onlineAnswerValue(value: unknown, bangla: boolean): string {
+    if (Array.isArray(value)) return value.map((item) => String(item)).join(", ");
+    if (typeof value === "boolean") return value ? (bangla ? "হ্যাঁ" : "Yes") : (bangla ? "না" : "No");
+    return String(value ?? "");
+  }
+
   const statusLabel = (value: string) => {
     if (!bn) return value.replaceAll("_", " ");
     const map: Record<string, string> = {
@@ -174,19 +234,24 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
     return map[value] ?? value;
   };
 
-  const queueTitle = queue === "adr"
-    ? (bn ? "ADR অনুরোধ" : "ADR requests")
+  const queueTitle = queue === "online_mediation"
+    ? (bn ? "অনলাইন মধ্যস্থতার আবেদন" : "Online mediation applications")
+    : queue === "adr"
+      ? (bn ? "ADR অনুরোধ" : "ADR requests")
     : queue === "mediation_applications"
       ? (bn ? "মধ্যস্থতার আবেদন" : "Mediation applications")
       : queue === "enquiries"
         ? (bn ? "সাধারণ যোগাযোগ" : "General enquiries")
         : (bn ? "ফি কোটেশন" : "Fee quotations");
 
-  const queueDescription = queue === "mediation_applications"
-    ? (bn ? "আবেদনকারীদের পূরণ করা PDF পর্যালোচনা ও পরিচালনা করুন।" : "Review completed application PDFs submitted by applicants.")
-    : (bn ? "প্রাথমিক অনুরোধ, সাধারণ enquiry ও fee quote পরিচালনা করুন।" : "Review and manage ADR requests, general enquiries and fee quotations.");
+  const queueDescription = queue === "online_mediation"
+    ? (bn ? "ওয়েবসাইটে সরাসরি জমা দেওয়া পূর্ণাঙ্গ মধ্যস্থতার আবেদন পর্যালোচনা করুন।" : "Review complete mediation requests submitted through the website.")
+    : queue === "mediation_applications"
+      ? (bn ? "আবেদনকারীদের পূরণ করা PDF পর্যালোচনা ও পরিচালনা করুন।" : "Review completed application PDFs submitted by applicants.")
+      : (bn ? "প্রাথমিক অনুরোধ, সাধারণ enquiry ও fee quote পরিচালনা করুন।" : "Review and manage ADR requests, general enquiries and fee quotations.");
 
   const isMediationApplications = queue === "mediation_applications";
+  const isOnlineMediation = queue === "online_mediation";
 
   return <div className="admin-intake">
     <div className="dashboard-top">
@@ -195,9 +260,11 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
     </div>
 
     <div className="admin-queue-tabs" role="tablist" aria-label={bn ? "ইনটেক তালিকা" : "Intake queues"}>
-      {(["mediation_applications", "adr", "enquiries", "fee_quotes"] as Queue[]).map((item) => <button key={item} type="button" role="tab" aria-selected={queue === item} className={queue === item ? "active" : ""} onClick={() => changeQueue(item)}>
-        {item === "mediation_applications"
-          ? (bn ? "মধ্যস্থতার আবেদন" : "Mediation applications")
+      {(["online_mediation", "mediation_applications", "adr", "enquiries", "fee_quotes"] as Queue[]).map((item) => <button key={item} type="button" role="tab" aria-selected={queue === item} className={queue === item ? "active" : ""} onClick={() => changeQueue(item)}>
+        {item === "online_mediation"
+          ? (bn ? "অনলাইন আবেদন" : "Online applications")
+          : item === "mediation_applications"
+            ? (bn ? "PDF আবেদন" : "PDF applications")
           : item === "adr"
             ? (bn ? "ADR অনুরোধ" : "ADR requests")
             : item === "enquiries"
@@ -233,19 +300,20 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
               ? (bn ? "একাধিক পক্ষ" : "Multi party")
               : (bn ? "এক পক্ষ" : "One party");
             const person = isMediationApplications ? applicationType : (item.applicant_name ?? item.name ?? "—");
-            const subject = queue === "adr"
+            const subject = queue === "adr" || isOnlineMediation
               ? item.dispute_category?.replaceAll("_", " ")
               : queue === "enquiries"
                 ? (item.subject || "General enquiry")
                 : item.dispute_type?.replaceAll("_", " ");
-            const detail = queue === "adr"
+            const detail = queue === "adr" || isOnlineMediation
               ? item.summary
               : queue === "enquiries"
                 ? item.message
                 : item.details;
-            const claim = queue === "adr" ? item.claim_amount_band : item.claim_amount_range;
+            const claim = queue === "adr" || isOnlineMediation ? item.claim_amount_band : item.claim_amount_range;
 
-            return <tr key={item.id}>
+            return <Fragment key={item.id}>
+              <tr>
               <td><strong>{item.reference}</strong><small>{isMediationApplications ? (bn ? "PDF আবেদন" : "PDF application") : item.organisation ?? person}</small></td>
               <td>
                 {person}
@@ -257,7 +325,8 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
                 {isMediationApplications
                   ? <a href={"/api/v1/admin/intake/mediation-applications/" + item.id + "/download"}>{bn ? "PDF ডাউনলোড করুন" : "Download PDF"}</a>
                   : (subject ?? "—")}
-                <small>{isMediationApplications ? item.original_filename : queue === "adr" ? (item.counterparty_name ?? "—") : item.organisation ?? "—"}</small>
+                <small>{isMediationApplications ? item.original_filename : queue === "adr" || isOnlineMediation ? (item.counterparty_name ?? "—") : item.organisation ?? "—"}</small>
+                {isOnlineMediation && <button type="button" className="button button-outline button-small" onClick={() => void toggleOnlineDetails(item.id)} disabled={detailBusyId === item.id}>{detailBusyId === item.id ? (bn ? "লোড হচ্ছে…" : "Loading…") : expandedId === item.id ? (bn ? "বিস্তারিত বন্ধ করুন" : "Hide details") : (bn ? "সম্পূর্ণ আবেদন দেখুন" : "View full application")}</button>}
               </td>
               <td>
                 {isMediationApplications
@@ -268,7 +337,26 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
               </td>
               <td>{new Date(item.created_at).toLocaleDateString(locale === "bn" ? "bn-BD" : "en-GB")}</td>
               <td><span className="status-pill">{statusLabel(item.status)}</span><select aria-label={"Update status for " + item.reference} value={item.status} disabled={busyId === item.id} onChange={(event) => void updateStatus(item.id, event.target.value)}>{statusOptions[queue].map((value) => <option value={value} key={value}>{statusLabel(value)}</option>)}</select></td>
-            </tr>;
+              </tr>
+              {isOnlineMediation && expandedId === item.id && <tr><td colSpan={6}>
+                <div style={{ padding: "18px", background: "#f7f5ef", border: "1px solid #d9d8d0" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: "12px", flexWrap: "wrap", marginBottom: "14px" }}>
+                    <strong>{bn ? "সম্পূর্ণ অনলাইন আবেদন" : "Full online application"} · {item.reference}</strong>
+                    <span>{bn ? "পক্ষের সংখ্যা: " : "Parties: "}{item.party_count ?? "—"} · {String(item.language ?? "en").toUpperCase()}</span>
+                  </div>
+                  {onlineDetails[item.id]?.application_data?.answers ? (
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))", gap: "12px" }}>
+                      {Object.entries(onlineDetails[item.id].application_data.answers as Record<string, unknown>)
+                        .filter(([key, value]) => key !== "website" && value !== "" && value !== null && value !== undefined && value !== false && (!Array.isArray(value) || value.length > 0))
+                        .map(([key, value]) => <div key={key} style={{ padding: "10px 12px", background: "#fff", border: "1px solid #e0ddd4", minWidth: 0 }}>
+                          <strong style={{ display: "block", marginBottom: "4px", fontSize: "13px" }}>{onlineAnswerLabel(key, bn)}</strong>
+                          <span style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: "14px" }}>{onlineAnswerValue(value, bn)}</span>
+                        </div>)}
+                    </div>
+                  ) : <p>{bn ? "বিস্তারিত লোড হচ্ছে…" : "Loading application details…"}</p>}
+                </div>
+              </td></tr>}
+            </Fragment>;
           })}
           {page && page.data.length === 0 && <tr><td colSpan={6}>{bn ? "কোনো রেকর্ড পাওয়া যায়নি।" : "No records found."}</td></tr>}
           {!page && !error && <tr><td colSpan={6}>{bn ? "রেকর্ড লোড হচ্ছে…" : "Loading records…"}</td></tr>}
