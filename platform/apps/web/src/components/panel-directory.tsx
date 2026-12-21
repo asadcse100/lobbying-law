@@ -116,9 +116,6 @@ export default function PanelDirectory({ locale }: { locale: Locale }) {
     viewProfile: bn ? "প্রোফাইল দেখুন" : "View profile",
     hideProfile: bn ? "প্রোফাইল বন্ধ করুন" : "Hide profile",
     linkedin: bn ? "LinkedIn প্রোফাইল" : "LinkedIn profile",
-    reviewed: bn ? "যোগ্যতা ও অভিজ্ঞতা" : "Qualifications & experience",
-    impartiality: bn ? "নিরপেক্ষতা" : "Impartiality",
-    conflicts: bn ? "স্বার্থের সংঘাত যাচাই" : "Conflict review",
     appointmentTitle: bn ? "নিয়োগ ও অংশগ্রহণ" : "Appointment and participation",
     appointmentText: bn
       ? "ওয়েবসাইটে প্রোফাইল প্রকাশিত হওয়া কোনো নির্দিষ্ট বিরোধে Mediator হিসেবে নিয়োগের নিশ্চয়তা নয়। প্রতিটি নিয়োগ সংশ্লিষ্ট যোগ্যতা, স্বার্থের সংঘাত, প্রাপ্যতা, প্রযোজ্য বিধিমালা এবং পক্ষসমূহের প্রয়োজনীয় সম্মতির ভিত্তিতে বিবেচিত হবে।"
@@ -143,7 +140,7 @@ export default function PanelDirectory({ locale }: { locale: Locale }) {
       {!loading && !error && members.length > 0 && (
         <div className="panel-directory-controls">
           <label className="panel-directory-search">
-            <span className="sr-only">{labels.search}</span>
+            <span className="panel-directory-sr-only">{labels.search}</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
             <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={labels.search} />
             {search && <button type="button" onClick={() => setSearch("")} aria-label={bn ? "অনুসন্ধান মুছুন" : "Clear search"}>×</button>}
