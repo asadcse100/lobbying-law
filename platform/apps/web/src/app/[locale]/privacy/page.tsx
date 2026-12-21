@@ -6,7 +6,7 @@ export function generateStaticParams() { return locales.map((locale) => ({ local
 
 export default async function PrivacyPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params; if (!isLocale(locale)) notFound(); const bn = locale === "bn";
-  return <ManagedLegalPage locale={locale} type="privacy_policy" fallback={<div className="inner-page">
+  return <ManagedLegalPage locale={locale} type="privacy_policy" fallback={<div className="inner-page legal-notice-page">
     <section className="inner-hero"><span className="section-index">LEGAL / PRIVACY</span><h1>{bn ? "গোপনীয়তা নোটিশ" : "Privacy notice"}</h1><p>{bn ? "এই পৃষ্ঠাটি প্রকাশের আগে কোম্পানির অনুমোদিত privacy policy ও প্রযোজ্য আইনগত পর্যালোচনা প্রয়োজন।" : "This page is a review draft and requires approval of the company's privacy policy and legal review before publication as a final notice."}</p></section>
     <section className="section-block legal-draft">
       <div className="draft-label">{bn ? "পর্যালোচনাধীন খসড়া" : "DRAFT — REQUIRES APPROVAL"}</div>
