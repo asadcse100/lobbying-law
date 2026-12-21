@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\V1\Portal\PartnerPortalController;
 use App\Http\Controllers\Api\V1\Portal\ClientDocumentController;
 use App\Http\Controllers\Api\V1\PublicApi\StoreAdrRequestController;
 use App\Http\Controllers\Api\V1\PublicApi\StoreMediationApplicationSubmissionController;
+use App\Http\Controllers\Api\V1\PublicApi\StoreOnlineMediationApplicationController;
 use App\Http\Controllers\Api\V1\PublicApi\StoreEnquiryController;
 use App\Http\Controllers\Api\V1\PublicApi\StoreFeeQuoteRequestController;
 use App\Http\Controllers\Api\V1\PublicApi\PublicContentController;
@@ -34,6 +35,7 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/fee-quote-requests', StoreFeeQuoteRequestController::class);
         Route::post('/adr-requests', StoreAdrRequestController::class);
         Route::post('/mediation-applications', StoreMediationApplicationSubmissionController::class)->middleware('throttle:5,1');
+        Route::post('/online-mediation-applications', StoreOnlineMediationApplicationController::class)->middleware('throttle:5,1');
         Route::post('/professional-applications', StoreProfessionalApplicationController::class);
         Route::post('/payments/checkout', [PublicPaymentController::class, 'checkout']);
     });
@@ -104,6 +106,9 @@ Route::prefix('v1')->group(function (): void {
 
             Route::prefix('intake')->middleware('permission:intake.view')->group(function (): void {
                 Route::get('/adr-requests', [AdminIntakeController::class, 'adrRequests']);
+                Route::get('/online-mediation-applications', [AdminIntakeController::class, 'onlineMediationApplications']);
+                Route::get('/online-mediation-applications/{id}', [AdminIntakeController::class, 'showOnlineMediationApplication'])->whereNumber('id');
+                Route::patch('/online-mediation-applications/{id}/status', [AdminIntakeController::class, 'updateOnlineMediationApplicationStatus'])->whereNumber('id')->middleware('permission:intake.manage');
                 Route::get('/mediation-applications', [AdminIntakeController::class, 'mediationApplications']);
                 Route::get('/mediation-applications/{id}/download', [AdminIntakeController::class, 'downloadMediationApplication'])->whereNumber('id');
                 Route::patch('/mediation-applications/{id}/status', [AdminIntakeController::class, 'updateMediationApplicationStatus'])->whereNumber('id')->middleware('permission:intake.manage');
