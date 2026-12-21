@@ -36,7 +36,7 @@ class StoreMediationApplicationSubmissionController extends Controller
         $contents = file_get_contents($file->getPathname());
         $path = 'mediation-application-submissions/'.Str::uuid().'.pdf';
 
-        if ($contents === false || ! Storage::disk('local')->put($path, $contents)) {
+        if ($contents === false || ! Storage::disk(config('adr.document_disk', 'local'))->put($path, $contents, ['visibility' => 'private'])) {
             return response()->json([
                 'message' => 'The secure document store is unavailable. No application was submitted.',
             ], 503);
@@ -60,7 +60,7 @@ class StoreMediationApplicationSubmissionController extends Controller
                 ]);
             });
         } catch (Throwable $error) {
-            Storage::disk('local')->delete($path);
+            Storage::disk(config('adr.document_disk', 'local'))->delete($path);
             throw $error;
         }
 
