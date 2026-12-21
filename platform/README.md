@@ -11,7 +11,7 @@ The current public Vite website remains at the repository root. The Next.js + La
 - Edge: Cloudflare DNS, CDN, WAF and TLS; application/data services run privately.
 
 ## Local setup
-See [DEPLOYMENT.md](DEPLOYMENT.md) for the exact Windows PowerShell commands and release gates.
+See [DEPLOYMENT.md](DEPLOYMENT.md) for Windows PowerShell setup, and [STAGING-UAT.md](STAGING-UAT.md) for live staging, document security, SMTP, backup/restore and independent review acceptance.
 
 The API project is in `apps/api/`; the Next.js app is in `apps/web/`. The private AI service is independent and must not be exposed publicly.
 
