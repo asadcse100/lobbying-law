@@ -53,7 +53,10 @@ class StoreOnlineMediationApplicationController extends Controller
             'p0_phone' => ['required', 'string', 'min:7', 'max:40', 'regex:/^[0-9০-৯+().\\s-]+$/u'],
             'p0_email' => ['nullable', 'email:rfc', 'max:190'],
             'kind' => ['required', 'string', Rule::in(['bizbank', 'personbank', 'b2b', 'p2p', 'b2g', 'other'])],
-            'nature' => ['required', 'string', 'min:10', 'max:3000'],
+            'nature' => ['required', 'string', 'max:3000'],
+            'amount' => ['nullable', 'string', 'max:120'],
+            'loantype' => ['nullable', 'string', Rule::in(['term', 'working', 'trade', 'workorder', 'home', 'personal', 'other'])],
+            'cur' => ['nullable', 'string', Rule::in(['BDT', 'USD', 'other'])],
             'proc' => ['required', 'array', 'min:1', 'max:11'],
             'agree' => ['required', 'string', Rule::in(['yes', 'self', 'llca'])],
             'mediator' => ['required', 'string', Rule::in(['agreed', 'open', 'appoint'])],
@@ -78,7 +81,7 @@ class StoreOnlineMediationApplicationController extends Controller
             $rules[$typeKey] = ['required', 'string', Rule::in(['person', 'business', 'bank', 'government', 'other'])];
             $rules[$nameKey] = ['required', 'string', 'min:2', 'max:190'];
             $rules['p'.$index.'_email'] = ['nullable', 'email:rfc', 'max:190'];
-            $rules['p'.$index.'_phone'] = ['nullable', 'string', 'max:40'];
+            $rules['p'.$index.'_phone'] = ['nullable', 'string', 'max:40', 'regex:/^[0-9০-৯+().\\s-]+$/u'];
         }
 
         $rules['proc.*'] = ['required', 'string', Rule::in([
@@ -88,6 +91,12 @@ class StoreOnlineMediationApplicationController extends Controller
         $rules['want.*'] = ['sometimes', 'string', Rule::in(['resched', 'exit', 'interest', 'security'])];
 
         Validator::make($answers, $rules)->validate();
+
+        if (preg_match_all('/[0-9০-৯]/u', $answers['p0_phone']) < 7) {
+            throw ValidationException::withMessages([
+                'answers.p0_phone' => ['Enter a phone number with at least 7 digits.'],
+            ]);
+        }
 
         if ($partyCount < 2 || $partyCount > 6) {
             throw ValidationException::withMessages([
