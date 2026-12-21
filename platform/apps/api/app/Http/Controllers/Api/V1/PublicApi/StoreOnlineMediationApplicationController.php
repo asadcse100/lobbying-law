@@ -84,6 +84,7 @@ class StoreOnlineMediationApplicationController extends Controller
             $rules['p'.$index.'_phone'] = ['nullable', 'string', 'max:40', 'regex:/^[0-9০-৯+().\\s-]+$/u'];
         }
 
+        $rules['want'] = ['nullable', 'array', 'max:4'];
         $rules['proc.*'] = ['required', 'string', Rule::in([
             'none', 'notice', 'artha', 'exec', 'auction', 'cheque',
             'appeal', 'court', 'abroad', 'arb', 'arbabroad',
@@ -92,10 +93,14 @@ class StoreOnlineMediationApplicationController extends Controller
 
         Validator::make($answers, $rules)->validate();
 
-        if (preg_match_all('/[0-9০-৯]/u', $answers['p0_phone']) < 7) {
-            throw ValidationException::withMessages([
-                'answers.p0_phone' => ['Enter a phone number with at least 7 digits.'],
-            ]);
+        for ($index = 0; $index < $partyCount; $index++) {
+            $phone = $answers['p'.$index.'_phone'] ?? null;
+
+            if (filled($phone) && preg_match_all('/[0-9০-৯]/u', $phone) < 7) {
+                throw ValidationException::withMessages([
+                    'answers.p'.$index.'_phone' => ['Enter a phone number with at least 7 digits.'],
+                ]);
+            }
         }
 
         if ($partyCount < 2 || $partyCount > 6) {
