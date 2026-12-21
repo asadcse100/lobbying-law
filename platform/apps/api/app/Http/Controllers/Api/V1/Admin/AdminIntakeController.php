@@ -115,9 +115,20 @@ class AdminIntakeController extends Controller
         return response()->json(['data' => $query->latest()->paginate(25)->withQueryString()]);
     }
 
-    public function showOnlineMediationApplication(int $id): JsonResponse
+    public function showOnlineMediationApplication(Request $request, int $id): JsonResponse
     {
         $application = OnlineMediationApplication::query()->findOrFail($id);
+
+        AdminAuditLog::query()->create([
+            'user_id' => $request->user()->id,
+            'action' => 'online_mediation_application.viewed',
+            'subject_type' => OnlineMediationApplication::class,
+            'subject_id' => $application->id,
+            'after_payload' => ['reference' => $application->reference],
+            'ip_address' => $request->ip(),
+            'user_agent' => substr((string) $request->userAgent(), 0, 500),
+            'created_at' => now(),
+        ]);
 
         return response()->json([
             'data' => [
