@@ -79,6 +79,11 @@ jobs:
         run: composer install --no-interaction --prefer-dist
       - name: Prepare Laravel environment file for CI
         run: touch .env
+      - name: Validate backup scripts and local Compose configuration
+        run: |
+          bash -n ../../ops/backup/backup-staging.sh
+          bash -n ../../ops/backup/restore-staging.sh
+          docker compose -f ../../docker-compose.yml config --quiet
       - name: Verify migrations against MySQL 8.4
         env:
           APP_ENV: testing
