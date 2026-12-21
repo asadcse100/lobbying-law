@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Locale } from "@/lib/locale";
 
-type LoginAudience = "staff" | "client" | "mediator" | "partner";
+type LoginAudience = "staff" | "client" | "mediator" | "partner" | "account";
 
 export default function AdminAuthShell({
   locale,
@@ -22,6 +22,7 @@ export default function AdminAuthShell({
     client: "/client/login",
     mediator: "/mediator/login",
     partner: "/partner/login",
+    account: "/admin/mfa",
   };
   const content = {
     staff: {
@@ -47,6 +48,14 @@ export default function AdminAuthShell({
       intro: bn ? "নিয়োগ, স্বার্থের সংঘাত ঘোষণা, শুনানি ও অনুমোদিত কেস-তথ্যে নিয়ন্ত্রিত প্রবেশ।" : "Controlled access to appointments, conflict declarations, hearings and authorised case information.",
       benefits: [bn ? "কেসভিত্তিক নিয়োগ" : "Case-specific appointments", bn ? "স্বার্থের সংঘাত যাচাই" : "Conflict-of-interest screening", bn ? "সীমিত ও নিরাপদ তথ্যপ্রবেশ" : "Restricted information access"],
       footer: bn ? "শুধুমাত্র যাচাইকৃত ও নিযুক্ত মধ্যস্থতাকারীদের জন্য" : "For verified and appointed mediators only",
+    },
+    account: {
+      brand: "LLCA · ACCOUNT SECURITY",
+      kicker: "LLCA / ACCOUNT VERIFICATION",
+      heading: bn ? "আপনার অ্যাকাউন্ট সুরক্ষিত করুন।" : "Secure your account before continuing.",
+      intro: bn ? "সংবেদনশীল কেস ও প্রশাসনিক তথ্যে প্রবেশের আগে authenticator-ভিত্তিক দুই-ধাপ যাচাই সম্পন্ন করুন।" : "Complete authenticator-based two-factor verification before accessing protected case or administration services.",
+      benefits: [bn ? "Authenticator যাচাই" : "Authenticator verification", bn ? "নিরাপদ recovery code" : "Secure recovery codes", bn ? "অ্যাকাউন্টভিত্তিক প্রবেশাধিকার" : "Account-specific access"],
+      footer: bn ? "অ্যাকাউন্টের নিরাপত্তা যাচাই সম্পন্ন না হওয়া পর্যন্ত সুরক্ষিত সেবা ব্যবহার করা যাবে না" : "Protected services remain unavailable until account security verification is complete",
     },
     partner: {
       brand: "LLCA · PARTNER PORTAL",
