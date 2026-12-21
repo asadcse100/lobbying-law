@@ -39,7 +39,7 @@ class AdminMediationApplicationDocumentController extends Controller
         ]);
     }
 
-    public function store(Request $request, string $slot): JsonResponse
+    public function store(Request $request, string $slot, ClamAvDocumentScanner $scanner): JsonResponse
     {
         $this->authorizeSettings($request);
         abort_unless(array_key_exists($slot, self::SLOTS), 404, 'Unknown mediation document slot.');
@@ -63,11 +63,21 @@ class AdminMediationApplicationDocumentController extends Controller
         }
 
         $newPath = null;
+        $diskName = config('adr.document_disk', 'local');
         if ($file) {
+            $scan = $scanner->scan($file->getRealPath());
+            if ($scan !== 'clean') {
+                return response()->json([
+                    'message' => $scan === 'infected'
+                        ? 'The PDF was rejected by the malware scanner.'
+                        : 'Malware scanning is unavailable. The PDF was not stored.',
+                ], $scan === 'infected' ? 422 : 503);
+            }
+
             $newPath = $file->storeAs(
                 'mediation-application-documents/'.$slot,
                 Str::uuid().'.pdf',
-                'local'
+                $diskName
             );
 
             if (! $newPath) {
@@ -131,13 +141,13 @@ class AdminMediationApplicationDocumentController extends Controller
             });
         } catch (Throwable $error) {
             if ($newPath) {
-                Storage::disk('local')->delete($newPath);
+                Storage::disk(config('adr.document_disk', 'local'))->delete($newPath);
             }
             throw $error;
         }
 
         if ($newPath && $oldPath && $oldPath !== $newPath) {
-            Storage::disk('local')->delete($oldPath);
+            Storage::disk(config('adr.document_disk', 'local'))->delete($oldPath);
         }
 
         return response()->json([
@@ -175,7 +185,7 @@ class AdminMediationApplicationDocumentController extends Controller
             $document->delete();
         });
 
-        Storage::disk('local')->delete($storagePath);
+        Storage::disk(config('adr.document_disk', 'local'))->delete($storagePath);
 
         return response()->json(['message' => 'Mediation application document removed.']);
     }
