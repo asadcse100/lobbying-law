@@ -89,9 +89,16 @@ Use UUIDs or non-sequential public references for case-facing identifiers. Never
 - Per-case ACLs, versioning and download audit.
 - Separate mediator-confidential notes from administrative case records.
 - Encrypted backups, restore drills and incident response.
-- No borrower/case documents in public AI APIs. Hybrid AI uses private processing by default; external providers receive only approved, minimised/redacted data after compliance review and required consent.
+- No borrower/case documents in public AI APIs. Hybrid AI uses private processing by default; external providers receive only approved, minimised/redacted data after compliance review and required consent. The public Mediation Assistant is limited to published CMS material and must not accept personal or case-specific information.
 - AI may assist with approved extraction, translation, redaction suggestions and search. It must not decide eligibility, autonomously appoint mediators, give final legal determinations, negotiate, decide settlements or close cases.
 - Limited automation: acknowledgements, reminders, completeness checks, malware scanning, scheduling assistance and approved reports. Humans control case acceptance, consent, appointments and outcome recording.
+
+## AI assistant scope
+- The first public AI feature is a bilingual Mediation Information Assistant for general website questions.
+- Laravel selects only published FAQ, resource, publication and announcement entries; the AI runtime cannot query cases, client records, private documents or portal data.
+- The private FastAPI service supports an OpenAI-compatible endpoint so an approved cloud model or private vLLM endpoint can be configured without changing the Laravel or Next.js application.
+- The public assistant is disabled by default, does not persist conversations, and must not accept personal or case-specific information.
+- Later intake, case-management and mediator assistants require separate role-scoped access, private processing, audit records and human approvals before implementation.
 
 ## Technical architecture
 - Next.js 16 App Router + TypeScript.

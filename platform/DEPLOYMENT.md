@@ -16,7 +16,7 @@ From `platform/`:
 
 ```powershell
 Copy-Item .env.example .env
-docker compose up -d mysql redis clamav
+docker compose up -d mysql redis clamav ai-service
 Copy-Item apps/api/.env.example apps/api/.env
 ```
 
@@ -69,20 +69,31 @@ pnpm run dev
 
 Set `VITE_API_BASE_URL` to the Laravel API origin for the target environment. The Laravel `CORS_ALLOWED_ORIGINS` value must contain the exact root website origin; do not use a wildcard when credentials or protected routes are involved.
 
-## Private AI research service
+## Private AI service and Public Mediation Assistant
 
-Use Python 3.12 and install the isolated service:
+The FastAPI AI service is built and started with Docker Compose from `platform/`:
+
+```powershell
+docker compose up -d --build ai-service
+docker compose ps ai-service
+Invoke-RestMethod http://127.0.0.1:8100/health
+```
+
+Configure the exact same long random `AI_INTERNAL_SERVICE_TOKEN` in `platform/.env` and `AI_INTERNAL_SERVICE_TOKEN` in `platform/apps/api/.env`. The compose service maps that value to `INTERNAL_SERVICE_TOKEN` inside FastAPI. For a Laravel process running on the host, keep `AI_SERVICE_URL=http://127.0.0.1:8100`. If Laravel is containerised on the same Compose network, use `http://ai-service:8100`.
+
+The public assistant is disabled by default. After legal/compliance approval, set `AI_PUBLIC_ASSISTANT_ENABLED=true` in `platform/.env`, configure `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL`, then recreate the container. Cloud example: `https://api.openai.com/v1`. Private vLLM on the Windows host can be reached from the container using `http://host.docker.internal:8001/v1`. Credentials must remain server-side; never add them to Next.js public variables.
+
+The public assistant uses only published FAQ, resource, publication and announcement entries selected by Laravel. It does not access case data, client documents or portal records, and the assistant feature does not persist chat history. Do not enter personal or case-specific information. The existing policy-monitor endpoint continues to use only supplied public-source excerpts. Keep port `8100` bound to loopback/private networking; do not publish it to the internet.
+
+Run Python tests locally when changing the service:
 
 ```powershell
 cd apps/ai-service
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
-Copy-Item .env.example .env
 pytest
 ```
-
-Set `INTERNAL_SERVICE_TOKEN`, `OPENAI_API_KEY`, `OPENAI_MODEL` and `ALLOWED_PUBLIC_SOURCE_DOMAINS` through a local untracked environment file or approved secret manager. Keep port `8100` on a private network; do not publish it. Only public-source excerpts may be submitted to this service.
 
 ## Staging deployment
 1. Create isolated staging application services and a separate empty database.

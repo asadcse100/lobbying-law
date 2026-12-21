@@ -4,6 +4,12 @@ return [
 
     'web_app_url' => env('WEB_APP_URL', 'http://127.0.0.1:3000'),
 
+    'ai' => [
+        'url' => env('AI_SERVICE_URL', 'http://127.0.0.1:8100'),
+        'internal_token' => env('AI_INTERNAL_SERVICE_TOKEN', ''),
+        'timeout' => (int) env('AI_SERVICE_TIMEOUT', 35),
+    ],
+
     'communications' => [
         'max_recipients' => (int) env('COMMUNICATIONS_MAX_RECIPIENTS', 250),
     ],

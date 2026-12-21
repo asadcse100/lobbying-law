@@ -22,6 +22,17 @@ Privileged legal communications, legal strategy, sensitive personal information,
 - If classification is uncertain, treat the content as Restricted and stop external processing pending Compliance Officer review.
 - Redaction must happen before content leaves the private boundary; do not rely on a model to self-redact after receiving the original material.
 
+
+
+## Public Mediation Assistant
+- The public assistant is limited to general mediation information from published FAQ, resource, publication and announcement CMS entries selected by Laravel.
+- It is not connected to case, client, bank, borrower, mediator-workspace or private-document data.
+- It must not provide case-specific legal advice, settlement recommendations, legal conclusions or predictions, or make operational decisions.
+- Visitors are warned not to enter names, contact details, loan/account numbers, case references, confidential dispute facts or documents.
+- Laravel rejects common email, telephone, long-number, identity-document and case-reference patterns before the request reaches the AI provider. This is a best-effort filter, not a guarantee; the public assistant must not be promoted as a secure channel for submitting case information.
+- Messages and conversation history are not written to the application database by this feature. Operational logs must not contain raw prompts, excerpts, credentials or provider payloads.
+- The feature remains disabled until the approved provider, privacy notice, published knowledge material and legal/compliance release gate are confirmed.
+
 ## Agent permissions
 - Default: read-only, allowlisted sources and tools.
 - Public-source monitor: GET/read access only to approved public domains; no login credentials or government portal submission.

@@ -1,69 +1,50 @@
-# Private AI Service — Phase 1
+# Private AI Service — Public Mediation Assistant and Policy Drafting
 
-Python/FastAPI service for read-only public-source policy research drafts. It is not a public chatbot and has no client-file access.
+Python/FastAPI is a private internal service. Laravel remains the source of truth for user permissions, public content publication, workflow state and audit records.
 
-## Requirements
+## Included endpoints
 
-- Python 3.12
-- An approved internal service token
-- An OpenAI API key and approved model name for cloud-public-source drafting
+- `GET /health`: non-sensitive health status.
+- `POST /internal/v1/policy-monitor/draft`: existing public-source policy research draft. This endpoint remains unchanged.
+- `POST /internal/v1/public/mediation-assistant`: general public mediation information assistant. Requires the Laravel-to-AI bearer token.
+
+The assistant accepts only a short visitor question, a bounded conversation history and up to eight public knowledge excerpts selected by Laravel from published CMS entries. It does not query case tables, client documents, private portal records, or external URLs. Conversation messages are not persisted by this service.
 
 ## Local setup
 
-~~~bash
-python -m venv .venv
-~~~
+Requirements: Python 3.12 and an approved internal service token.
 
 Windows PowerShell:
 
-~~~powershell
-.\\.venv\\Scripts\\Activate.ps1
-~~~
-
-Linux/macOS:
-
-~~~bash
-source .venv/bin/activate
-~~~
-
-Install:
-
-~~~bash
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
-~~~
+```
 
-Set environment variables using the local environment file or approved secret manager:
+Set environment variables from this directory's `.env.example` or an approved secret manager:
 
-- INTERNAL_SERVICE_TOKEN: long random secret shared only with the authenticated Laravel/n8n service.
-- OPENAI_API_KEY: server-side secret; never place it in the public website.
-- OPENAI_MODEL: explicitly approved model deployment/name.
-- ALLOWED_PUBLIC_SOURCE_DOMAINS: comma-separated official public domains.
+- `INTERNAL_SERVICE_TOKEN`: long random secret shared only with Laravel.
+- `PUBLIC_ASSISTANT_ENABLED=true`: only after the business/compliance approval gate.
+- `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`: OpenAI-compatible provider settings.
+- `OPENAI_API_KEY`, `OPENAI_MODEL`: existing public-source policy drafting configuration.
 
-Start locally:
+Cloud provider keys remain server-side. For a private vLLM endpoint, configure its private base URL and network boundary. Never expose port 8100 to the public internet.
 
-~~~bash
+Start and test:
+
+```powershell
 uvicorn app.main:app --host 127.0.0.1 --port 8100
-~~~
-
-Run tests:
-
-~~~bash
 pytest
-~~~
+```
 
-## Endpoint
+## Data and safety boundary
 
-- GET /health — non-sensitive health status.
-- POST /internal/v1/policy-monitor/draft — authenticated internal drafting endpoint.
-
-The endpoint accepts only title, publisher, publication/retrieval dates, exact HTTPS source URL and a public-source excerpt. It does not fetch URLs. Source collection must happen in a separate allowlisted read-only collector. The endpoint checks the hostname against ALLOWED_PUBLIC_SOURCE_DOMAINS.
-
-## Security boundary
-
-- Keep this service on a private network; never expose port 8100 publicly.
-- Use a high-entropy internal token from a secret manager.
-- Do not send client names, client matters, legal strategies, privileged messages, financial data or uploaded client documents.
-- No tools are registered with the Agent; it cannot browse, message, publish, submit tenders or perform any external side effect.
-- Generated output is a draft with sources and mandatory human-review warnings.
-- The Laravel application remains the source of truth for user permissions, task state, approvals and audit events.
-- Keep provider traces and application logs free of raw personal/sensitive information.
+- The public assistant uses only published FAQ, resource, publication and announcement entries supplied by Laravel.
+- Laravel blocks common personal identifiers and case-specific reference patterns before forwarding a visitor message.
+- Do not enter personal, confidential, financial, privileged or case-specific information into the public assistant.
+- No file upload, case lookup, account lookup, public browsing, email, messaging, publishing or other external side effect is registered.
+- The assistant provides general information, not legal advice or a determination about a person's matter.
+- Fees, deadlines, eligibility and legal consequences must not be invented; unknown items are referred to LLCA staff.
+- The AI service does not persist conversations. Avoid logging prompts, excerpts, provider payloads or credentials.
+- The existing policy-monitor endpoint continues to accept supplied public-source excerpts only and still requires human review.

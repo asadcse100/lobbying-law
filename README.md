@@ -33,8 +33,8 @@ A separate Laravel API + Next.js + MySQL platform is being developed without rep
 - Local setup: [platform/README.md](platform/README.md)
 - Laravel API setup and public endpoints: [platform/apps/api/README.md](platform/apps/api/README.md)
 
-The staging branch is the active integration branch. The root Vite website remains the current public site; the ADR API, Next.js platform and private public-source AI drafting service are separate runtime components. Do not change production until staging, security and business acceptance tests are complete.
+The staging branch is the active integration branch. The root Vite website remains the current public site; the ADR API, Next.js platform and private FastAPI AI service are separate runtime components. The AI service retains public-source policy drafting and adds a bilingual public Mediation Information Assistant that reads only published CMS content; it has no case-document access and is disabled until approved. Do not change production until staging, security and business acceptance tests are complete.
 
 
 ## Private AI Research Service
-The isolated `apps/ai-service` service drafts bilingual internal research briefs from supplied, allowlisted public-source excerpts. It is private-network only and cannot browse, publish, send messages or process case documents. Human review is mandatory.
+The isolated `apps/ai-service` service supports bilingual internal policy-research drafts from supplied, allowlisted public-source excerpts and a public Mediation Information Assistant grounded in published CMS entries. It is private-network only and cannot browse, publish, send messages, look up cases or process case documents. Human review is mandatory; the public assistant remains disabled by default.

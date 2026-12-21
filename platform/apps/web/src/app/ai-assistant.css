@@ -1,0 +1,35 @@
+.mediation-ai-widget{position:fixed;right:26px;bottom:24px;z-index:70;font-family:var(--sans,Arial,sans-serif);color:#1d2e39}
+.mediation-ai-launcher{display:flex;align-items:center;gap:11px;min-height:54px;padding:0 19px 0 13px;border:1px solid #b38a4c;border-radius:999px;background:#152b3b;color:#fff;box-shadow:0 12px 34px rgba(14,34,48,.22);font:700 14px/1.2 var(--sans,Arial,sans-serif);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+.mediation-ai-launcher:hover{transform:translateY(-2px);box-shadow:0 16px 38px rgba(14,34,48,.27)}
+.mediation-ai-launcher-icon{display:grid;place-items:center;width:30px;height:30px;border:1px solid rgba(217,196,155,.62);border-radius:50%;color:#e3c58f;font-size:19px}
+.mediation-ai-panel{position:absolute;right:0;bottom:68px;display:flex;flex-direction:column;width:min(410px,calc(100vw - 28px));height:min(610px,calc(100dvh - 115px));overflow:hidden;border:1px solid rgba(21,43,59,.17);border-radius:14px;background:#fbfaf6;box-shadow:0 24px 75px rgba(12,29,42,.28)}
+.mediation-ai-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 17px;background:#152b3b;color:#fff}
+.mediation-ai-brand{display:flex;align-items:center;gap:11px;min-width:0}
+.mediation-ai-mark{display:grid;place-items:center;width:39px;height:39px;border:1px solid rgba(217,196,155,.7);border-radius:50%;color:#e3c58f;font:600 13px var(--serif,Georgia,serif);letter-spacing:.08em}
+.mediation-ai-brand strong,.mediation-ai-brand small{display:block}
+.mediation-ai-brand strong{font:600 16px/1.35 var(--serif,Georgia,serif);color:#fff}
+.mediation-ai-brand small{margin-top:3px;color:#d9c49b;font-size:9px;font-weight:700;letter-spacing:.16em}
+.mediation-ai-close{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(255,255,255,.24);border-radius:50%;background:transparent;color:#fff;font-size:25px;line-height:1;cursor:pointer}
+.mediation-ai-messages{display:flex;flex:1;flex-direction:column;gap:12px;overflow-y:auto;padding:17px 14px 12px;overscroll-behavior:contain}
+.mediation-ai-message{max-width:91%;padding:12px 14px;border:1px solid #e5e0d5;border-radius:10px;background:#fff;color:#40515b}
+.mediation-ai-message p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.75}
+.mediation-ai-message.assistant{align-self:flex-start;border-top-left-radius:3px}
+.mediation-ai-message.user{align-self:flex-end;border-color:#d8c7a9;border-top-right-radius:3px;background:#f1eadc;color:#263b49}
+.mediation-ai-sources{display:grid;gap:5px;margin-top:11px;padding-top:9px;border-top:1px solid #eee8dc}
+.mediation-ai-sources strong{color:#8b6b42;font-size:11px;letter-spacing:.04em}
+.mediation-ai-sources a{width:fit-content;color:#285675;font-size:12px;line-height:1.5;text-decoration:underline;text-underline-offset:2px}
+.mediation-ai-privacy{padding:10px 15px;border-top:1px solid #e8e3d8;background:#f4f0e7;color:#6b655a;font-size:11px;line-height:1.55}
+.mediation-ai-form{display:flex;align-items:flex-end;gap:9px;padding:11px 12px;background:#fff;border-top:1px solid #e9e5dc}
+.mediation-ai-form textarea{flex:1;min-width:0;min-height:44px;max-height:105px;resize:vertical;padding:11px 12px;border:1px solid #d9d8d0;border-radius:7px;background:#fff;color:#213744;font:400 14px/1.5 var(--sans,Arial,sans-serif);outline:none}
+.mediation-ai-form textarea:focus{border-color:#a6814b;box-shadow:0 0 0 3px rgba(179,138,76,.12)}
+.mediation-ai-form button{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border:1px solid #152b3b;border-radius:7px;background:#152b3b;color:#fff;font-size:23px;cursor:pointer}
+.mediation-ai-form button:disabled{opacity:.45;cursor:not-allowed}
+.mediation-ai-footer{padding:7px 13px 9px;background:#fff;color:#899197;text-align:center;font-size:10px;letter-spacing:.025em}
+.mediation-ai-message.typing{display:flex;align-items:center;gap:5px}
+.mediation-ai-message.typing>span{width:6px;height:6px;border-radius:50%;background:#b38a4c;animation:mediation-ai-pulse 1s infinite alternate}
+.mediation-ai-message.typing>span:nth-child(2){animation-delay:.2s}
+.mediation-ai-message.typing>span:nth-child(3){animation-delay:.4s}
+.mediation-ai-message.typing small{margin-left:6px;color:#7b858a;font-size:11px}
+@keyframes mediation-ai-pulse{to{opacity:.25;transform:translateY(-2px)}}
+@media(max-width:560px){.mediation-ai-widget{right:12px;bottom:12px}.mediation-ai-launcher{min-height:49px;padding-right:15px;font-size:13px}.mediation-ai-panel{right:0;bottom:59px;width:calc(100vw - 24px);height:min(590px,calc(100dvh - 90px));border-radius:12px}.mediation-ai-message p{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.mediation-ai-launcher,.mediation-ai-message.typing>span{transition:none;animation:none}}

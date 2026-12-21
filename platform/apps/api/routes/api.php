@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\Admin\AdminUserController;
 use App\Http\Controllers\Api\V1\Admin\AdminSettingsController;
 use App\Http\Controllers\Api\V1\Admin\AdminMediationApplicationDocumentController;
 use App\Http\Controllers\Api\V1\PublicApi\PublicMediationApplicationDocumentController;
+use App\Http\Controllers\Api\V1\PublicApi\PublicMediationAssistantController;
 use App\Http\Controllers\Api\V1\Admin\AdminContentController;
 use App\Http\Controllers\Api\V1\Admin\AdminPartnerController;
 use App\Http\Controllers\Api\V1\Admin\AdminProfessionalApplicationController;
@@ -31,6 +32,7 @@ Route::prefix('v1')->group(function (): void {
     Route::prefix('public')->middleware('throttle:10,1')->group(function (): void {
         Route::get('/content', [PublicContentController::class, 'index']);
         Route::get('/mediation-application-documents', [PublicMediationApplicationDocumentController::class, 'index']);
+        Route::post('/ai/mediation-assistant', PublicMediationAssistantController::class)->middleware('throttle:8,1');
         Route::post('/enquiries', StoreEnquiryController::class);
         Route::post('/fee-quote-requests', StoreFeeQuoteRequestController::class);
         Route::post('/adr-requests', StoreAdrRequestController::class);

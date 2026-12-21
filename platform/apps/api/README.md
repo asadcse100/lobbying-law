@@ -42,6 +42,12 @@ An ADR request is only initial intake. Contact consent is separate from mediatio
 ### General enquiry payload
 The public enquiry endpoint also accepts `country`, `service_category`, `preferred_language` (`en` or `bn`), `privacy_consent` (required and accepted), and `source_path`. The optional `website` honeypot must remain empty and is never stored. The response returns the enquiry reference at both `reference` and `data.reference` for frontend compatibility. The public form is for basic enquiry metadata only; do not submit privileged or confidential documents.
 
+### Public Mediation Assistant
+
+The public endpoint `POST /api/v1/public/ai/mediation-assistant` is rate-limited and uses a server-side Laravel-to-FastAPI bearer token. Laravel sends only published FAQ, resource, publication and announcement entries. It does not pass case tables, portal records or private documents to the public assistant. Common personal identifiers and case-reference patterns are blocked before model processing. Conversation turns are kept in browser memory only; they are not saved to the database by this feature.
+
+The AI service is started through `docker compose up -d ai-service` from `platform/`. Configure the same `AI_INTERNAL_SERVICE_TOKEN` in the API and `INTERNAL_SERVICE_TOKEN` in the AI runtime. The feature is disabled by default; enable it only after legal/compliance approval by setting `AI_PUBLIC_ASSISTANT_ENABLED=true` in the platform Compose environment. Configure `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL` in secret storage. The browser must never receive a model key.
+
 ## Identity, roles and invitations
 
 Fortify handles sign-in, login/MFA throttling, authenticator enrolment and two-factor challenges. Sanctum provides the stateful session used by Next.js.

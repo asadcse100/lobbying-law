@@ -11,6 +11,10 @@ class Settings:
     openai_model: str
     allowed_public_source_domains: tuple[str, ...]
     app_env: str
+    public_assistant_enabled: bool
+    llm_base_url: str
+    llm_api_key: str
+    llm_model: str
 
     @classmethod
     def from_environment(cls) -> "Settings":
@@ -29,6 +33,11 @@ class Settings:
             openai_model=os.getenv("OPENAI_MODEL", ""),
             allowed_public_source_domains=domains,
             app_env=os.getenv("APP_ENV", "local"),
+            public_assistant_enabled=os.getenv("PUBLIC_ASSISTANT_ENABLED", "false").lower()
+            in {"1", "true", "yes", "on"},
+            llm_base_url=os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/"),
+            llm_api_key=os.getenv("LLM_API_KEY") or os.getenv("OPENAI_API_KEY", ""),
+            llm_model=os.getenv("LLM_MODEL") or os.getenv("OPENAI_MODEL", ""),
         )
 
 
