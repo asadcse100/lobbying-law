@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\AiAgentProfile;
+use App\Models\AiProviderProfile;
 use App\Models\ContentEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -11,12 +13,34 @@ class PublicMediationAssistantTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_public_assistant_uses_only_published_public_cms_entries(): void
+    private function enablePublicAssistant(): AiProviderProfile
     {
+        $provider = AiProviderProfile::query()->create([
+            'label' => 'Test Provider',
+            'driver' => 'openai_compatible',
+            'base_url' => 'https://api.openai.com/v1',
+            'model' => 'test-model',
+            'api_key' => 'test-provider-key',
+            'is_enabled' => true,
+            'is_default' => true,
+        ]);
+
+        AiAgentProfile::query()->where('slug', 'public_mediation_assistant')->update([
+            'provider_profile_id' => $provider->id,
+            'is_enabled' => true,
+        ]);
+
         config([
             'services.ai.url' => 'http://127.0.0.1:8100',
             'services.ai.internal_token' => 'test-internal-token',
         ]);
+
+        return $provider;
+    }
+
+    public function test_public_assistant_uses_only_published_public_cms_entries_and_logs_metadata(): void
+    {
+        $this->enablePublicAssistant();
 
         ContentEntry::query()->create([
             'content_type' => 'faq',
@@ -42,6 +66,8 @@ class PublicMediationAssistantTest extends TestCase
         Http::fake([
             'http://127.0.0.1:8100/internal/v1/public/mediation-assistant' => Http::response([
                 'answer' => 'Mediation is voluntary. [S1]',
+                'provider_model' => 'test-model',
+                'usage' => ['prompt_tokens' => 20, 'completion_tokens' => 10, 'total_tokens' => 30],
                 'sources' => [
                     ['id' => 'S1', 'title' => 'Mediation process', 'content_type' => 'faq', 'url' => '/en/faq'],
                 ],
@@ -63,19 +89,23 @@ class PublicMediationAssistantTest extends TestCase
 
             return $request->url() === 'http://127.0.0.1:8100/internal/v1/public/mediation-assistant'
                 && $request->hasHeader('Authorization', 'Bearer test-internal-token')
+                && ($request['provider']['api_key'] ?? null) === 'test-provider-key'
                 && count($knowledge) === 1
                 && $knowledge[0]['title'] === 'Mediation process'
                 && ! str_contains(json_encode($knowledge), 'Unpublished internal draft');
         });
+
+        $this->assertDatabaseHas('ai_activity_logs', [
+            'agent_slug' => 'public_mediation_assistant',
+            'status' => 'completed',
+            'total_tokens' => 30,
+            'data_scope' => 'public_only',
+        ]);
     }
 
     public function test_public_assistant_blocks_personal_or_case_specific_details_before_ai_processing(): void
     {
-        config([
-            'services.ai.url' => 'http://127.0.0.1:8100',
-            'services.ai.internal_token' => 'test-internal-token',
-        ]);
-
+        $this->enablePublicAssistant();
         Http::fake();
 
         $response = $this->postJson('/api/v1/public/ai/mediation-assistant', [
@@ -84,6 +114,24 @@ class PublicMediationAssistantTest extends TestCase
         ]);
 
         $response->assertStatus(422);
+        Http::assertNothingSent();
+        $this->assertDatabaseHas('ai_activity_logs', [
+            'status' => 'blocked',
+            'error_code' => 'privacy_filter',
+        ]);
+    }
+
+    public function test_public_assistant_is_disabled_until_an_admin_enables_the_agent(): void
+    {
+        $this->enablePublicAssistant();
+        AiAgentProfile::query()->where('slug', 'public_mediation_assistant')->update(['is_enabled' => false]);
+        Http::fake();
+
+        $this->postJson('/api/v1/public/ai/mediation-assistant', [
+            'message' => 'What is mediation?',
+            'locale' => 'en',
+        ])->assertStatus(503);
+
         Http::assertNothingSent();
     }
 

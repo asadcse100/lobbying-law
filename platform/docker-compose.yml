@@ -60,9 +60,6 @@ services:
       APP_ENV: ${APP_ENV:-local}
       INTERNAL_SERVICE_TOKEN: ${AI_INTERNAL_SERVICE_TOKEN:-}
       PUBLIC_ASSISTANT_ENABLED: ${AI_PUBLIC_ASSISTANT_ENABLED:-false}
-      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
-      LLM_API_KEY: ${LLM_API_KEY:-}
-      LLM_MODEL: ${LLM_MODEL:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-}
     ports:

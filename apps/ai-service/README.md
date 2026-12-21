@@ -26,10 +26,11 @@ Set environment variables from this directory's `.env.example` or an approved se
 
 - `INTERNAL_SERVICE_TOKEN`: long random secret shared only with Laravel.
 - `PUBLIC_ASSISTANT_ENABLED=true`: only after the business/compliance approval gate.
-- `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`: OpenAI-compatible provider settings.
 - `OPENAI_API_KEY`, `OPENAI_MODEL`: existing public-source policy drafting configuration.
+- Public assistant provider profiles are stored encrypted by Laravel and passed to this private runtime only for an authenticated request. Configure and test them from Admin → AI Management → Model Providers.
+- `AI_ALLOWED_PROVIDER_HOSTS` in the Laravel API environment is the server-side hostname allowlist. Private vLLM endpoints must be reachable through a private network or authenticated HTTPS reverse proxy.
 
-Cloud provider keys remain server-side. For a private vLLM endpoint, configure its private base URL and network boundary. Never expose port 8100 to the public internet.
+The FastAPI runtime does not store provider credentials. Never expose port 8100 to the public internet.
 
 Start and test:
 

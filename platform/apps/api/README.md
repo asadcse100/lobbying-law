@@ -120,6 +120,23 @@ Selected case workflow events generate a generic notification after the case aud
 
 Users can change these optional service-update preferences at any time from **Profile & Settings**. Disabling a channel prevents future case-event messages through that channel; it does not revoke portal access or alter case membership.
 
+## AI Management
+
+The staff Admin Panel exposes **AI Management** at `/{locale}/admin/ai`. Access requires the existing staff session, confirmed MFA and the `ai.manage` permission (assigned to `admin` and `super_admin` by migration).
+
+Available controls:
+- Model Providers: create, edit, disable, delete and test OpenAI-compatible providers. API keys use Laravel's encrypted cast and are never returned in full.
+- Agents: assign an enabled provider and enable/disable the Public Mediation Assistant.
+- Knowledge Base: view published FAQ, resource, publication and announcement entries. The existing CMS remains the source of truth.
+- Usage & Activity: inspect token totals, execution status and latency. Prompts and generated answers are not stored.
+- AI Security: view runtime gates and public-data boundaries.
+
+Configure `AI_ALLOWED_PROVIDER_HOSTS` in this API environment before registering a provider host other than `api.openai.com`. Use exact hostnames, comma-separated. In local development, localhost, 127.0.0.1 and host.docker.internal are permitted for private model testing. The base URL must use HTTPS in non-local environments and end in `/v1`.
+
+A provider must have a saved API key and be enabled before it can be assigned to the public assistant. The agent must also be enabled in Admin, and the FastAPI `PUBLIC_ASSISTANT_ENABLED` environment gate must be enabled separately. This two-part gate prevents a database setting alone from opening the public AI feature.
+
+The public assistant reads only published CMS material and has no case, client-document, portal or privileged-note access. Do not place sensitive information in its prompts. Estimated monetary cost remains unavailable until verified provider rate cards are configured.
+
 ## Private documents and scanning
 
 Documents are stored on Laravel's private `local` disk at `storage/app/private`, not the public disk or web root. There is no public document URL and no `storage:link` for case documents.

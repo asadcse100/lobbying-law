@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\Admin\AdminPartnerController;
 use App\Http\Controllers\Api\V1\Admin\AdminProfessionalApplicationController;
 use App\Http\Controllers\Api\V1\Admin\AdminPaymentController;
 use App\Http\Controllers\Api\V1\Admin\AdminCommunicationController;
+use App\Http\Controllers\Api\V1\Admin\AdminAiManagementController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\Portal\PortalCaseController;
 use App\Http\Controllers\Api\V1\Portal\PortalInvitationController;
@@ -72,6 +73,20 @@ Route::prefix('v1')->group(function (): void {
         ->middleware(['auth:sanctum', 'role:super_admin,admin,intake_officer,case_manager,compliance_officer,content_manager,user_manager,partner_manager,finance_manager,mediator_coordinator', 'mfa.verified'])
         ->group(function (): void {
             Route::get('/dashboard', AdminDashboardController::class)->middleware('permission:dashboard.view');
+            Route::prefix('ai')->middleware('permission:ai.manage')->group(function (): void {
+                Route::get('/overview', [AdminAiManagementController::class, 'overview']);
+                Route::get('/providers', [AdminAiManagementController::class, 'providers']);
+                Route::post('/providers', [AdminAiManagementController::class, 'storeProvider']);
+                Route::patch('/providers/{provider}', [AdminAiManagementController::class, 'updateProvider']);
+                Route::delete('/providers/{provider}', [AdminAiManagementController::class, 'deleteProvider']);
+                Route::post('/providers/{provider}/test', [AdminAiManagementController::class, 'testProvider']);
+                Route::get('/agents', [AdminAiManagementController::class, 'agents']);
+                Route::patch('/agents/{agent}', [AdminAiManagementController::class, 'updateAgent']);
+                Route::get('/knowledge', [AdminAiManagementController::class, 'knowledge']);
+                Route::get('/activity', [AdminAiManagementController::class, 'activity']);
+                Route::get('/security', [AdminAiManagementController::class, 'security']);
+            });
+
             Route::get('/users', [AdminUserController::class, 'index'])->middleware('permission:users.view');
             Route::get('/roles', [AdminUserController::class, 'roles'])->middleware('permission:roles.view');
             Route::post('/users', [AdminUserController::class, 'store'])->middleware(['permission:users.manage', 'permission:roles.assign']);

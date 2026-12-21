@@ -5,6 +5,7 @@ import "./content-theme.css";
 import "./application-theme.css";
 import "./payment-result-theme.css";
 import "./gateway-settings-theme.css";
+import "./admin-ai-theme.css";
 import "./ai-assistant.css";
 
 export const metadata: Metadata = {

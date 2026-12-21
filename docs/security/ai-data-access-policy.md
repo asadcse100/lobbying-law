@@ -33,6 +33,14 @@ Privileged legal communications, legal strategy, sensitive personal information,
 - Messages and conversation history are not written to the application database by this feature. Operational logs must not contain raw prompts, excerpts, credentials or provider payloads.
 - The feature remains disabled until the approved provider, privacy notice, published knowledge material and legal/compliance release gate are confirmed.
 
+## AI Management control plane
+- AI provider profiles are managed only through the authenticated staff Admin Panel and require the `ai.manage` permission plus confirmed MFA.
+- Provider API keys are encrypted at rest by Laravel and are never returned in full by provider read APIs. Provider hostnames must be allowlisted by server configuration; arbitrary user-controlled URLs are prohibited.
+- Agent enablement is an application-level switch. The FastAPI runtime has a separate environment gate; both must be enabled before the public assistant can execute.
+- Activity records contain model/provider identifiers, status, latency, token counts, locale, a correlation ID and a keyed hash of the IP address. Do not store raw prompts, completions, uploaded content or provider request bodies in these records.
+- Knowledge source administration reuses the existing CMS. Only published FAQ, resource, publication and announcement records are visible to the public assistant. Do not upload client files or restricted matter documents to this public knowledge area.
+- Monetary cost is not displayed until provider-specific rates have been verified and configured; token totals alone must not be presented as a monetary estimate.
+
 ## Agent permissions
 - Default: read-only, allowlisted sources and tools.
 - Public-source monitor: GET/read access only to approved public domains; no login credentials or government portal submission.

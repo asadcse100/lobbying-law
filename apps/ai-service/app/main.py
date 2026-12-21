@@ -9,17 +9,22 @@ from app.config import settings
 from app.schemas import (
     PolicyDraftRequest,
     PolicyDraftResponse,
+    ProviderTestRequest,
     PublicAssistantRequest,
     PublicAssistantResponse,
     PublicAssistantSource,
+    PublicAssistantUsage,
 )
 from app.security import require_internal_service_token
 from app.services.policy_monitor import create_policy_draft
-from app.services.public_mediation_assistant import create_public_mediation_answer
+from app.services.public_mediation_assistant import (
+    create_public_mediation_answer,
+    test_provider_connection,
+)
 
 app = FastAPI(
     title="Lobbying and The Law — Private AI Service",
-    version="0.2.0",
+    version="0.3.0",
     docs_url=None if settings.app_env == "production" else "/docs",
     redoc_url=None,
 )
@@ -45,8 +50,12 @@ def validate_public_source_domains(payload: PolicyDraftRequest) -> None:
 
 
 @app.get("/health")
-async def health() -> dict[str, str]:
-    return {"status": "ok", "service": "private-ai-service"}
+async def health() -> dict[str, object]:
+    return {
+        "status": "ok",
+        "service": "private-ai-service",
+        "public_assistant_enabled": settings.public_assistant_enabled,
+    }
 
 
 @app.post(
@@ -65,7 +74,6 @@ async def draft_policy_monitor_report(payload: PolicyDraftRequest) -> PolicyDraf
             detail=str(error),
         ) from error
     except Exception as error:
-        # Do not expose provider errors, request content or credentials to the caller.
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="The policy drafting service could not complete this request.",
@@ -83,6 +91,22 @@ async def draft_policy_monitor_report(payload: PolicyDraftRequest) -> PolicyDraf
 
 
 @app.post(
+    "/internal/v1/provider/test",
+    dependencies=[Depends(require_internal_service_token)],
+)
+async def test_provider(payload: ProviderTestRequest) -> dict[str, object]:
+    try:
+        result = await test_provider_connection(payload.provider)
+    except Exception as error:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="The provider connection test failed.",
+        ) from error
+
+    return result
+
+
+@app.post(
     "/internal/v1/public/mediation-assistant",
     response_model=PublicAssistantResponse,
     dependencies=[Depends(require_internal_service_token)],
@@ -95,14 +119,13 @@ async def public_mediation_assistant(payload: PublicAssistantRequest) -> PublicA
         )
 
     try:
-        answer = await create_public_mediation_answer(payload)
+        answer, usage = await create_public_mediation_answer(payload)
     except RuntimeError as error:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="The approved AI model is not configured.",
         ) from error
     except Exception as error:
-        # Never expose provider details, prompts, user messages or credentials.
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="The assistant could not complete this request.",
@@ -110,6 +133,8 @@ async def public_mediation_assistant(payload: PublicAssistantRequest) -> PublicA
 
     return PublicAssistantResponse(
         answer=answer,
+        provider_model=payload.provider.model,
+        usage=PublicAssistantUsage(**usage),
         sources=[
             PublicAssistantSource(
                 id=item.id,

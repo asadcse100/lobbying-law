@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 import json
+from urllib.parse import urlparse
 
 import httpx
 
-from app.config import settings
-from app.schemas import PublicAssistantRequest
+from app.schemas import PublicAssistantProvider, PublicAssistantRequest
 
 
 INSTRUCTIONS = """
@@ -58,15 +58,26 @@ def _fallback(locale: str) -> str:
     )
 
 
-async def create_public_mediation_answer(payload: PublicAssistantRequest) -> str:
+async def create_public_mediation_answer(
+    payload: PublicAssistantRequest,
+) -> tuple[str, dict[str, int]]:
     if not payload.knowledge:
-        return _fallback(payload.locale)
+        return _fallback(payload.locale), {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+        }
 
-    if not settings.llm_base_url or not settings.llm_model:
-        raise RuntimeError("The approved AI model endpoint is not configured.")
+    provider = payload.provider
+    parsed = urlparse(provider.base_url)
+    if parsed.scheme != "https" and not (
+        parsed.scheme == "http"
+        and parsed.hostname in {"localhost", "127.0.0.1", "host.docker.internal"}
+    ):
+        raise RuntimeError("Provider endpoint scheme is not permitted.")
 
-    if not settings.llm_api_key and "api.openai.com" in settings.llm_base_url:
-        raise RuntimeError("The approved cloud AI credentials are not configured.")
+    if not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
+        raise RuntimeError("Provider endpoint is invalid.")
 
     source_material = [
         {
@@ -97,16 +108,18 @@ async def create_public_mediation_answer(payload: PublicAssistantRequest) -> str
 
     messages.append({"role": "user", "content": payload.message})
 
-    headers = {"Content-Type": "application/json"}
-    if settings.llm_api_key:
-        headers["Authorization"] = f"Bearer {settings.llm_api_key}"
-
-    async with httpx.AsyncClient(timeout=httpx.Timeout(30.0, connect=5.0)) as client:
+    async with httpx.AsyncClient(
+        timeout=httpx.Timeout(30.0, connect=5.0),
+        follow_redirects=False,
+    ) as client:
         response = await client.post(
-            f"{settings.llm_base_url}/chat/completions",
-            headers=headers,
+            f"{provider.base_url.rstrip('/')}/chat/completions",
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {provider.api_key}",
+            },
             json={
-                "model": settings.llm_model,
+                "model": provider.model,
                 "messages": messages,
                 "temperature": 0.2,
                 "max_tokens": 700,
@@ -119,4 +132,38 @@ async def create_public_mediation_answer(payload: PublicAssistantRequest) -> str
     if not isinstance(answer, str) or not answer.strip():
         raise RuntimeError("The AI provider returned an empty response.")
 
-    return answer.strip()
+    usage = result.get("usage") or {}
+    safe_usage = {
+        "prompt_tokens": max(0, int(usage.get("prompt_tokens") or 0)),
+        "completion_tokens": max(0, int(usage.get("completion_tokens") or 0)),
+        "total_tokens": max(0, int(usage.get("total_tokens") or 0)),
+    }
+
+    return answer.strip(), safe_usage
+
+
+async def test_provider_connection(provider: PublicAssistantProvider) -> dict[str, int | bool]:
+    parsed = urlparse(provider.base_url)
+    if parsed.scheme != "https" and not (
+        parsed.scheme == "http"
+        and parsed.hostname in {"localhost", "127.0.0.1", "host.docker.internal"}
+    ):
+        raise RuntimeError("Provider endpoint scheme is not permitted.")
+
+    async with httpx.AsyncClient(
+        timeout=httpx.Timeout(12.0, connect=5.0),
+        follow_redirects=False,
+    ) as client:
+        response = await client.get(
+            f"{provider.base_url.rstrip('/')}/models",
+            headers={"Authorization": f"Bearer {provider.api_key}"},
+        )
+        response.raise_for_status()
+        data = response.json().get("data", [])
+        model_ids = [item.get("id") for item in data if isinstance(item, dict)]
+
+    return {
+        "ok": True,
+        "selected_model_available": provider.model in model_ids,
+        "model_count": len(model_ids),
+    }

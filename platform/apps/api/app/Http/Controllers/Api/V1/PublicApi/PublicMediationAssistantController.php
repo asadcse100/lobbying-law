@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Api\V1\PublicApi;
 
 use App\Http\Controllers\Controller;
+use App\Models\AiActivityLog;
+use App\Models\AiAgentProfile;
+use App\Models\AiProviderProfile;
 use App\Models\ContentEntry;
 use App\Services\HtmlContentSanitizer;
 use Illuminate\Http\JsonResponse;
@@ -25,10 +28,14 @@ class PublicMediationAssistantController extends Controller
             'history.*.content' => ['required', 'string', 'min:1', 'max:1200'],
         ]);
 
+        $startedAt = microtime(true);
+        $correlationId = (string) Str::uuid();
         $message = trim($validated['message']);
         $history = $validated['history'] ?? [];
 
         if ($this->containsSensitiveDetails($message) || $this->historyContainsSensitiveDetails($history)) {
+            $this->recordActivity($request, $correlationId, 'blocked', $validated['locale'], null, null, 0, 0, 0, 'privacy_filter');
+
             return response()->json([
                 'message' => $validated['locale'] === 'bn'
                     ? 'নিরাপত্তার কারণে ব্যক্তিগত বা কেস-সংক্রান্ত তথ্য প্রক্রিয়া করা হয়নি। অনুগ্রহ করে নাম, ফোন, ইমেইল, ঋণ/ব্যাংক হিসাব, কেস নম্বর বা বিরোধের গোপন বিবরণ শেয়ার করবেন না। সাধারণ Mediation তথ্য জানতে প্রশ্নটি নতুন করে লিখুন অথবা সরাসরি LLCA-এর সঙ্গে যোগাযোগ করুন।'
@@ -36,10 +43,38 @@ class PublicMediationAssistantController extends Controller
             ], 422);
         }
 
+        $agent = AiAgentProfile::query()
+            ->with('providerProfile')
+            ->where('slug', 'public_mediation_assistant')
+            ->first();
+
+        if (! $agent || ! $agent->is_enabled) {
+            $this->recordActivity($request, $correlationId, 'blocked', $validated['locale'], null, null, 0, 0, 0, 'agent_disabled');
+
+            return response()->json([
+                'message' => 'The mediation assistant is not currently enabled. Please contact LLCA directly.',
+            ], 503);
+        }
+
+        $provider = $agent->providerProfile;
+        if (! $provider) {
+            $provider = AiProviderProfile::query()->where('is_default', true)->first();
+        }
+
+        if (! $provider || ! $provider->is_enabled || blank($provider->api_key)) {
+            $this->recordActivity($request, $correlationId, 'failed', $validated['locale'], null, null, 0, 0, 0, 'provider_unavailable');
+
+            return response()->json([
+                'message' => 'The mediation assistant is not configured yet. Please contact LLCA directly.',
+            ], 503);
+        }
+
         $serviceUrl = rtrim((string) config('services.ai.url'), '/');
         $serviceToken = (string) config('services.ai.internal_token');
 
         if ($serviceUrl === '' || $serviceToken === '') {
+            $this->recordActivity($request, $correlationId, 'failed', $validated['locale'], $provider->label, $provider->model, 0, 0, 0, 'ai_service_not_configured');
+
             return response()->json([
                 'message' => 'The mediation assistant is not configured yet. Please contact LLCA directly.',
             ], 503);
@@ -55,6 +90,11 @@ class PublicMediationAssistantController extends Controller
                 ->post($serviceUrl . '/internal/v1/public/mediation-assistant', [
                     'message' => $message,
                     'locale' => $validated['locale'],
+                    'provider' => [
+                        'base_url' => $provider->base_url,
+                        'api_key' => $provider->api_key,
+                        'model' => $provider->model,
+                    ],
                     'history' => array_map(
                         fn (array $item): array => [
                             'role' => $item['role'],
@@ -64,8 +104,8 @@ class PublicMediationAssistantController extends Controller
                     ),
                     'knowledge' => $knowledge,
                 ]);
-        } catch (\Throwable $exception) {
-            report($exception);
+        } catch (\Throwable) {
+            $this->recordActivity($request, $correlationId, 'failed', $validated['locale'], $provider->label, $provider->model, $this->duration($startedAt), 0, 0, 'ai_service_unreachable');
 
             return response()->json([
                 'message' => 'The mediation assistant is temporarily unavailable. Please contact LLCA directly.',
@@ -73,6 +113,8 @@ class PublicMediationAssistantController extends Controller
         }
 
         if (! $response->successful()) {
+            $this->recordActivity($request, $correlationId, 'failed', $validated['locale'], $provider->label, $provider->model, $this->duration($startedAt), 0, 0, 'ai_generation_failed');
+
             return response()->json([
                 'message' => 'The mediation assistant is temporarily unavailable. Please contact LLCA directly.',
             ], $response->status() === 503 ? 503 : 502);
@@ -81,10 +123,32 @@ class PublicMediationAssistantController extends Controller
         $payload = $response->json();
 
         if (! is_array($payload) || ! is_string($payload['answer'] ?? null)) {
+            $this->recordActivity($request, $correlationId, 'failed', $validated['locale'], $provider->label, $provider->model, $this->duration($startedAt), 0, 0, 'invalid_ai_response');
+
             return response()->json([
                 'message' => 'The mediation assistant returned an invalid response. Please contact LLCA directly.',
             ], 502);
         }
+
+        $usage = is_array($payload['usage'] ?? null) ? $payload['usage'] : [];
+        $promptTokens = max(0, (int) ($usage['prompt_tokens'] ?? 0));
+        $completionTokens = max(0, (int) ($usage['completion_tokens'] ?? 0));
+        $totalTokens = max(0, (int) ($usage['total_tokens'] ?? ($promptTokens + $completionTokens)));
+        $duration = $this->duration($startedAt);
+
+        $this->recordActivity(
+            $request,
+            $correlationId,
+            'completed',
+            $validated['locale'],
+            $provider->label,
+            $provider->model,
+            $duration,
+            $promptTokens,
+            $completionTokens,
+            null,
+            $totalTokens
+        );
 
         return response()->json([
             'data' => [
@@ -99,10 +163,6 @@ class PublicMediationAssistantController extends Controller
         ]);
     }
 
-    /**
-     * Block common personal identifiers and matter-specific reference patterns.
-     * This is a safety filter, not a guarantee that every sensitive statement can be detected.
-     */
     private function containsSensitiveDetails(string $text): bool
     {
         $patterns = [
@@ -135,10 +195,6 @@ class PublicMediationAssistantController extends Controller
         return false;
     }
 
-    /**
-     * Select only published public CMS entries. Case, client, portal and document models
-     * are intentionally not queried by this controller.
-     */
     private function publicKnowledge(string $message, string $locale): array
     {
         $entries = ContentEntry::query()
@@ -179,21 +235,59 @@ class PublicMediationAssistantController extends Controller
             ];
         });
 
-        $selected = $ranked->sortByDesc('score')->take(8)->values();
+        return $ranked->sortByDesc('score')->take(8)->values()
+            ->map(function (array $item, int $index): array {
+                $sourceLocale = $item['locale'] === 'bn' ? 'bn' : 'en';
+                $path = $item['content_type'] === 'faq'
+                    ? '/' . $sourceLocale . '/faq'
+                    : '/' . $sourceLocale . '/resources';
 
-        return $selected->map(function (array $item, int $index): array {
-            $sourceLocale = $item['locale'] === 'bn' ? 'bn' : 'en';
-            $path = $item['content_type'] === 'faq'
-                ? '/' . $sourceLocale . '/faq'
-                : '/' . $sourceLocale . '/resources';
+                return [
+                    'id' => 'S' . ($index + 1),
+                    'title' => $item['title'],
+                    'content_type' => $item['content_type'],
+                    'url' => $path,
+                    'excerpt' => $item['excerpt'],
+                ];
+            })->all();
+    }
 
-            return [
-                'id' => 'S' . ($index + 1),
-                'title' => $item['title'],
-                'content_type' => $item['content_type'],
-                'url' => $path,
-                'excerpt' => $item['excerpt'],
-            ];
-        })->all();
+    private function duration(float $startedAt): int
+    {
+        return (int) max(0, round((microtime(true) - $startedAt) * 1000));
+    }
+
+    private function recordActivity(
+        Request $request,
+        string $correlationId,
+        string $status,
+        string $locale,
+        ?string $providerLabel,
+        ?string $model,
+        int $duration,
+        int $promptTokens,
+        int $completionTokens,
+        ?string $errorCode,
+        ?int $totalTokens = null
+    ): void {
+        AiActivityLog::query()->create([
+            'correlation_id' => $correlationId,
+            'agent_slug' => 'public_mediation_assistant',
+            'provider_label' => $providerLabel,
+            'model' => $model,
+            'status' => $status,
+            'data_scope' => 'public_only',
+            'locale' => $locale,
+            'duration_ms' => $duration,
+            'prompt_tokens' => $promptTokens,
+            'completion_tokens' => $completionTokens,
+            'total_tokens' => $totalTokens ?? ($promptTokens + $completionTokens),
+            'estimated_cost' => null,
+            'error_code' => $errorCode,
+            'ip_hash' => $request->ip()
+                ? hash_hmac('sha256', (string) $request->ip(), (string) config('app.key'))
+                : null,
+            'created_at' => now(),
+        ]);
     }
 }

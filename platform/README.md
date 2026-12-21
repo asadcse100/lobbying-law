@@ -15,7 +15,7 @@ The current public Vite website remains at the repository root. The Next.js + La
 
 The floating bilingual assistant is part of the Next.js public site. Laravel selects only published `faq`, `resource`, `publication` and `announcement` CMS entries, screens the visitor message for common personal identifiers/case references, and sends a bounded request to the private AI service. It does not query cases, client records, portal documents or private notes. Conversation messages are held in browser memory only and are not persisted by the AI service.
 
-The assistant is disabled by default. Before enabling it, obtain the required legal/compliance approval, create a long random shared service token, configure an approved model and review the public CMS knowledge entries. See `docs/security/ai-data-access-policy.md` and `apps/ai-service/README.md`.
+The assistant is disabled by default. Before enabling it, obtain legal/compliance approval, create a long random shared service token, configure and test an allowlisted model provider in Admin → AI Management, and review the published CMS knowledge entries. Provider API keys are encrypted by Laravel and returned only over the private service request. See `docs/security/ai-data-access-policy.md`, `apps/ai-service/README.md` and the Admin AI Management section in `platform/apps/api/README.md`.
 
 ## Local setup
 

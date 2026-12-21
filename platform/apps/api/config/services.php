@@ -8,6 +8,7 @@ return [
         'url' => env('AI_SERVICE_URL', 'http://127.0.0.1:8100'),
         'internal_token' => env('AI_INTERNAL_SERVICE_TOKEN', ''),
         'timeout' => (int) env('AI_SERVICE_TIMEOUT', 35),
+        'allowed_provider_hosts' => array_values(array_filter(array_map('trim', explode(',', env('AI_ALLOWED_PROVIDER_HOSTS', 'api.openai.com'))))),
     ],
 
     'communications' => [

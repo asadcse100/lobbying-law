@@ -57,11 +57,20 @@ class PublicAssistantKnowledgeSource(BaseModel):
     excerpt: KnowledgeText
 
 
+class PublicAssistantProvider(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_url: Annotated[str, StringConstraints(strip_whitespace=True, min_length=8, max_length=500)]
+    api_key: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+    model: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=180)]
+
+
 class PublicAssistantRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     message: AssistantText
     locale: Literal["en", "bn"]
+    provider: PublicAssistantProvider
     history: list[PublicAssistantHistoryItem] = Field(default_factory=list, max_length=6)
     knowledge: list[PublicAssistantKnowledgeSource] = Field(default_factory=list, max_length=8)
 
@@ -73,8 +82,22 @@ class PublicAssistantSource(BaseModel):
     url: str
 
 
+class PublicAssistantUsage(BaseModel):
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    total_tokens: int = 0
+
+
 class PublicAssistantResponse(BaseModel):
     status: str = "answer_ready"
     answer: str
     sources: list[PublicAssistantSource]
     disclaimer: str
+    provider_model: str
+    usage: PublicAssistantUsage
+
+
+class ProviderTestRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    provider: PublicAssistantProvider
