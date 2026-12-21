@@ -54,7 +54,7 @@ class ClientDocumentController extends Controller {
     ]);
     return $document;
    });
-  } catch (\\Throwable $exception) {
+  } catch (\Throwable $exception) {
    Storage::disk('local')->delete($path);
    throw $exception;
   }
