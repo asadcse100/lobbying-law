@@ -106,7 +106,7 @@ class MediationApplicationDocumentsTest extends TestCase
                 'title' => 'Mediation Application Form',
                 'title_bn' => 'মধ্যস্থতার আবেদন ফরম',
                 'is_active' => true,
-                'file' => UploadedFile::fake()->createWithContent('mediation-application.pdf', "%PDF-1.4\\nApplication form\\n%%EOF"),
+                'file' => UploadedFile::fake()->createWithContent('mediation-application.pdf', "%PDF-1.4\nApplication form\n%%EOF"),
             ])
             ->assertStatus(503);
 
@@ -128,7 +128,7 @@ class MediationApplicationDocumentsTest extends TestCase
                 'title' => 'Mediation Application Form',
                 'title_bn' => 'মধ্যস্থতার আবেদন ফরম',
                 'is_active' => true,
-                'file' => UploadedFile::fake()->createWithContent('mediation-application.pdf', "%PDF-1.4\\nApplication form\\n%%EOF"),
+                'file' => UploadedFile::fake()->createWithContent('mediation-application.pdf', "%PDF-1.4\nApplication form\n%%EOF"),
             ])
             ->assertStatus(422);
 
