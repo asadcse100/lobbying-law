@@ -1,5 +1,3 @@
-"use client";
-
 import type { Locale } from "@/lib/locale";
 
 export type LegalDocumentType = "privacy_policy" | "terms_of_use" | "disclaimer" | "cookie_notice";
