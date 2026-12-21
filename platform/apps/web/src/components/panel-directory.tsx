@@ -48,22 +48,30 @@ function safeLinkedIn(value: unknown): string {
 
 export default function PanelDirectory({ locale }: { locale: Locale }) {
   const bn = locale === "bn";
-  const [members, setMembers] = useState<PanelMember[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [requestState, setRequestState] = useState<{
+    locale: Locale;
+    members: PanelMember[];
+    loading: boolean;
+    error: boolean;
+  }>({ locale, members: [], loading: true, error: false });
   const [search, setSearch] = useState("");
   const [activePanel, setActivePanel] = useState("all");
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError(false);
     apiRequest<{ data: PanelMember[] }>("/api/v1/public/content?type=panel_member&locale=" + locale)
-      .then((result) => { if (active) setMembers(result.data); })
-      .catch(() => { if (active) setError(true); })
-      .finally(() => { if (active) setLoading(false); });
+      .then((result) => {
+        if (active) setRequestState({ locale, members: result.data, loading: false, error: false });
+      })
+      .catch(() => {
+        if (active) setRequestState({ locale, members: [], loading: false, error: true });
+      });
     return () => { active = false; };
   }, [locale]);
+
+  const loading = requestState.locale !== locale || requestState.loading;
+  const error = requestState.locale === locale && requestState.error;
+  const members = requestState.locale === locale ? requestState.members : [];
 
   const panelNumbers = useMemo(
     () => Array.from(new Set(members.map(panelNumber))).sort((a, b) => a - b),
