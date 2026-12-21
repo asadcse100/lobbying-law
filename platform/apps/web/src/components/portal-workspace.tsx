@@ -63,6 +63,7 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
   const [notice, setNotice] = useState("");
   const [conflictStatement, setConflictStatement] = useState("");
   const [fileName, setFileName] = useState("");
+  const [accountRole, setAccountRole] = useState("");
 
   const loadCases = useCallback(async () => {
     try {
@@ -74,6 +75,14 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest<{ data: { user: { role: string } } }>("/api/v1/auth/me")
+      .then(({ data }) => { if (active) setAccountRole(data.user.role); })
+      .catch(() => undefined);
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
@@ -223,7 +232,7 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
     try {
       await apiRequest("/api/v1/auth/logout", { method: "POST", csrf: true });
     } finally {
-      router.push("/" + locale + "/admin/login");
+      router.push("/" + locale + (accountRole === "mediator" ? "/mediator/login" : "/client/login"));
     }
   }
 
@@ -300,13 +309,14 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
       <p className="form-error">{error}</p>
       <p>{bn ? "আপনার আমন্ত্রিত কেস দেখতে সাইন ইন করুন এবং MFA সম্পন্ন করুন।" : "Sign in and complete authenticator MFA to access your invited cases."}</p>
       <div className="hero-buttons">
-        <Link className="button" href={"/" + locale + "/admin/login"}>{bn ? "সাইন ইন" : "Sign in"} ↗</Link>
+        <Link className="button" href={"/" + locale + (accountRole === "mediator" ? "/mediator/login" : "/client/login")}>{bn ? "সাইন ইন" : "Sign in"} ↗</Link>
         <button className="button button-outline" type="button" onClick={() => void loadCases()}>{bn ? "আবার চেষ্টা করুন" : "Try again"}</button>
       </div>
     </div>;
   }
 
   return <div className="portal-workspace">
+    {["client", "bank_representative", "finance_company_representative", "borrower", "authorised_representative"].includes(accountRole) && <div className="portal-documents-entry"><Link className="button button-outline" href={"/" + locale + "/portal/documents"}>{bn ? "আমার ডকুমেন্ট ভল্ট" : "Open my document vault"} ↗</Link></div>}
     <div className="portal-workspace-head">
       <div>
         <span className="section-index">LLCA / CONFIDENTIAL CASE ACCESS</span>
