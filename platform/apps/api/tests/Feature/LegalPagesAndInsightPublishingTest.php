@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\ContentEntry;
 use App\Models\User;
+use Database\Seeders\ProfessionalLegalPagesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -83,6 +85,40 @@ class LegalPagesAndInsightPublishingTest extends TestCase
 
         $this->getJson('/api/v1/public/content?type=privacy_policy&locale=en&slug=privacy-policy-draft')
             ->assertOk()->assertJsonCount(0, 'data');
+    }
+
+
+    public function test_professional_legal_page_seeder_creates_bilingual_review_drafts_without_publication(): void
+    {
+        $this->seed(ProfessionalLegalPagesSeeder::class);
+
+        $this->assertDatabaseCount('content_entries', 8);
+
+        $types = ['privacy_policy', 'terms_of_use', 'disclaimer', 'cookie_notice'];
+
+        foreach ($types as $type) {
+            foreach (['en', 'bn'] as $locale) {
+                $entry = ContentEntry::query()
+                    ->where('content_type', $type)
+                    ->where('locale', $locale)
+                    ->first();
+
+                $this->assertNotNull($entry);
+                $this->assertSame('draft', $entry->status);
+                $this->assertSame('draft', $entry->metadata['review_status'] ?? null);
+                $this->assertNull($entry->published_at);
+                $this->assertNotEmpty($entry->title);
+                $this->assertNotEmpty($entry->body);
+            }
+        }
+
+        $this->getJson('/api/v1/public/content?type=privacy_policy&locale=en')
+            ->assertOk()
+            ->assertJsonCount(0, 'data');
+
+        $this->getJson('/api/v1/public/content?type=terms_of_use&locale=bn')
+            ->assertOk()
+            ->assertJsonCount(0, 'data');
     }
 
     public function test_insight_article_can_be_fetched_by_slug_with_validated_cover_image_metadata(): void
