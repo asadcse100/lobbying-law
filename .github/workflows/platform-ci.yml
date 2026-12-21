@@ -88,4 +88,4 @@ jobs:
           DB_DATABASE: lobbying_law_adr
           DB_USERNAME: llca_ci
           DB_PASSWORD: llca_ci_password
-        run: composer test
+        run: php artisan test --display-warnings
