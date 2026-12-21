@@ -8,5 +8,5 @@ export function generateStaticParams() { return locales.map((locale) => ({ local
 export default async function AdminMfaPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  return <AdminAuthShell locale={locale} page="mfa"><AdminMfaSetup locale={locale} /></AdminAuthShell>;
+  return <AdminAuthShell locale={locale} page="mfa" audience="account"><AdminMfaSetup locale={locale} /></AdminAuthShell>;
 }
