@@ -135,6 +135,19 @@ class PortalRoleSecurityTest extends TestCase
         }
     }
 
+    public function test_mediators_cannot_access_the_client_document_vault(): void
+    {
+        $mediator = $this->makeUser('mediator');
+
+        $this->actingAs($mediator, 'sanctum')
+            ->getJson('/api/v1/portal/documents')
+            ->assertForbidden();
+
+        $this->actingAs($mediator, 'sanctum')
+            ->postJson('/api/v1/portal/documents', [])
+            ->assertForbidden();
+    }
+
     private function makeUser(string $role, bool $mfa = true): User
     {
         $user = User::query()->create([
