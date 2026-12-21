@@ -1,15 +1,43 @@
 import { notFound } from "next/navigation";
 import { isLocale, locales } from "@/lib/locale";
-import PublishedContent from "@/components/published-content";
+import PanelDirectory from "@/components/panel-directory";
 
-export function generateStaticParams() { return locales.map((locale) => ({ locale })); }
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }));
+}
 
 export default async function PanelsPage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params; if (!isLocale(locale)) notFound(); const bn = locale === "bn";
-  return <div className="inner-page">
-    <section className="inner-hero"><span className="section-index">MEDIATION / ADR PANEL</span><h1>ADR Panel</h1><p>{bn ? "যোগ্যতা, অভিজ্ঞতা, নিরপেক্ষতা ও স্বার্থের সংঘাত যাচাইয়ের ভিত্তিতে ADR Panel পরিচালনা করা হয়।" : "ADR Panel members are published only after qualifications, experience, impartiality and conflict-of-interest disclosures are verified."}</p></section>
-    <section className="section-block"><div className="section-heading"><div><span className="section-index">01 / ADR PANEL</span><h2>{bn ? "যাচাইকৃত ADR Panel সদস্য" : "Approved ADR Panel members"}</h2></div><p>{bn ? "যোগ্যতা, সম্মতি ও conflict declaration যাচাই ছাড়া কোনো ব্যক্তির নাম বা পরিচয় প্রকাশ করা হবে না।" : "No name is published until qualifications, consent and conflict disclosures have been reviewed."}</p></div>
-      <PublishedContent locale={locale} type="panel_member" emptyTitle={bn ? "ADR Panel তালিকা প্রস্তুত করা হচ্ছে" : "ADR Panel roster is being prepared"} emptyDescription={bn ? "যাচাইকৃত ADR Panel সদস্য Admin Panel → CMS & Content থেকে Publish করলে Panel -1, Panel -2 ইত্যাদি ভাগে এখানে প্রদর্শিত হবে।" : "Verified ADR Panel members published from Admin Panel → CMS & Content will appear here under numbered sections such as Panel -1 and Panel -2."} />
-    </section>
-  </div>;
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+
+  const bn = locale === "bn";
+
+  return (
+    <div className="inner-page panels-page">
+      <section className="inner-hero panels-hero">
+        <div className="panels-hero-inner">
+          <span className="section-index">MEDIATION / INSTITUTIONAL PANEL</span>
+          <h1>ADR Panel</h1>
+          <p>
+            {bn
+              ? "বাণিজ্যিক, আর্থিক ও প্রাতিষ্ঠানিক বিরোধে নিরপেক্ষ সংলাপকে সহায়তা করার জন্য গঠিত পেশাগত Mediator Panel। সদস্যদের পরিচিতি ও প্যানেলভিত্তিক তথ্য এখানে দেখুন।"
+              : "A professional mediator directory supporting impartial dialogue in commercial, financial and institutional disputes. Explore member profiles and panel information below."}
+          </p>
+          <div className="panels-hero-principles" aria-label={bn ? "প্যানেল পর্যালোচনার ক্ষেত্র" : "Panel review considerations"}>
+            <span><b>01</b>{bn ? "যোগ্যতা" : "Qualifications"}</span>
+            <span><b>02</b>{bn ? "অভিজ্ঞতা" : "Experience"}</span>
+            <span><b>03</b>{bn ? "নিরপেক্ষতা" : "Impartiality"}</span>
+            <span><b>04</b>{bn ? "স্বার্থের সংঘাত যাচাই" : "Conflict review"}</span>
+          </div>
+        </div>
+        <div className="panels-hero-seal" aria-hidden="true">
+          <div><span>LLCA</span><strong>ADR</strong><small>MEDIATION PANEL</small></div>
+        </div>
+      </section>
+
+      <section className="section-block panels-directory-section">
+        <PanelDirectory locale={locale} />
+      </section>
+    </div>
+  );
 }
