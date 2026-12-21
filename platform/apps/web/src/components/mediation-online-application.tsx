@@ -259,10 +259,13 @@ export default function MediationOnlineApplication({ locale }: { locale: Locale 
     const error = errors[field.id];
     const label = field.label[language];
     const helpId = field.id + "-help";
+    const labelled = <>{label}{field.required ? <span className={styles.required}> *</span> : <span className={styles.optional}> ({bn ? "ঐচ্ছিক" : "optional"})</span>}</>;
     const fieldClass = [styles.field, field.full ? styles.full : "", error ? styles.invalid : ""].filter(Boolean).join(" ");
     return (
       <div key={field.id} className={fieldClass}>
-        {field.kind !== "check" && <label className={styles.label} htmlFor={"llca-" + field.id}>{label}{field.required ? <span className={styles.required}> *</span> : <span className={styles.optional}> ({bn ? "ঐচ্ছিক" : "optional"})</span>}</label>}
+        {field.kind !== "check" && field.kind !== "radio" && field.kind !== "checks" && (
+          <label className={styles.label} htmlFor={"llca-" + field.id}>{labelled}</label>
+        )}
         {field.hint && <p id={helpId} className={styles.hint}>{field.hint[language]}</p>}
         {field.kind === "textarea" ? (
           <textarea id={"llca-" + field.id} value={String(answers[field.id] ?? "")} maxLength={field.max ?? 3000} onChange={(event) => updateAnswer(field.id, event.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? field.id + "-error" : field.hint ? helpId : undefined} />
@@ -272,7 +275,8 @@ export default function MediationOnlineApplication({ locale }: { locale: Locale 
             {(field.options ?? []).map((option) => <option key={option.value} value={option.value}>{option[language]}</option>)}
           </select>
         ) : field.kind === "radio" || field.kind === "checks" ? (
-          <fieldset className={styles.choices} aria-describedby={error ? field.id + "-error" : field.hint ? helpId : undefined}>
+          <fieldset id={"llca-" + field.id} tabIndex={-1} className={styles.choices} aria-invalid={Boolean(error)} aria-describedby={error ? field.id + "-error" : field.hint ? helpId : undefined}>
+            <legend className={styles.label}>{labelled}</legend>
             {(field.options ?? []).map((option) => field.kind === "radio" ? (
               <label className={styles.choice} key={option.value}><input type="radio" name={field.id} value={option.value} checked={answers[field.id] === option.value} onChange={() => updateAnswer(field.id, option.value)} /><span>{option[language]}</span></label>
             ) : (
@@ -280,7 +284,7 @@ export default function MediationOnlineApplication({ locale }: { locale: Locale 
             ))}
           </fieldset>
         ) : field.kind === "check" ? (
-          <label className={styles.choice}><input id={"llca-" + field.id} type="checkbox" checked={answers[field.id] === true} onChange={(event) => updateAnswer(field.id, event.target.checked)} aria-invalid={Boolean(error)} /><span>{label}{field.required ? <span className={styles.required}> *</span> : null}</span></label>
+          <label className={styles.choice}><input id={"llca-" + field.id} type="checkbox" checked={answers[field.id] === true} onChange={(event) => updateAnswer(field.id, event.target.checked)} aria-invalid={Boolean(error)} /><span>{labelled}</span></label>
         ) : (
           <input id={"llca-" + field.id} type={field.kind} value={String(answers[field.id] ?? "")} maxLength={field.max ?? (field.kind === "email" ? 190 : 300)} onChange={(event) => updateAnswer(field.id, event.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? field.id + "-error" : field.hint ? helpId : undefined} />
         )}
