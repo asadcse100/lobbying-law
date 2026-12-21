@@ -320,8 +320,8 @@ export default function MediationOnlineApplication({ locale }: { locale: Locale 
           <p>{bn ? "আদালতের বাইরে বিরোধ মেটাতে Lobbying and the Law Center for Mediation (LLCA)-এ অনলাইনে আবেদন করুন। একটি আবেদনে দুই থেকে ছয়টি পক্ষের তথ্য দেওয়া যাবে।" : "Ask the Lobbying and the Law Center for Mediation (LLCA) to help settle a dispute outside court. Two to six parties can be named in one online request."}</p>
         </div>
         <div className={styles.languageSwitch} role="group" aria-label="Language / ভাষা">
-          <button type="button" aria-pressed={!bn} onClick={() => setLanguage("en")}>English</button>
-          <button type="button" aria-pressed={bn} onClick={() => setLanguage("bn")}>বাংলা</button>
+          <button type="button" className={`button button-outline button-small header-language-button ${styles.languageButton}`} aria-pressed={!bn} onClick={() => setLanguage("en")}>English</button>
+          <button type="button" className={`button button-outline button-small header-language-button ${styles.languageButton}`} aria-pressed={bn} onClick={() => setLanguage("bn")}>বাংলা</button>
         </div>
       </div>
 
