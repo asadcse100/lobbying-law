@@ -33,6 +33,10 @@ type IntakeItem = {
   language?: string;
 };
 
+type OnlineApplicationDetail = {
+  application_data?: { answers?: Record<string, unknown> };
+};
+
 type Page = {
   data: IntakeItem[];
   current_page: number;
@@ -75,7 +79,7 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [expandedId, setExpandedId] = useState<number | null>(null);
-  const [onlineDetails, setOnlineDetails] = useState<Record<number, any>>({});
+  const [onlineDetails, setOnlineDetails] = useState<Record<number, OnlineApplicationDetail>>({});
   const [detailBusyId, setDetailBusyId] = useState<number | null>(null);
 
   const load = useCallback(async () => {
@@ -167,7 +171,7 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
     if (onlineDetails[id]) return;
     setDetailBusyId(id);
     try {
-      const result = await apiRequest<{ data: any }>("/api/v1/admin/intake/online-mediation-applications/" + id);
+      const result = await apiRequest<{ data: OnlineApplicationDetail }>("/api/v1/admin/intake/online-mediation-applications/" + id);
       setOnlineDetails((current) => ({ ...current, [id]: result.data }));
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Unable to load the full application.");
@@ -207,10 +211,25 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
     return labels[key] ?? key.replaceAll("_", " ");
   }
 
-  function onlineAnswerValue(value: unknown, bangla: boolean): string {
-    if (Array.isArray(value)) return value.map((item) => String(item)).join(", ");
+  function onlineAnswerValue(key: string, value: unknown, bangla: boolean): string {
+    const translations: Record<string, Record<string, string>> = {
+      type: { person: bangla ? "ব্যক্তি" : "Individual", business: bangla ? "ব্যবসা / কোম্পানি" : "Business / company", bank: bangla ? "ব্যাংক / ফাইন্যান্স কোম্পানি" : "Bank / finance company", government: bangla ? "সরকারি প্রতিষ্ঠান" : "Government body", other: bangla ? "অন্যান্য প্রতিষ্ঠান" : "Other organisation" },
+      kind: { bizbank: bangla ? "ব্যবসা ও ব্যাংক / ফাইন্যান্স কোম্পানি" : "Business and bank / finance company", personbank: bangla ? "ব্যক্তি ও ব্যাংক / ফাইন্যান্স কোম্পানি" : "Individual and bank / finance company", b2b: bangla ? "ব্যবসা ও ব্যবসা" : "Business and business", p2p: bangla ? "ব্যক্তি ও ব্যক্তি" : "Individual and individual", b2g: bangla ? "ব্যবসা ও সরকার" : "Business and government", other: bangla ? "অন্যান্য" : "Other" },
+      agree: { yes: bangla ? "সবাই সম্মত" : "Everyone has agreed", self: bangla ? "আবেদনকারী নিজে যোগাযোগ করবেন" : "Applicant will contact them", llca: bangla ? "এলএলসিএ যোগাযোগ করবে" : "LLCA is asked to contact them" },
+      mediator: { agreed: bangla ? "মধ্যস্থতাকারী নির্ধারিত" : "Mediator agreed", open: bangla ? "এখনো নির্ধারিত নয়" : "Not yet agreed", appoint: bangla ? "এলএলসিএ নিয়োগ করবে" : "LLCA to appoint" },
+      manner: { person: bangla ? "সরাসরি" : "In person", online: bangla ? "অনলাইনে" : "Online", hybrid: bangla ? "হাইব্রিড" : "Hybrid" },
+      language: { bn: "বাংলা", en: "English", both: bangla ? "বাংলা ও ইংরেজি" : "Bangla and English", other: bangla ? "অন্যান্য" : "Other" },
+      cur: { BDT: "BDT (Taka)", USD: "USD", other: bangla ? "অন্যান্য" : "Other" },
+      time: { am: bangla ? "সকাল" : "Morning", pm: bangla ? "বিকেল" : "Afternoon", any: bangla ? "যেকোনো সময়" : "No preference" },
+      days: { half: bangla ? "আধা দিন" : "Half a day", "1": "1 day", "2": "2 days", "3": bangla ? "৩ দিন বা বেশি" : "3 days or more", tbc: bangla ? "নিশ্চিত নয়" : "Not sure" },
+      proc: { none: bangla ? "এখনো কিছু হয়নি" : "Nothing yet", notice: bangla ? "আইনি নোটিশ" : "Legal notice", artha: "Artha Rin suit", exec: bangla ? "জারি মামলা" : "Execution case", auction: bangla ? "বন্ধকি সম্পত্তির নিলাম" : "Mortgage auction", cheque: bangla ? "চেক মামলা" : "Cheque case", appeal: bangla ? "আপিল / রিভিশন / রিট" : "Appeal / revision / writ", court: bangla ? "অন্য আদালত মামলা" : "Other court case", abroad: bangla ? "বিদেশের আদালত মামলা" : "Foreign court case", arb: bangla ? "সালিশি (বাংলাদেশ)" : "Arbitration (Bangladesh)", arbabroad: bangla ? "সালিশি (বিদেশ)" : "Arbitration (abroad)" },
+      want: { resched: bangla ? "পুনঃতফসিল / পুনর্গঠন" : "Rescheduling / restructuring", exit: bangla ? "এককালীন নিষ্পত্তি" : "One-time settlement", interest: bangla ? "সুদ / হিসাবের স্থিতি" : "Interest / account balance", security: bangla ? "বন্ধক / গ্যারান্টি / চেক" : "Mortgage / guarantee / cheque" },
+      loantype: { term: bangla ? "মেয়াদি / প্রকল্প ঋণ" : "Term / project loan", working: bangla ? "চলতি মূলধন / CC / overdraft" : "Working capital / CC / overdraft", trade: bangla ? "LC / আমদানি / রপ্তানি অর্থায়ন" : "LC / import / export finance", workorder: bangla ? "কার্যাদেশের বিপরীতে ঋণ" : "Loan against work order", home: bangla ? "গৃহঋণ" : "Home loan", personal: bangla ? "ব্যক্তিগত / গাড়ি / কার্ড ঋণ" : "Personal / car / card loan", other: bangla ? "অন্যান্য" : "Other" },
+    };
+    if (Array.isArray(value)) return value.map((item) => translations[key]?.[String(item)] ?? String(item)).join(", ");
     if (typeof value === "boolean") return value ? (bangla ? "হ্যাঁ" : "Yes") : (bangla ? "না" : "No");
-    return String(value ?? "");
+    const raw = String(value ?? "");
+    return translations[key]?.[raw] ?? raw;
   }
 
   const statusLabel = (value: string) => {
@@ -350,7 +369,7 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
                         .filter(([key, value]) => key !== "website" && value !== "" && value !== null && value !== undefined && value !== false && (!Array.isArray(value) || value.length > 0))
                         .map(([key, value]) => <div key={key} style={{ padding: "10px 12px", background: "#fff", border: "1px solid #e0ddd4", minWidth: 0 }}>
                           <strong style={{ display: "block", marginBottom: "4px", fontSize: "13px" }}>{onlineAnswerLabel(key, bn)}</strong>
-                          <span style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: "14px" }}>{onlineAnswerValue(value, bn)}</span>
+                          <span style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: "14px" }}>{onlineAnswerValue(key, value, bn)}</span>
                         </div>)}
                     </div>
                   ) : <p>{bn ? "বিস্তারিত লোড হচ্ছে…" : "Loading application details…"}</p>}
