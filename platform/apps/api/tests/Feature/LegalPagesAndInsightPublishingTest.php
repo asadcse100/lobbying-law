@@ -90,6 +90,18 @@ class LegalPagesAndInsightPublishingTest extends TestCase
 
     public function test_professional_legal_page_seeder_creates_bilingual_review_drafts_without_publication(): void
     {
+        ContentEntry::query()->create([
+            'content_type' => 'privacy_policy',
+            'locale' => 'en',
+            'slug' => 'legacy-privacy-notice',
+            'title' => 'Legacy Privacy Notice',
+            'excerpt' => 'Previously published copy.',
+            'body' => '<p>Old published content.</p>',
+            'status' => 'published',
+            'metadata' => ['version' => '0.9', 'review_status' => 'approved'],
+            'published_at' => now(),
+        ]);
+
         $this->seed(ProfessionalLegalPagesSeeder::class);
 
         $this->assertDatabaseCount('content_entries', 8);
@@ -109,6 +121,10 @@ class LegalPagesAndInsightPublishingTest extends TestCase
                 $this->assertNull($entry->published_at);
                 $this->assertNotEmpty($entry->title);
                 $this->assertNotEmpty($entry->body);
+                if ($type === 'privacy_policy' && $locale === 'en') {
+                    $this->assertSame('privacy-policy', $entry->slug);
+                    $this->assertSame('Privacy Policy', $entry->title);
+                }
             }
         }
 
