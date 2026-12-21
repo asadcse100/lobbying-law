@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\MediationApplicationDocument;
+use App\Services\ClamAvDocumentScanner;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -29,6 +30,9 @@ class MediationApplicationDocumentsTest extends TestCase
     public function test_admin_can_upload_and_publish_a_mediation_application_pdf(): void
     {
         Storage::fake('local');
+        $this->mock(ClamAvDocumentScanner::class, function ($mock): void {
+            $mock->shouldReceive('scan')->once()->andReturn('clean');
+        });
         $admin = $this->administrator();
 
         $this->actingAs($admin)->withHeader('Accept', 'application/json')->post('/api/v1/admin/settings/mediation-documents/application_form', [
