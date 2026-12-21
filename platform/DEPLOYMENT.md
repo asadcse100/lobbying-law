@@ -101,6 +101,8 @@ Set `INTERNAL_SERVICE_TOKEN`, `OPENAI_API_KEY`, `OPENAI_MODEL` and `ALLOWED_PUBL
 
 ## Private document storage migration
 
+Before enabling S3, install the optional Flysystem driver in the API project with `composer require league/flysystem-aws-s3-v3:^3.25.1` and commit both composer.json and composer.lock. The API remains on local private storage until the adapter is installed.
+
 The API supports local private storage for development and a private S3 disk for production/staging acceptance. Before changing ADR_DOCUMENT_DISK, create and configure the encrypted S3 bucket, then run:
 
     cd platform/apps/api
