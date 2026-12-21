@@ -430,7 +430,7 @@ class PortalCaseController extends Controller
         $path = $file->storeAs(
             'case-documents/'.$case->id,
             Str::uuid()->toString().'.'.$extension,
-            'local',
+            config('adr.document_disk', 'local'),
         );
 
         if (! $path) {
@@ -470,7 +470,7 @@ class PortalCaseController extends Controller
                 return $document;
             });
         } catch (\Throwable $exception) {
-            Storage::disk('local')->delete($path);
+            Storage::disk(config('adr.document_disk', 'local'))->delete($path);
             report($exception);
             throw $exception;
         }
@@ -499,7 +499,7 @@ class PortalCaseController extends Controller
             abort(404);
         }
 
-        if ($document->scan_status !== 'clean' || ! Storage::disk('local')->exists($document->storage_path)) {
+        if ($document->scan_status !== 'clean' || ! Storage::disk(config('adr.document_disk', 'local'))->exists($document->storage_path)) {
             abort(404, 'This document is unavailable.');
         }
 
@@ -508,7 +508,7 @@ class PortalCaseController extends Controller
             'sha256' => $document->sha256,
         ]);
 
-        return Storage::disk('local')->download($document->storage_path, $document->original_filename, [
+        return Storage::disk(config('adr.document_disk', 'local'))->download($document->storage_path, $document->original_filename, [
             'Content-Type' => 'application/octet-stream',
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, no-store, max-age=0',
