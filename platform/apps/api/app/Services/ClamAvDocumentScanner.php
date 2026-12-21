@@ -157,7 +157,7 @@ class ClamAvDocumentScanner
     }
 
     /**
-     * ClamD closes a non-session connection after returning its reply.
+     * ClamD uses the same NUL record terminator for replies to z-framed commands.
      *
      * @param resource $socket
      */
@@ -165,26 +165,21 @@ class ClamAvDocumentScanner
     {
         $reply = '';
 
-        while (! feof($socket)) {
-            $chunk = @fread($socket, 4096);
+        while (strlen($reply) < 8192) {
+            $chunk = @fread($socket, 1024);
 
-            if ($chunk === false) {
-                return '';
-            }
-
-            if ($chunk === '') {
-                $metadata = stream_get_meta_data($socket);
-
-                if (($metadata['timed_out'] ?? false) || feof($socket)) {
-                    break;
-                }
-
+            if ($chunk === false || $chunk === '') {
                 return '';
             }
 
             $reply .= $chunk;
+            $terminator = strpos($reply, "\\0");
+
+            if ($terminator !== false) {
+                return substr($reply, 0, $terminator);
+            }
         }
 
-        return $reply;
+        return '';
     }
 }
