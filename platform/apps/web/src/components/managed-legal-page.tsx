@@ -29,7 +29,7 @@ export default function ManagedLegalPage({locale,type,fallback}:{locale:Locale;t
   };
   const effectiveDate=String(entry.metadata?.effective_date??"");
   const version=String(entry.metadata?.version??"");
-  return <div className="inner-page managed-legal-page">
+  return <div className="inner-page managed-legal-page legal-notice-page">
     <section className="inner-hero">
       <span className="section-index">{labels[type]}</span>
       <h1>{entry.title}</h1>
@@ -39,6 +39,6 @@ export default function ManagedLegalPage({locale,type,fallback}:{locale:Locale;t
         {version&&<span>{bn?"সংস্করণ ":"Version "}{version}</span>}
       </div>
     </section>
-    <section className="section-block managed-legal-body rich-content-rendered" dangerouslySetInnerHTML={{__html:entry.body??""}} />
+    <section className="section-block managed-legal-body rich-content-rendered legal-document" dangerouslySetInnerHTML={{__html:entry.body??""}} />
   </div>;
 }
