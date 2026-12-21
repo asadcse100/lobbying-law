@@ -35,11 +35,11 @@ class PublicMediationApplicationDocumentController extends Controller
             ->where('is_active', true)
             ->firstOrFail();
 
-        $disk = Storage::disk('local');
+        $disk = Storage::disk(config('adr.document_disk', 'local'));
         abort_unless($disk->exists($record->storage_path), 404, 'The requested PDF is not available.');
 
-        return response()->download(
-            $disk->path($record->storage_path),
+        return $disk->download(
+            $record->storage_path,
             $record->original_filename,
             [
                 'Content-Type' => 'application/pdf',
