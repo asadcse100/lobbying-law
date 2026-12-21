@@ -7,6 +7,7 @@ umask 077
 : "$MYSQL_CNF"
 : "$DB_NAME"
 : "$BACKUP_DB_OBJECT"
+: "$BACKUP_DB_SHA256_OBJECT"
 : "$BACKUP_AGE_IDENTITY"
 : "$DOCUMENTS_SNAPSHOT_URI"
 : "$RESTORED_DOCUMENTS_BUCKET"
@@ -27,6 +28,10 @@ trap 'rm -rf "$tmp"' EXIT
 
 echo "Downloading encrypted staging database backup."
 aws s3 cp "$BACKUP_DB_OBJECT" "$tmp/database.sql.gz.age" --region "$AWS_REGION" --only-show-errors
+aws s3 cp "$BACKUP_DB_SHA256_OBJECT" "$tmp/database.sql.gz.age.sha256" --region "$AWS_REGION" --only-show-errors
+expected_hash="$(awk '{print $1}' "$tmp/database.sql.gz.age.sha256")"
+actual_hash="$(sha256sum "$tmp/database.sql.gz.age" | awk '{print $1}')"
+[[ -n "$expected_hash" && "$expected_hash" == "$actual_hash" ]] || { echo "Encrypted database backup checksum verification failed." >&2; exit 2; }
 
 echo "Decrypting and restoring into staging database: $DB_NAME"
 age -d -i "$BACKUP_AGE_IDENTITY" "$tmp/database.sql.gz.age" \
