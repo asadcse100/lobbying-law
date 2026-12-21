@@ -2287,3 +2287,35 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
   .header-actions .header-language-button{order:2;flex:0 0 auto}
   .header-actions .header-apply-button{order:3;flex:1 0 100%;width:100%}
 }
+
+
+/* Center the four legal notice pages without changing other long-form pages. */
+.site-shell .legal-notice-page .inner-hero,
+.site-shell .managed-legal-page .inner-hero {
+  text-align: center;
+}
+.site-shell .legal-notice-page .inner-hero > p,
+.site-shell .managed-legal-page .inner-hero > p {
+  margin-inline: auto;
+}
+.site-shell .managed-legal-page .managed-legal-meta {
+  justify-content: center;
+}
+.site-shell .legal-notice-page .legal-draft {
+  text-align: center;
+}
+.site-shell .legal-notice-page .legal-draft p {
+  margin-inline: auto;
+}
+.site-shell .managed-legal-page .managed-legal-body {
+  margin-inline: auto;
+  text-align: center;
+}
+.site-shell .managed-legal-page .managed-legal-body :is(p, li, blockquote, td, th) {
+  text-align: center;
+}
+.site-shell .managed-legal-page .managed-legal-body :is(ul, ol) {
+  margin-inline: auto;
+  padding-inline: 0;
+  list-style-position: inside;
+}
