@@ -6,7 +6,7 @@ export function generateStaticParams() { return locales.map((locale) => ({ local
 
 export default async function DisclaimerPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params; if (!isLocale(locale)) notFound(); const bn = locale === "bn";
-  return <ManagedLegalPage locale={locale} type="disclaimer" fallback={<div className="inner-page">
+  return <ManagedLegalPage locale={locale} type="disclaimer" fallback={<div className="inner-page legal-notice-page">
     <section className="inner-hero"><span className="section-index">LEGAL / DISCLAIMER</span><h1>{bn ? "গুরুত্বপূর্ণ দায়-অস্বীকার" : "Important disclaimer"}</h1><p>{bn ? "ADR-এর প্রকৃতি, স্বেচ্ছাসম্মতি ও ফলাফলের বিষয়ে গুরুত্বপূর্ণ তথ্য।" : "Important information about the voluntary nature of ADR and the absence of guaranteed outcomes."}</p></section>
     <section className="section-block legal-draft"><div className="draft-label">{bn ? "চূড়ান্ত ভাষা আইনগত অনুমোদনসাপেক্ষ" : "FINAL WORDING SUBJECT TO LEGAL APPROVAL"}</div>
       <h2>{bn ? "কোনো ফলাফলের নিশ্চয়তা নেই" : "No outcome is guaranteed"}</h2><p>{bn ? "মধ্যস্থতা আলোচনার একটি প্রক্রিয়া। ঋণ আদায়, সমঝোতা, নির্দিষ্ট সময়ের মধ্যে নিষ্পত্তি বা অন্য কোনো নির্দিষ্ট ফলাফলের নিশ্চয়তা দেওয়া হয় না।" : "Mediation is a process for discussion. No loan recovery, settlement, resolution within a fixed period or other specific outcome is guaranteed."}</p>
