@@ -66,7 +66,7 @@ Use synthetic organizations, invited user accounts and dummy PDFs.
 
 Do not change ADR_DOCUMENT_DISK until the destination bucket and migration are verified.
 
-1. Create a dedicated private AWS S3 bucket for documents. Enable Block Public Access and default server-side encryption with AWS KMS. Keep the KMS key and bucket in an approved region.
+1. Before enabling S3 storage, install its optional adapter in the API project: `composer require league/flysystem-aws-s3-v3:^3.25.1`. Commit the resulting composer.json and composer.lock together. Then create a dedicated private AWS S3 bucket for documents. Enable Block Public Access and default server-side encryption with AWS KMS. Keep the KMS key and bucket in an approved region.
 2. Use an IAM role/user scoped to the documents bucket only, with the minimum required object and bucket permissions. Permit KMS encrypt/decrypt/data-key operations only for the document key and required role.
 3. Configure AWS_DOCUMENTS_BUCKET, AWS credentials/role, region, and AWS_S3_KMS_KEY_ID in secret storage. Keep AWS_SERVER_SIDE_ENCRYPTION=aws:kms.
 4. Run a dry run first:
@@ -82,7 +82,7 @@ Do not change ADR_DOCUMENT_DISK until the destination bucket and migration are v
 7. Only after the copy report and object metadata checks pass, set ADR_DOCUMENT_DISK=private_documents_s3, clear Laravel config cache, restart workers and run upload/download tests.
 8. Keep the source copy until the backup and restore test is accepted. Rollback is to switch the disk setting back to the source disk, not to delete the S3 objects.
 
-The configured S3 adapter uses private object visibility and applies the AWS KMS server-side encryption parameters to writes. Keep S3 ACL support compatible with the Flysystem S3 adapter, or adapt the storage adapter before enforcing ACL-disabled Object Ownership on the bucket. Block Public Access must still be enabled.
+The configured Flysystem S3 adapter applies private object visibility (S3 ACL) and the AWS KMS server-side encryption parameters to writes. For this implementation, keep bucket ACLs enabled with private ACLs while S3 Block Public Access blocks public ACL grants. Do not choose BucketOwnerEnforced ACL-disabled Object Ownership unless the adapter is replaced/configured to omit ACL headers and that change is tested first.
 
 ## 6. SMTP verification
 
