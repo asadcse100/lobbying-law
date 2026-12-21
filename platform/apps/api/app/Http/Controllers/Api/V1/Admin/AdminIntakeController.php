@@ -148,7 +148,7 @@ class AdminIntakeController extends Controller
                 'created_at' => $application->created_at,
                 'application_data' => $application->application_data,
             ],
-        ]);
+        ])->header('Cache-Control', 'private, no-store')->header('Pragma', 'no-cache');
     }
 
     public function updateOnlineMediationApplicationStatus(Request $request, int $id): JsonResponse
