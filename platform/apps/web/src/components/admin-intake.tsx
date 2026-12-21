@@ -15,7 +15,7 @@ type IntakeItem = {
   applicant_name?: string;
   name?: string;
   organisation: string | null;
-  email: string;
+  email?: string | null;
   phone?: string | null;
   counterparty_name?: string | null;
   dispute_category?: string;
@@ -226,10 +226,11 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
       want: { resched: bangla ? "পুনঃতফসিল / পুনর্গঠন" : "Rescheduling / restructuring", exit: bangla ? "এককালীন নিষ্পত্তি" : "One-time settlement", interest: bangla ? "সুদ / হিসাবের স্থিতি" : "Interest / account balance", security: bangla ? "বন্ধক / গ্যারান্টি / চেক" : "Mortgage / guarantee / cheque" },
       loantype: { term: bangla ? "মেয়াদি / প্রকল্প ঋণ" : "Term / project loan", working: bangla ? "চলতি মূলধন / CC / overdraft" : "Working capital / CC / overdraft", trade: bangla ? "LC / আমদানি / রপ্তানি অর্থায়ন" : "LC / import / export finance", workorder: bangla ? "কার্যাদেশের বিপরীতে ঋণ" : "Loan against work order", home: bangla ? "গৃহঋণ" : "Home loan", personal: bangla ? "ব্যক্তিগত / গাড়ি / কার্ড ঋণ" : "Personal / car / card loan", other: bangla ? "অন্যান্য" : "Other" },
     };
-    if (Array.isArray(value)) return value.map((item) => translations[key]?.[String(item)] ?? String(item)).join(", ");
+    const translationKey = /^p[0-5]_/.test(key) ? key.replace(/^p[0-5]_/, "") : key;
+    if (Array.isArray(value)) return value.map((item) => translations[translationKey]?.[String(item)] ?? String(item)).join(", ");
     if (typeof value === "boolean") return value ? (bangla ? "হ্যাঁ" : "Yes") : (bangla ? "না" : "No");
     const raw = String(value ?? "");
-    return translations[key]?.[raw] ?? raw;
+    return translations[translationKey]?.[raw] ?? raw;
   }
 
   const statusLabel = (value: string) => {
@@ -330,6 +331,7 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
                 ? item.message
                 : item.details;
             const claim = queue === "adr" || isOnlineMediation ? item.claim_amount_band : item.claim_amount_range;
+            const applicationAnswers = onlineDetails[item.id]?.application_data?.answers;
 
             return <Fragment key={item.id}>
               <tr>
@@ -363,9 +365,9 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
                     <strong>{bn ? "সম্পূর্ণ অনলাইন আবেদন" : "Full online application"} · {item.reference}</strong>
                     <span>{bn ? "পক্ষের সংখ্যা: " : "Parties: "}{item.party_count ?? "—"} · {String(item.language ?? "en").toUpperCase()}</span>
                   </div>
-                  {onlineDetails[item.id]?.application_data?.answers ? (
+                  {applicationAnswers ? (
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))", gap: "12px" }}>
-                      {Object.entries(onlineDetails[item.id].application_data.answers as Record<string, unknown>)
+                      {Object.entries(applicationAnswers)
                         .filter(([key, value]) => key !== "website" && value !== "" && value !== null && value !== undefined && value !== false && (!Array.isArray(value) || value.length > 0))
                         .map(([key, value]) => <div key={key} style={{ padding: "10px 12px", background: "#fff", border: "1px solid #e0ddd4", minWidth: 0 }}>
                           <strong style={{ display: "block", marginBottom: "4px", fontSize: "13px" }}>{onlineAnswerLabel(key, bn)}</strong>
