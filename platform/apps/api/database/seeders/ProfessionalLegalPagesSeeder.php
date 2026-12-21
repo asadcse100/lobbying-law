@@ -264,11 +264,32 @@ HTML,
             foreach ($documents as $type => $locales) {
                 foreach (['en', 'bn'] as $locale) {
                     $content = $locales[$locale];
-                    $entry = ContentEntry::query()->firstOrNew([
-                        'content_type' => $type,
-                        'locale' => $locale,
-                        'slug' => $locales['slug'],
-                    ]);
+                    $existingEntries = ContentEntry::query()
+                        ->where('content_type', $type)
+                        ->where('locale', $locale)
+                        ->get();
+
+                    $entry = $existingEntries->firstWhere('slug', $locales['slug'])
+                        ?? $existingEntries->first();
+
+                    foreach ($existingEntries as $existingEntry) {
+                        if ($entry && $existingEntry->is($entry)) {
+                            continue;
+                        }
+
+                        // Retire any older duplicate so it cannot remain the public version.
+                        $existingEntry->update([
+                            'status' => 'draft',
+                            'published_at' => null,
+                        ]);
+                    }
+
+                    if (! $entry) {
+                        $entry = new ContentEntry([
+                            'content_type' => $type,
+                            'locale' => $locale,
+                        ]);
+                    }
 
                     $metadata = is_array($entry->metadata) ? $entry->metadata : [];
                     unset($metadata['effective_date']);
@@ -276,6 +297,7 @@ HTML,
                     $metadata['review_status'] = 'draft';
 
                     $entry->fill([
+                        'slug' => $locales['slug'],
                         'title' => $content['title'],
                         'excerpt' => $content['excerpt'],
                         'body' => $content['body'],
