@@ -196,6 +196,11 @@ class StoreOnlineMediationApplicationController extends Controller
         $clean = [];
 
         foreach ($input as $key => $value) {
+            // Laravel's ConvertEmptyStringsToNull middleware also normalises nested JSON values.
+            if ($value === null) {
+                continue;
+            }
+
             $allowedPartyField = preg_match('/^p[0-5]_('.implode('|', self::PARTY_FIELDS).')$/', (string) $key) === 1;
             if (! $allowedPartyField && ! in_array($key, self::ANSWER_FIELDS, true)) {
                 continue;
