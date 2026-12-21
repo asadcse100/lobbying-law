@@ -50,7 +50,7 @@ class StoreOnlineMediationApplicationController extends Controller
         $rules = [
             'p0_type' => ['required', 'string', Rule::in(['person', 'business', 'bank', 'government', 'other'])],
             'p0_name' => ['required', 'string', 'min:2', 'max:190'],
-            'p0_phone' => ['required', 'string', 'min:7', 'max:40'],
+            'p0_phone' => ['required', 'string', 'min:7', 'max:40', 'regex:/^[0-9০-৯+().\\s-]+$/u'],
             'p0_email' => ['nullable', 'email:rfc', 'max:190'],
             'kind' => ['required', 'string', Rule::in(['bizbank', 'personbank', 'b2b', 'p2p', 'b2g', 'other'])],
             'nature' => ['required', 'string', 'min:10', 'max:3000'],
@@ -86,6 +86,33 @@ class StoreOnlineMediationApplicationController extends Controller
         if ($partyCount < 2 || $partyCount > 6) {
             throw ValidationException::withMessages([
                 'answers' => ['Please provide details for at least two and no more than six parties.'],
+            ]);
+        }
+
+        // A malicious request must not skip party B and submit party C as the counterparty.
+        for ($index = 0; $index < $partyCount; $index++) {
+            if (blank($answers['p'.$index.'_type'] ?? null) || blank($answers['p'.$index.'_name'] ?? null)) {
+                throw ValidationException::withMessages([
+                    'answers.p'.$index.'_name' => ['Complete each party in order, starting with Party A.'],
+                ]);
+            }
+        }
+
+        if (($answers['agree'] ?? null) === 'llca' && ! filter_var($answers['share'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+            throw ValidationException::withMessages([
+                'answers.share' => ['Consent is required before LLCA can contact the other parties.'],
+            ]);
+        }
+
+        if (($answers['mediator'] ?? null) === 'agreed' && blank($answers['medname'] ?? null)) {
+            throw ValidationException::withMessages([
+                'answers.medname' => ['Please provide the agreed mediator name(s).'],
+            ]);
+        }
+
+        if (($answers['language'] ?? null) === 'other' && blank($answers['langother'] ?? null)) {
+            throw ValidationException::withMessages([
+                'answers.langother' => ['Please state the mediation language.'],
             ]);
         }
 
