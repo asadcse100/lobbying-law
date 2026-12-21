@@ -293,7 +293,7 @@ export default function MediationOnlineApplication({ locale }: { locale: Locale 
     const visibleFields = fields.filter((field) => (!field.visible || field.visible(answers)) && fieldValue(field));
     return (
       <section className={styles.reviewSection} key={title}>
-        <h4><span>{title}</span><button type="button" className={styles.textButton} onClick={() => { setStep(index); setCompleted(false); }}>{bn ? "সংশোধন" : "Edit"}</button></h4>
+        <h4><span>{title}</span>{!completed && <button type="button" className={styles.textButton} onClick={() => { setStep(index); setErrors({}); setFailure(""); }}>{bn ? "সংশোধন" : "Edit"}</button>}</h4>
         <dl>{visibleFields.map((field) => <div key={field.id}><dt>{field.label[language]}</dt><dd>{fieldValue(field)}</dd></div>)}</dl>
       </section>
     );
