@@ -774,10 +774,11 @@ class AdminCaseController extends Controller
         }
 
         $extension = strtolower((string) ($file->guessExtension() ?: 'bin'));
+        $diskName = (string) config('adr.document_disk', 'local');
         $storagePath = $file->storeAs(
             'case-documents/'.$case->id,
             Str::uuid()->toString().'.'.$extension,
-            'local',
+            $diskName,
         );
 
         if (! $storagePath) {
@@ -818,7 +819,7 @@ class AdminCaseController extends Controller
                 return $document;
             });
         } catch (\Throwable $exception) {
-            Storage::disk('local')->delete($storagePath);
+            Storage::disk($diskName)->delete($storagePath);
             report($exception);
             throw $exception;
         }
@@ -842,7 +843,9 @@ class AdminCaseController extends Controller
     ): \Symfony\Component\HttpFoundation\StreamedResponse {
         abort_unless($document->mediation_case_id === $case->id, 404);
 
-        if ($document->scan_status !== 'clean' || ! Storage::disk('local')->exists($document->storage_path)) {
+        $disk = Storage::disk(config('adr.document_disk', 'local'));
+
+        if ($document->scan_status !== 'clean' || ! $disk->exists($document->storage_path)) {
             abort(404, 'This document is unavailable.');
         }
 
@@ -851,7 +854,7 @@ class AdminCaseController extends Controller
             'sha256' => $document->sha256,
         ]);
 
-        return Storage::disk('local')->download($document->storage_path, $document->original_filename, [
+        return $disk->download($document->storage_path, $document->original_filename, [
             'Content-Type' => 'application/octet-stream',
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, no-store, max-age=0',
