@@ -52,7 +52,7 @@ export default function AdminAiManagement({ locale }:{locale:Locale}) {
     }catch(e){setError(e instanceof Error?e.message:"Could not load AI management.");}
     finally{setLoading(false);}
   },[]);
-  useEffect(()=>{void load();},[load]);
+  useEffect(()=>{void Promise.resolve().then(load);},[load]);
 
   function edit(provider:Provider){
     setEditId(provider.id);
