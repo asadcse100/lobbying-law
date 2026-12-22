@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Admin\AdminCaseController;
+use App\Http\Controllers\Api\V1\Admin\AdminFileManagerController;
 use App\Http\Controllers\Api\V1\Admin\AdminDashboardController;
 use App\Http\Controllers\Api\V1\Admin\AdminIntakeController;
 use App\Http\Controllers\Api\V1\Admin\AdminUserController;
@@ -73,6 +74,10 @@ Route::prefix('v1')->group(function (): void {
         ->middleware(['auth:sanctum', 'role:super_admin,admin,intake_officer,case_manager,compliance_officer,content_manager,user_manager,partner_manager,finance_manager,mediator_coordinator', 'mfa.verified'])
         ->group(function (): void {
             Route::get('/dashboard', AdminDashboardController::class)->middleware('permission:dashboard.view');
+            Route::prefix('files')->middleware('permission:files.view')->group(function (): void {
+                Route::get('/', [AdminFileManagerController::class, 'index']);
+                Route::get('/{kind}/{id}/download', [AdminFileManagerController::class, 'download'])->whereNumber('id');
+            });
             Route::prefix('ai')->middleware('permission:ai.manage')->group(function (): void {
                 Route::get('/overview', [AdminAiManagementController::class, 'overview']);
                 Route::get('/providers', [AdminAiManagementController::class, 'providers']);
