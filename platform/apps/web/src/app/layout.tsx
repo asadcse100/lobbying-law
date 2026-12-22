@@ -7,6 +7,7 @@ import "./payment-result-theme.css";
 import "./gateway-settings-theme.css";
 import "./admin-ai-theme.css";
 import "./ai-assistant.css";
+import "./admin-design-system.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://lobbyingandlaw.com"),
