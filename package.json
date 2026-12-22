@@ -1,12 +1,25 @@
 {
-  "name": "lobbying-and-the-law-react",
+  "name": "lobbying-law-public-site",
   "private": true,
   "version": "1.1.1",
   "type": "module",
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": ">=22.14.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "platform:install": "pnpm --dir platform install --frozen-lockfile",
+    "platform:dev": "pnpm --dir platform dev",
+    "platform:build": "pnpm --dir platform build",
+    "platform:lint": "pnpm --dir platform lint",
+    "platform:typecheck": "pnpm --dir platform typecheck",
+    "platform:check": "pnpm --dir platform lint && pnpm --dir platform typecheck",
+    "api:test": "composer --working-dir=platform/apps/api test",
+    "infra:up": "docker compose -f platform/docker-compose.yml up -d mysql redis clamav ai-service",
+    "infra:down": "docker compose -f platform/docker-compose.yml down"
   },
   "dependencies": {
     "react": "^19.1.1",
