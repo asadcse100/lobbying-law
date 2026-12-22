@@ -1,22 +1,62 @@
-# Lobbying & The Law — Cloudflare Pages Ready
+# Lobbying & The Law — Cloudflare Pages
 
-This package is prepared for a GitHub Repository -> Cloudflare Pages deployment.
+This guide applies only to the existing React/Vite public website at the repository root. The Next.js staging platform under platform/ is a separate application and must not be selected as the public-site build target.
 
 ## Cloudflare Pages settings
-- Build command: `pnpm run build`
-- Build output directory: `dist`
-- Root directory: `/`
-- Production branch: `main`
 
-## Important
-Upload/replace the files at the ROOT of the GitHub repository. Do not place the project inside an extra `lawsite-fixed/` or `dist/` folder.
+- Framework preset: Vite
+- Root directory: /
+- Build command: pnpm run build
+- Build output directory: dist
+- Node.js version: 22.14.0 or newer
+- Package manager: PNPM 12.8.1
 
-Commit and push:
+Keep the production branch already configured in the Cloudflare Pages project. Do not change it to the staging branch as part of routine platform development. Confirm the production branch in the Cloudflare dashboard before pushing a production deployment.
 
-```bash
+## Repository layout contract
+
+Cloudflare Pages must continue to build from the repository root while the current Vite site remains deployed from this layout:
+
+- Entry document: index.html
+- Source: src/
+- Public assets: public/
+- Vite configuration: vite.config.js
+- Build output: dist/
+
+Do not set the Pages root directory to platform/ or apps/ai-service/. Do not move the root website files without a separately tested deployment migration.
+
+## Build locally
+
+From the repository root:
+
+~~~bash
+pnpm install --frozen-lockfile
+pnpm run build
+~~~
+
+The root package uses pnpm-lock.yaml as its only authoritative JavaScript lockfile. The old root package-lock.json has been removed to avoid npm/PNPM lockfile conflicts.
+
+## Deploying a public-site change
+
+Only push the commit to the production branch that is already configured in the Cloudflare Pages project:
+
+~~~bash
 git add .
-git commit -m "Fix Cloudflare Pages build"
-git push origin main
-```
+git commit -m "Update public website"
+git push origin <configured-production-branch>
+~~~
 
-The project intentionally does not depend on `@vitejs/plugin-react`; `package.json` and `pnpm-lock.yaml` are kept in sync so Cloudflare's frozen-lockfile install can proceed.
+Do not push staging/adr-platform-foundation or chore branches to the production branch. Test changes in a Cloudflare preview deployment before production.
+
+## Separate staging platform
+
+The Next.js + Laravel platform has its own PNPM workspace and lockfile under platform/. Use the repository-root convenience scripts:
+
+~~~powershell
+pnpm platform:install
+pnpm platform:dev
+pnpm platform:build
+pnpm platform:check
+~~~
+
+These commands do not change the Cloudflare public-site build target. See [the repository structure guide](docs/REPOSITORY-STRUCTURE.md) and [platform setup](platform/README.md) for details.
