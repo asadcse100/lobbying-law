@@ -157,3 +157,12 @@ CI mocks the scanner to test fail-closed behaviour; that does not prove ClamAV i
 - Role-matrix UAT, penetration testing, rollback rehearsal and written go-live approval.
 
 This branch contains Phase 3 code, UI and automated checks; it has not been deployed to staging, independently penetration-tested or legally approved for live mediation. Do not use real case documents until all release gates pass.
+
+
+## Central File Manager
+
+Staff can open the bilingual central file inventory at `/{locale}/admin/files`. Its API is `GET /api/v1/admin/files` and `GET /api/v1/admin/files/{kind}/{id}/download`. The manager indexes case documents, client vault documents (only for authorised compliance/administration roles), public mediation application forms, submitted mediation application PDFs and CMS cover images. Search and pagination are supported.
+
+The manager is a permission-filtered index, not a bypass around the source module. Case files still require case-document permissions, client vault access is restricted to `files.client_documents.view`, application submissions require `intake.view`, mediation form downloads require `settings.general.manage`, and CMS media requires an existing CMS permission. Staff authentication and MFA are required. Downloads are audited; unscanned or archived private files cannot be downloaded from this manager. There are deliberately no delete/archive controls in the central inventory.
+
+Private file workflows use `ADR_DOCUMENT_DISK` (default `local`); CMS cover images remain on the public disk. Before changing to S3, install the Flysystem S3 adapter, configure the private bucket, back up the database and private files, run the existing `llca:copy-private-documents` command, verify checksums/downloads, and only then change the environment setting.
