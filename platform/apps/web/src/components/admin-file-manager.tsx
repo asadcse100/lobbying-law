@@ -98,7 +98,7 @@ export default function AdminFileManager({ locale }: { locale: Locale }) {
   }, [kind, page, query]);
 
   useEffect(() => {
-    void load();
+    void Promise.resolve().then(load);
   }, [load]);
 
   const title = bn ? "কেন্দ্রীয় ফাইল ম্যানেজার" : "Central file manager";
