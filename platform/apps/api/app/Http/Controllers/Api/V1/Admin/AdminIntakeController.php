@@ -64,7 +64,7 @@ class AdminIntakeController extends Controller
     public function downloadMediationApplication(Request $request, int $id)
     {
         $submission = MediationApplicationSubmission::query()->findOrFail($id);
-        $disk = Storage::disk('local');
+        $disk = Storage::disk(config('adr.document_disk', 'local'));
 
         abort_unless(
             $submission->scan_status === 'clean' && $disk->exists($submission->storage_path),
