@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import type { Locale } from "@/lib/locale";
 import { apiRequest } from "@/lib/api-client";
 
-type Section = "dashboard" | "intake" | "applications" | "payments" | "cases" | "partners" | "cms" | "users" | "settings" | "profile" | "security" | "communications" | "ai";
+type Section = "dashboard" | "intake" | "applications" | "payments" | "cases" | "partners" | "files" | "cms" | "users" | "settings" | "profile" | "security" | "communications" | "ai";
 type AdminTheme = "light" | "dark";
 const ADMIN_THEME_EVENT = "llca-admin-theme-change";
 
@@ -41,6 +41,7 @@ const groups = [
     ["payments", "/admin/payments", "৳", "Payments & invoices", "পেমেন্ট ও ইনভয়েস", "finance.view"],
     ["cases", "/admin/cases", "▤", "Case management", "কেস ম্যানেজমেন্ট", "cases.manage"],
     ["partners", "/admin/partners", "◇", "Partners", "পার্টনার", "partners.view"],
+    ["files", "/admin/files", "▧", "File Manager", "ফাইল ম্যানেজার", "files.view"],
   ] },
   { name: "WEBSITE", bn: "ওয়েবসাইট", items: [
     ["cms", "/admin/cms", "▧", "CMS & content", "CMS ও কনটেন্ট", "cms.content.manage"],
@@ -93,6 +94,7 @@ const titles: Record<Section, [string, string]> = {
   payments: ["Payments & invoices", "পেমেন্ট ও ইনভয়েস"],
   cases: ["Case management", "কেস ম্যানেজমেন্ট"],
   partners: ["Partner management", "পার্টনার ব্যবস্থাপনা"],
+  files: ["Central file manager", "কেন্দ্রীয় ফাইল ম্যানেজার"],
   cms: ["Website CMS", "ওয়েবসাইট CMS"],
   users: ["User & role management", "ইউজার ও রোল ব্যবস্থাপনা"],
   settings: ["Platform settings", "প্ল্যাটফর্ম সেটিংস"],
