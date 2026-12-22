@@ -2,35 +2,12 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/lib/locale";
 import { apiRequest } from "@/lib/api-client";
 
 type Section = "dashboard" | "intake" | "applications" | "payments" | "cases" | "partners" | "files" | "cms" | "users" | "settings" | "profile" | "security" | "communications" | "ai";
-type AdminTheme = "light" | "dark";
-const ADMIN_THEME_EVENT = "llca-admin-theme-change";
-
-function subscribeToAdminTheme(onChange: () => void) {
-  window.addEventListener(ADMIN_THEME_EVENT, onChange);
-  window.addEventListener("storage", onChange);
-  return () => {
-    window.removeEventListener(ADMIN_THEME_EVENT, onChange);
-    window.removeEventListener("storage", onChange);
-  };
-}
-
-function getAdminThemeSnapshot(): AdminTheme {
-  try {
-    return window.localStorage.getItem("llca-admin-theme") === "dark" ? "dark" : "light";
-  } catch {
-    return "light";
-  }
-}
-
-function getAdminThemeServerSnapshot(): AdminTheme {
-  return "light";
-}
 type NavGroupName = "WORKSPACE" | "WEBSITE" | "ADMINISTRATION";
 
 const groups = [
@@ -115,7 +92,6 @@ export default function AdminWorkspaceShell({ locale, active, children }: { loca
   });
   const [openMenus, setOpenMenus] = useState<Set<Section>>(() => new Set(submenus[active] ? [active] : []));
   const [profileOpen, setProfileOpen] = useState(false);
-  const theme = useSyncExternalStore(subscribeToAdminTheme, getAdminThemeSnapshot, getAdminThemeServerSnapshot);
 
   useEffect(() => {
     let live = true;
@@ -124,16 +100,6 @@ export default function AdminWorkspaceShell({ locale, active, children }: { loca
       .catch(() => router.replace("/" + locale + "/admin/login"));
     return () => { live = false; };
   }, [locale, router]);
-
-  function toggleTheme() {
-    const nextTheme: AdminTheme = theme === "light" ? "dark" : "light";
-    try {
-      window.localStorage.setItem("llca-admin-theme", nextTheme);
-    } catch {
-      // Theme still changes for the current render if storage is unavailable.
-    }
-    window.dispatchEvent(new Event(ADMIN_THEME_EVENT));
-  }
 
   const allowed = useMemo(() => new Set(user?.permissions ?? []), [user]);
 
@@ -158,7 +124,7 @@ export default function AdminWorkspaceShell({ locale, active, children }: { loca
     });
   }
 
-  return <div className={"admin-shell " + (theme === "dark" ? "admin-theme-dark" : "admin-theme-light")}>
+  return <div className="admin-shell admin-theme-light">
     <aside className={"admin-sidebar" + (sidebarCollapsed ? " is-collapsed" : "")}>
       <div className="admin-brand-row">
         <Link className="admin-brand" href={"/" + locale + "/admin/dashboard"} aria-label="Lobbying and The Law dashboard">
@@ -214,9 +180,6 @@ export default function AdminWorkspaceShell({ locale, active, children }: { loca
         <div className="admin-topbar-actions">
           <span className="admin-secure-chip"><i /> {bn ? "নিরাপদ সেশন" : "Secure session"}</span>
           <Link className="admin-language-link" href={"/" + other + "/admin/" + active}>{bn ? "EN" : "বাংলা"}</Link>
-          <button className="admin-theme-toggle" type="button" onClick={toggleTheme} aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"} title={theme === "light" ? "Dark mode" : "Light mode"}>
-            <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span><span>{theme === "light" ? (bn ? "ডার্ক" : "Dark") : (bn ? "লাইট" : "Light")}</span>
-          </button>
           <div className="admin-profile-wrap">
             <button className="admin-profile-button" type="button" onClick={() => setProfileOpen((value) => !value)} aria-label="Open profile menu" aria-expanded={profileOpen}>
               <span className="admin-profile-avatar" aria-hidden="true">{user?.name?.trim().charAt(0).toUpperCase() || "A"}</span>
