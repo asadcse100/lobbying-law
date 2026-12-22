@@ -640,18 +640,7 @@
   color: var(--admin-muted);
 }
 
-/* AI management surface variables */
-.admin-shell {
-  --admin-text: var(--admin-text);
-  --admin-muted: var(--admin-muted);
-  --admin-heading: var(--admin-heading);
-  --admin-surface: var(--admin-surface);
-  --admin-border: var(--admin-border);
-  --admin-input: var(--admin-input);
-  --admin-table-head: var(--admin-table-head);
-  --admin-chart-track: var(--admin-chart-track);
-}
-
+/* AI management components use the shared variables defined at the shell root. */
 .admin-shell .admin-ai-table-wrap {
   border-color: var(--admin-border);
   background: var(--admin-surface);
