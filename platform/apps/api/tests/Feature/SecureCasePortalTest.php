@@ -993,6 +993,14 @@ class SecureCasePortalTest extends TestCase
         $party = $case->parties()->where('name', 'Counterparty Person')->firstOrFail();
 
         $this->actingAs($staff)
+            ->postJson('/api/v1/admin/cases/'.$case->id.'/invitations', [
+                'membership_role' => 'borrower',
+                'case_party_id' => $party->id,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['case_party_id']);
+
+        $this->actingAs($staff)
             ->patchJson('/api/v1/admin/cases/'.$case->id.'/parties/'.$party->id.'/contact', [
                 'email' => 'counterparty@example.test',
                 'phone' => '+8801700000005',

@@ -461,6 +461,11 @@ class AdminCaseController extends Controller
                 throw ValidationException::withMessages(['case_party_id' => ['Select the party this invitation belongs to.']]);
             }
             $party = $case->parties()->findOrFail($data['case_party_id']);
+            if (blank($party->email)) {
+                throw ValidationException::withMessages([
+                    'case_party_id' => ['Add an email address to this party before sending a portal invitation.'],
+                ]);
+            }
             $expectedRole = match ($party->party_type) {
                 'bank' => 'bank_representative',
                 'finance_company' => 'finance_company_representative',
