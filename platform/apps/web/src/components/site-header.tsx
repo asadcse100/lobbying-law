@@ -96,6 +96,17 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
             <small>BANGLADESH COMPANY LIMITED</small>
           </span>
         </Link>
+        <button
+          type="button"
+          className={"mobile-menu-trigger" + (open ? " is-open" : "")}
+          aria-label={open ? (bn ? "মেনু বন্ধ করুন" : "Close menu") : (bn ? "মেনু খুলুন" : "Open menu")}
+          aria-expanded={open}
+          aria-controls="site-navigation-drawer"
+          onClick={() => setOpen((value) => !value)}
+        >
+          <span className="mobile-menu-trigger-icon" aria-hidden="true"><span /><span /><span /></span>
+          <span>{bn ? "মেনু" : "Menu"}</span>
+        </button>
         <div className="header-actions">
           <Link className="button button-small header-apply-button" href={"/" + locale + "/apply"}>{bn ? "মধ্যস্থতার জন্য আবেদন" : "Apply for Mediation"} ↗</Link>
           <Link className="button button-outline button-small header-client-login" href={"/" + locale + "/client/login"}>{bn ? "ক্লায়েন্ট লগইন" : "Client Login"} ↗</Link>
