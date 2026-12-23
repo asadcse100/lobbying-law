@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import type { Locale } from "@/lib/locale";
 import { apiRequest } from "@/lib/api-client";
 
@@ -58,6 +59,20 @@ export default function AdminProfessionalApplications({ locale }: { locale: Loca
 
   return <div className="admin-management-page">
     <div className="dashboard-top"><div><span className="section-index">INTAKE / PROFESSIONAL APPLICATIONS</span><h2>{bn ? "পার্টনার, Mediator ও Advisor আবেদন" : "Professional applications"}</h2><p>{bn ? "পার্টনার, মধ্যস্থতাকারী, উপদেষ্টা এবং M&A আবেদন পর্যালোচনা ও status পরিচালনা করুন।" : "Review partner, mediator, adviser and M&A applications and manage their review status."}</p></div><strong className="intake-total">{items?.total ?? "—"} {bn ? "টি আবেদন" : "applications"}</strong></div>
+    <section className="admin-management-card professional-onboarding-guidance">
+      <div className="admin-management-heading">
+        <span className="section-index">APPROVAL / ACCOUNT PROVISIONING</span>
+        <h3>{bn ? "আবেদন অনুমোদন এবং Portal Account আলাদা ধাপ" : "Application approval and portal access are separate steps"}</h3>
+        <p>{bn
+          ? "Approved status শুধু আবেদনটির সিদ্ধান্ত রেকর্ড করে—এতে স্বয়ংক্রিয়ভাবে Login Account বা Case Access তৈরি হয় না। Client-কে Case নিবন্ধনের পর Case Invitation দিতে হবে; Mediator-কে যাচাইকৃত আবেদন ও আনুষ্ঠানিক Case Appointment-এর পর আমন্ত্রণ দিতে হবে; Partner-এর ক্ষেত্রে আগে প্রতিষ্ঠান যাচাই ও তৈরি করে Users & Roles-এ Partner Account যুক্ত করতে হবে, তারপর নির্দিষ্ট Case-এ access দিতে হবে।"
+          : "An Approved status records the application decision; it does not automatically create a login account or grant case access. Invite clients after case registration; invite mediators after application review and a formal case appointment; for partners, verify and create the organisation, add its partner account in Users & Roles, then grant access only to the relevant case."}</p>
+      </div>
+      <div className="application-guidance-actions">
+        <Link className="button button-outline button-small" href={"/" + locale + "/admin/cases"}>{bn ? "Case Management" : "Case Management"} ↗</Link>
+        <Link className="button button-outline button-small" href={"/" + locale + "/admin/partners"}>{bn ? "Partner Management" : "Partner Management"} ↗</Link>
+        <Link className="button button-outline button-small" href={"/" + locale + "/admin/users"}>{bn ? "Users & Roles" : "Users & Roles"} ↗</Link>
+      </div>
+    </section>
     {error && <p className="form-error" role="alert">{error}</p>}
     <section className="admin-management-card">
       <div className="admin-management-heading admin-management-heading-row"><h3>Application queue</h3><div className="application-filters">
