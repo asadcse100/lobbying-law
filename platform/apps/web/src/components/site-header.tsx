@@ -74,6 +74,14 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
         { href: "/payments", label: bn ? "ফি পেমেন্ট" : "Pay an invoice" },
       ],
     },
+    {
+      title: bn ? "পোর্টাল লগইন" : "Portal Login",
+      links: [
+        { href: "/client/login", label: bn ? "ক্লায়েন্ট লগইন" : "Client Login" },
+        { href: "/mediator/login", label: bn ? "মধ্যস্থতাকারী লগইন" : "Mediator Login" },
+        { href: "/partner/login", label: bn ? "পার্টনার লগইন" : "Partner Login" },
+      ],
+    },
   ];
 
   function close() { setOpen(false); }
@@ -89,9 +97,18 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
           </span>
         </Link>
         <div className="header-actions">
-          <Link className="button button-outline button-small header-client-login" href={"/" + locale + "/client/login"}>{bn ? "ক্লায়েন্ট লগইন" : "Client Login"} ↗</Link>
-          <Link className="button button-outline button-small header-language-button" href={languageHref} aria-label={bn ? "Switch language to English" : "বাংলায় পরিবর্তন করুন"}>{bn ? "English" : "বাংলা"} ⇄</Link>
           <Link className="button button-small header-apply-button" href={"/" + locale + "/apply"}>{bn ? "মধ্যস্থতার জন্য আবেদন" : "Apply for Mediation"} ↗</Link>
+          <Link className="button button-outline button-small header-client-login" href={"/" + locale + "/client/login"}>{bn ? "ক্লায়েন্ট লগইন" : "Client Login"} ↗</Link>
+          <details className="header-professional-dropdown">
+            <summary className="button button-outline button-small header-professional-trigger" aria-label={bn ? "পেশাগত পোর্টাল লগইন" : "Professional portal sign in"}>
+              {bn ? "Professional Login" : "Professional Login"} <span aria-hidden="true">⌄</span>
+            </summary>
+            <div className="header-professional-menu">
+              <Link href={"/" + locale + "/mediator/login"}>{bn ? "মধ্যস্থতাকারী লগইন" : "Mediator Login"} <span aria-hidden="true">↗</span></Link>
+              <Link href={"/" + locale + "/partner/login"}>{bn ? "পার্টনার লগইন" : "Partner Login"} <span aria-hidden="true">↗</span></Link>
+            </div>
+          </details>
+          <Link className="button button-outline button-small header-language-button" href={languageHref} aria-label={bn ? "Switch language to English" : "বাংলায় পরিবর্তন করুন"}>{bn ? "English" : "বাংলা"} ⇄</Link>
         </div>
       </header>
 
@@ -126,8 +143,6 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
           </nav>
           <div className="side-menu-bottom">
             <Link href={"/" + locale + "/portal"} onClick={close}>{bn ? "কেস পোর্টাল" : "Case portal"} ↗</Link>
-            <Link href={"/" + locale + "/client/login"} onClick={close}>{bn ? "ক্লায়েন্ট লগইন" : "Client Login"} ↗</Link>
-            <Link href={"/" + locale + "/mediator/login"} onClick={close}>{bn ? "মধ্যস্থতাকারী লগইন" : "Mediator Login"} ↗</Link>
             <Link href={languageHref} onClick={close}>{bn ? "English" : "বাংলা"} ⇄</Link>
           </div>
         </aside>
