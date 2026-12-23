@@ -67,6 +67,38 @@ export default function AdminAuthShell({
     },
   }[audience];
 
+  const accessHelp = page !== "login" ? null : ({
+    staff: null,
+    account: null,
+    client: {
+      kicker: bn ? "কেস পোর্টালে প্রবেশাধিকার" : "CLIENT PORTAL ACCESS",
+      title: bn ? "মধ্যস্থতার আবেদন দিয়ে শুরু করুন" : "Start with a mediation application",
+      description: bn
+        ? "ক্লায়েন্ট পোর্টালে উন্মুক্ত Registration নেই। আবেদন পর্যালোচনা ও Case নিবন্ধনের পর অনুমোদিত আমন্ত্রণ পাঠানো হলে Account সক্রিয় করতে পারবেন।"
+        : "Client accounts are not created through public self-registration. After review and case registration, an authorised invitation will let you activate your account.",
+      href: "/apply",
+      label: bn ? "মধ্যস্থতার জন্য আবেদন" : "Apply for Mediation",
+    },
+    mediator: {
+      kicker: bn ? "প্যানেলে অন্তর্ভুক্তির আবেদন" : "MEDIATOR PANEL APPLICATION",
+      title: bn ? "মধ্যস্থতাকারী হিসেবে আবেদন করুন" : "Apply to join the mediator panel",
+      description: bn
+        ? "আপনার পেশাগত যোগ্যতা ও অভিজ্ঞতা জমা দিন। আবেদন যাচাই ও আনুষ্ঠানিক Case Appointment-এর পর নিরাপদ Login Invitation দেওয়া হবে।"
+        : "Submit your professional qualifications and experience. Secure portal access follows application review and a formal case-specific appointment invitation.",
+      href: "/mediators/apply",
+      label: bn ? "মধ্যস্থতাকারী হিসেবে আবেদন" : "Apply as a Mediator",
+    },
+    partner: {
+      kicker: bn ? "প্রাতিষ্ঠানিক সহযোগিতার আবেদন" : "PARTNER APPLICATION",
+      title: bn ? "পার্টনার হিসেবে যুক্ত হোন" : "Apply to become a partner",
+      description: bn
+        ? "প্রতিষ্ঠানের তথ্য ও সহযোগিতার প্রস্তাব পাঠান। যাচাই ও অনুমোদনের পর Admin আপনার প্রতিষ্ঠানের জন্য Partner Account ও প্রাসঙ্গিক Access ব্যবস্থা করবে।"
+        : "Share your organisation details and collaboration proposal. Following verification and approval, the LLCA team will arrange the appropriate partner account and access.",
+      href: "/partners",
+      label: bn ? "পার্টনার হিসেবে আবেদন" : "Apply as a Partner",
+    },
+  }[audience]);
+
   return (
     <div className="admin-auth-shell">
       <header className="admin-auth-topbar">
@@ -94,7 +126,21 @@ export default function AdminAuthShell({
             {content.benefits.map((benefit, index) => <div key={benefit}><span>{String(index + 1).padStart(2, "0")}</span>{benefit}</div>)}
           </div>
         </aside>
-        <main className="admin-auth-card-area">{children}</main>
+        <main className="admin-auth-card-area">
+          {children}
+          {accessHelp && (
+            <section className="auth-application-access" aria-label={accessHelp.kicker}>
+              <div>
+                <span className="section-index">{accessHelp.kicker}</span>
+                <strong>{accessHelp.title}</strong>
+                <p>{accessHelp.description}</p>
+              </div>
+              <Link className="auth-application-link" href={"/" + locale + accessHelp.href}>
+                {accessHelp.label} <span aria-hidden="true">↗</span>
+              </Link>
+            </section>
+          )}
+        </main>
       </div>
 
       <footer className="admin-auth-footer">{content.footer}</footer>
