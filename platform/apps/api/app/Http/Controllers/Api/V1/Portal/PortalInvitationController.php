@@ -26,6 +26,7 @@ class PortalInvitationController extends Controller
             'data' => [
                 'name' => $invitation->member->user->name,
                 'email' => $invitation->member->user->email,
+                'membership_role' => $invitation->member->membership_role,
                 'case_reference' => $invitation->mediationCase->reference,
                 'password_required' => ! $invitation->member->user->is_active,
                 'expires_at' => $invitation->expires_at,
