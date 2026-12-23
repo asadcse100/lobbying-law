@@ -981,3 +981,57 @@
   background: #263b55;
   border-color: #526a83;
 }
+
+
+/* Dark mode: organisation register and screened-intake creation forms. */
+.admin-shell.admin-theme-dark .admin-cases .admin-organisation-create,
+.admin-shell.admin-theme-dark .admin-cases > .admin-case-create {
+  background: var(--admin-surface);
+  border-color: var(--admin-border);
+}
+
+.admin-shell.admin-theme-dark .admin-cases .admin-organisation-create .request-form,
+.admin-shell.admin-theme-dark .admin-cases > .admin-case-create .request-form {
+  background: var(--admin-surface-soft) !important;
+  border-color: var(--admin-border) !important;
+  color: var(--admin-text);
+  box-shadow: none;
+}
+
+.admin-shell.admin-theme-dark .admin-cases .admin-organisation-create .request-form label,
+.admin-shell.admin-theme-dark .admin-cases > .admin-case-create .request-form label {
+  color: #c8d5e4 !important;
+}
+
+.admin-shell.admin-theme-dark .admin-cases .admin-organisation-create .request-form input,
+.admin-shell.admin-theme-dark .admin-cases .admin-organisation-create .request-form select,
+.admin-shell.admin-theme-dark .admin-cases .admin-organisation-create .request-form textarea,
+.admin-shell.admin-theme-dark .admin-cases > .admin-case-create .request-form input,
+.admin-shell.admin-theme-dark .admin-cases > .admin-case-create .request-form select,
+.admin-shell.admin-theme-dark .admin-cases > .admin-case-create .request-form textarea {
+  background: var(--admin-input) !important;
+  color: var(--admin-text) !important;
+  border-color: var(--admin-border-strong) !important;
+  color-scheme: dark;
+}
+
+.admin-shell.admin-theme-dark .admin-cases .admin-organisation-create > div > small,
+.admin-shell.admin-theme-dark .admin-cases > .admin-case-create > div > small,
+.admin-shell.admin-theme-dark .admin-cases .admin-organisation-create .request-form small,
+.admin-shell.admin-theme-dark .admin-cases > .admin-case-create .request-form small {
+  color: var(--admin-muted) !important;
+}
+
+.admin-shell.admin-theme-dark .admin-cases .admin-organisation-create .request-form input::placeholder,
+.admin-shell.admin-theme-dark .admin-cases > .admin-case-create .request-form input::placeholder,
+.admin-shell.admin-theme-dark .admin-cases .admin-organisation-create .request-form textarea::placeholder,
+.admin-shell.admin-theme-dark .admin-cases > .admin-case-create .request-form textarea::placeholder {
+  color: #8fa2b8;
+}
+
+@media (max-width: 700px) {
+  .admin-shell.admin-theme-dark .admin-cases .admin-organisation-create .request-form,
+  .admin-shell.admin-theme-dark .admin-cases > .admin-case-create .request-form {
+    background: var(--admin-surface-soft) !important;
+  }
+}
