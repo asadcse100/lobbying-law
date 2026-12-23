@@ -7,6 +7,7 @@ import { apiRequest, apiUrl } from "@/lib/api-client";
 
 type IntakeRequest = {
   id: number;
+  source_type: "adr_request" | "online_mediation_application";
   reference: string;
   applicant_name: string;
   applicant_type: string;
@@ -15,6 +16,8 @@ type IntakeRequest = {
   claim_amount_band: string | null;
   summary: string;
   status: string;
+  counterparty_name: string | null;
+  party_count: number;
 };
 
 type CaseRow = { id: number; reference: string; title: string; status: string };
@@ -22,7 +25,9 @@ type Organization = { id: number; name: string; type: string; registration_numbe
 type Party = {
   id: number;
   name: string;
-  email: string;
+  email: string | null;
+  phone: string | null;
+  contact_locked: boolean;
   party_type: string;
   organization: string | null;
   latest_consent: { decision: string; terms_version: string; terms_sha256: string; terms_snapshot: string; signed_at: string } | null;
@@ -51,6 +56,8 @@ type CaseDetail = CaseRow & {
   mediation_started_at: string | null;
   institution_consent_at: string | null;
   institution_consent_reference: string | null;
+  source_intake_type: "adr_request" | "online_mediation_application" | null;
+  source_intake_reference: string | null;
   parties: Party[];
   members: Member[];
   conflict_declarations: Conflict[];
@@ -74,6 +81,9 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [inviteRole, setInviteRole] = useState("borrower");
+  const [selectedIntakeKey, setSelectedIntakeKey] = useState("");
+
+  const selectedIntake = intake.find((item) => selectedIntakeKey === item.source_type + ":" + item.id) ?? null;
 
   useEffect(() => {
     let active = true;
@@ -169,22 +179,35 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
     const values = Object.fromEntries(new FormData(form).entries());
     setBusy(true); setError(""); setNotice("");
     try {
+      const [sourceType, sourceIdValue] = String(values.intake_source ?? "").split(":");
+      const sourceId = Number(sourceIdValue);
+      if (!sourceId || !["adr_request", "online_mediation_application"].includes(sourceType)) {
+        throw new Error(bn ? "একটি যোগ্য Intake নির্বাচন করুন।" : "Select an eligible intake request.");
+      }
+      const payload = sourceType === "online_mediation_application"
+        ? {
+            online_mediation_application_id: sourceId,
+            title: values.title,
+            summary: values.summary || undefined,
+          }
+        : {
+            adr_request_id: sourceId,
+            title: values.title,
+            summary: values.summary || undefined,
+            counterparty_name: values.counterparty_name,
+            counterparty_email: values.counterparty_email,
+            counterparty_phone: values.counterparty_phone || undefined,
+            counterparty_type: values.counterparty_type,
+            applicant_organization_id: values.applicant_organization_id ? Number(values.applicant_organization_id) : undefined,
+            counterparty_organization_id: values.counterparty_organization_id ? Number(values.counterparty_organization_id) : undefined,
+          };
       const result = await apiRequest<{ data: CaseRow }>("/api/v1/admin/cases", {
         method: "POST",
-        body: {
-          adr_request_id: Number(values.adr_request_id),
-          title: values.title,
-          summary: values.summary || undefined,
-          counterparty_name: values.counterparty_name,
-          counterparty_email: values.counterparty_email,
-          counterparty_phone: values.counterparty_phone || undefined,
-          counterparty_type: values.counterparty_type,
-          applicant_organization_id: values.applicant_organization_id ? Number(values.applicant_organization_id) : undefined,
-          counterparty_organization_id: values.counterparty_organization_id ? Number(values.counterparty_organization_id) : undefined,
-        },
+        body: payload,
         csrf: true,
       });
       form.reset();
+      setSelectedIntakeKey("");
       await refreshWorkspace();
       setDetail(null);
       setDetailLoading(true);
@@ -192,6 +215,27 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
       setNotice(bn ? "খসড়া কেস তৈরি হয়েছে। এখনো নিবন্ধিত বা mediation শুরু হয়নি।" : "Draft case created. It is not registered and mediation has not commenced.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Unable to create the case.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function savePartyContact(event: FormEvent<HTMLFormElement>, partyId: number) {
+    event.preventDefault();
+    if (!activeId) return;
+    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(form).entries());
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await apiRequest("/api/v1/admin/cases/" + activeId + "/parties/" + partyId + "/contact", {
+        method: "PATCH",
+        body: { email: values.email || null, phone: values.phone || null },
+        csrf: true,
+      });
+      setNotice(bn ? "পক্ষের যোগাযোগের তথ্য সংরক্ষিত হয়েছে।" : "Party contact details saved.");
+      await refreshCase();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to update party contact details.");
     } finally {
       setBusy(false);
     }
@@ -462,15 +506,22 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
         <p>{bn ? "কেবল Awaiting mutual consent status-এর ADR request এখানে আসবে।" : "Only ADR requests at the awaiting-mutual-consent stage are eligible."}</p>
       </div>
       <form className="request-form" onSubmit={createCase}>
-        <label>{bn ? "ADR intake reference" : "Eligible ADR intake"}
-          <select name="adr_request_id" required defaultValue="">
-            <option value="" disabled>{bn ? "একটি intake নির্বাচন করুন" : "Select a screened request"}</option>
-            {intake.map((item) => <option key={item.id} value={item.id}>{item.reference} · {item.applicant_name} · {item.organisation ?? item.applicant_type}</option>)}
+        <label>{bn ? "Eligible Intake / আবেদন নির্বাচন" : "Eligible intake / application"}
+          <select name="intake_source" required value={selectedIntakeKey} onChange={(event) => setSelectedIntakeKey(event.target.value)}>
+            <option value="" disabled>{bn ? "একটি যাচাইকৃত আবেদন নির্বাচন করুন" : "Select a screened intake request"}</option>
+            {intake.map((item) => <option key={item.source_type + ":" + item.id} value={item.source_type + ":" + item.id}>
+              {item.reference} · {item.applicant_name} · {item.source_type === "online_mediation_application" ? (bn ? "অনলাইন আবেদন · " + item.party_count + " পক্ষ" : "Online application · " + item.party_count + " parties") : (bn ? "ADR Request" : "ADR request")}
+            </option>)}
           </select>
         </label>
+        {selectedIntake?.source_type === "online_mediation_application" && <p className="form-success">
+          {bn
+            ? "এই আবেদনের " + selectedIntake.party_count + " জন পক্ষ, উপলব্ধ যোগাযোগের তথ্য ও মূল আবেদন Reference স্বয়ংক্রিয়ভাবে Case-এ যুক্ত হবে।"
+            : "All " + selectedIntake.party_count + " parties, available contact details and the original application reference will be carried into the Case."}
+        </p>}
         <label>{bn ? "কেসের শিরোনাম" : "Case title"}<input name="title" required minLength={5} maxLength={190} /></label>
         <label>{bn ? "সারসংক্ষেপ (ঐচ্ছিক)" : "Case summary (optional)"}<textarea name="summary" rows={3} maxLength={5000} /></label>
-        <div className="form-grid">
+        {selectedIntake?.source_type !== "online_mediation_application" && <div className="form-grid">
           <label>{bn ? "আবেদনকারী প্রতিষ্ঠান (ঐচ্ছিক)" : "Applicant organisation (optional)"}
             <select name="applicant_organization_id" defaultValue="">
               <option value="">{bn ? "নির্বাচন করুন" : "Select an organisation"}</option>
@@ -495,9 +546,9 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
             </select>
           </label>
           <label>{bn ? "ফোন (ঐচ্ছিক)" : "Phone (optional)"}<input name="counterparty_phone" maxLength={40} /></label>
-        </div>
-        <button className="button" type="submit" disabled={busy || intake.length === 0}>{busy ? (bn ? "তৈরি হচ্ছে…" : "Creating…") : (bn ? "খসড়া কেস তৈরি করুন" : "Create draft case")} ↗</button>
-        {intake.length === 0 && <small>{bn ? "যোগ্য intake নেই। আগে intake queue-তে screening সম্পন্ন করে Awaiting mutual consent করুন।" : "No eligible intake is available. Complete screening and move an intake request to awaiting mutual consent first."}</small>}
+        </div>}
+        <button className="button" type="submit" disabled={busy || !selectedIntakeKey}>{busy ? (bn ? "তৈরি হচ্ছে…" : "Creating…") : (bn ? "খসড়া কেস তৈরি করুন" : "Create draft case")} ↗</button>
+        {intake.length === 0 && <small>{bn ? "যোগ্য আবেদন নেই। আগে Intake Queue-তে Screening সম্পন্ন করে Awaiting Mutual Consent করুন।" : "No eligible intake is available. Complete screening and move an intake request to awaiting mutual consent first."}</small>}
       </form>
     </section>
 
@@ -513,18 +564,25 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
       <section className="admin-case-detail">
         {!activeId ? <p>{bn ? "বিস্তারিত দেখতে একটি কেস নির্বাচন করুন।" : "Select a case to manage its parties, consent and procedure."}</p> : detailLoading || !detail ? <p>{bn ? "কেস বিস্তারিত লোড হচ্ছে…" : "Loading case details…"}</p> : <>
           <div className="admin-case-detail-head">
-            <div><span className="section-index">{detail.reference}</span><h3>{detail.title}</h3><span className="status-pill">{stateLabel(detail.status)}</span></div>
+            <div><span className="section-index">{detail.reference}</span><h3>{detail.title}</h3><span className="status-pill">{stateLabel(detail.status)}</span>
+              {detail.source_intake_reference && <small className="admin-case-muted">{bn ? "মূল আবেদন" : "Source intake"}: {detail.source_intake_reference} · {detail.source_intake_type === "online_mediation_application" ? (bn ? "অনলাইন আবেদন" : "Online application") : "ADR request"}</small>}
+            </div>
             <small>{detail.registered_at ? (bn ? "নিবন্ধিত" : "Registered") + ": " + new Date(detail.registered_at).toLocaleDateString() : (bn ? "এখনো নিবন্ধিত নয়" : "Not registered")}</small>
           </div>
           <section className="admin-case-panel">
             <h4>{bn ? "পক্ষসমূহ ও সম্মতি" : "Parties and consent"}</h4>
             {detail.parties.map((party) => <div className="admin-case-party" key={party.id}>
-              <div><strong>{party.name}</strong><span>{party.organization ?? party.party_type} · {party.email}</span>
+              <div><strong>{party.name}</strong><span>{party.organization ?? party.party_type} · {party.email ?? (bn ? "ইমেইল দেওয়া হয়নি" : "Email not supplied")} {party.phone ? " · " + party.phone : ""}</span>
                 {party.latest_consent && <details className="admin-consent-evidence">
                   <summary>{bn ? "সংরক্ষিত সম্মতির শর্ত দেখুন" : "View recorded consent terms"}</summary>
                   <p>{party.latest_consent.terms_snapshot}</p>
                   <small>{party.latest_consent.terms_version} · SHA-256 {party.latest_consent.terms_sha256}</small>
                 </details>}
+                {!party.contact_locked && <form className="admin-case-party-contact" onSubmit={(event) => void savePartyContact(event, party.id)}>
+                  <label>{bn ? "ইমেইল" : "Email"}<input name="email" type="email" maxLength={190} defaultValue={party.email ?? ""} placeholder={bn ? "পার্টির ইমেইল" : "Party email address"} /></label>
+                  <label>{bn ? "ফোন" : "Phone"}<input name="phone" maxLength={40} defaultValue={party.phone ?? ""} placeholder={bn ? "ফোন নম্বর" : "Phone number"} /></label>
+                  <button className="button button-outline button-small" type="submit" disabled={busy}>{bn ? "যোগাযোগ সংরক্ষণ" : "Save contact"}</button>
+                </form>}
               </div>
               <span className={party.latest_consent?.decision === "granted" ? "consent-state granted" : "consent-state"}>{party.latest_consent ? stateLabel(party.latest_consent.decision) : (bn ? "সম্মতি নেই" : "No consent")}</span>
             </div>)}
@@ -560,10 +618,11 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
               </> : <label>{bn ? "কেসের পক্ষ নির্বাচন" : "Select the case party"}
                 <select name="case_party_id" required defaultValue="">
                   <option value="" disabled>{bn ? "একটি পক্ষ নির্বাচন করুন" : "Choose a party"}</option>
-                  {detail.parties.filter((party) => activePartyRole(party) === inviteRole).map((party) => <option key={party.id} value={party.id}>{party.name} · {party.email}</option>)}
+                  {detail.parties.filter((party) => activePartyRole(party) === inviteRole).map((party) => <option key={party.id} value={party.id} disabled={!party.email}>{party.name} · {party.email ?? (bn ? "ইমেইল প্রয়োজন" : "Email required")}</option>)}
                 </select>
               </label>}
-              <button className="button button-outline" type="submit" disabled={busy}>{bn ? "আমন্ত্রণ পাঠান" : "Send single-use invitation"} ↗</button>
+              {inviteRole !== "mediator" && !detail.parties.some((party) => activePartyRole(party) === inviteRole && Boolean(party.email)) && <small>{bn ? "এই ভূমিকার কোনো পক্ষের ইমেইল নেই। আগে পক্ষের যোগাযোগের তথ্য সংরক্ষণ করুন।" : "No party with an email address is available for this role. Save a party email before sending an invitation."}</small>}
+              <button className="button button-outline" type="submit" disabled={busy || (inviteRole !== "mediator" && !detail.parties.some((party) => activePartyRole(party) === inviteRole && Boolean(party.email)))}>{bn ? "আমন্ত্রণ পাঠান" : "Send single-use invitation"} ↗</button>
             </form>
             <div className="admin-case-member-list">
               {detail.members.map((member) => <div key={member.id}>
