@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Locale } from "@/lib/locale";
@@ -16,6 +17,7 @@ export default function AdminAuthShell({
   children: ReactNode;
 }) {
   const bn = locale === "bn";
+  const portalAudience = audience === "client" || audience === "mediator" || audience === "partner";
   const other = bn ? "en" : "bn";
   const audiencePath: Record<LoginAudience, string> = {
     staff: "/admin/login",
@@ -100,10 +102,10 @@ export default function AdminAuthShell({
   }[audience]);
 
   return (
-    <div className="admin-auth-shell">
+    <div className={`admin-auth-shell${portalAudience ? " admin-auth-shell--portal" : ""}`}>
       <header className="admin-auth-topbar">
         <Link className="admin-auth-brand" href={"/" + locale}>
-          <span className="admin-auth-brand-mark" aria-hidden="true">LL</span>
+          <Image className="admin-auth-brand-logo" src="/images/logo.png" alt="Lobbying & The Law" width={58} height={58} />
           <span className="admin-auth-brand-copy">
             <strong>LOBBYING &amp; THE LAW</strong>
             <small>{content.brand}</small>
