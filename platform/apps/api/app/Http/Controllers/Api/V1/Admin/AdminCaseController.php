@@ -126,9 +126,15 @@ class AdminCaseController extends Controller
 
     public function store(Request $request, CaseAuditRecorder $audit): JsonResponse
     {
+        if ($request->filled('adr_request_id') && $request->filled('online_mediation_application_id')) {
+            throw ValidationException::withMessages([
+                'intake_source' => ['Select exactly one intake source for this Case.'],
+            ]);
+        }
+
         $data = $request->validate([
-            'adr_request_id' => ['nullable', 'required_without:online_mediation_application_id', 'prohibited_with:online_mediation_application_id', 'integer', 'exists:adr_requests,id'],
-            'online_mediation_application_id' => ['nullable', 'required_without:adr_request_id', 'prohibited_with:adr_request_id', 'integer', 'exists:online_mediation_applications,id'],
+            'adr_request_id' => ['nullable', 'required_without:online_mediation_application_id', 'integer', 'exists:adr_requests,id'],
+            'online_mediation_application_id' => ['nullable', 'required_without:adr_request_id', 'integer', 'exists:online_mediation_applications,id'],
             'title' => ['required', 'string', 'min:5', 'max:190'],
             'summary' => ['nullable', 'string', 'max:5000'],
             'applicant_organization_id' => ['nullable', 'integer', 'exists:organizations,id'],
