@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { Locale } from "@/lib/locale";
 import { apiRequest } from "@/lib/api-client";
 
-type Preview = { name: string; email: string; case_reference: string; password_required: boolean; expires_at: string };
+type Preview = { name: string; email: string; membership_role: string; case_reference: string; password_required: boolean; expires_at: string };
 
 function subscribeToInvitationHash(callback: () => void): () => void {
   window.addEventListener("hashchange", callback);
@@ -73,7 +73,7 @@ export default function PortalInvitationAccept({ locale }: { locale: Locale }) {
     <span className="section-index">INVITATION ACCEPTED</span>
     <h2>{bn ? "আমন্ত্রণ গ্রহণ করা হয়েছে" : "Invitation accepted"}</h2>
     <p>{bn ? "এখন সাইন ইন করে authenticator MFA সম্পন্ন করুন। MFA সম্পন্ন না হওয়া পর্যন্ত কেস তথ্য দেখা যাবে না।" : "Sign in and complete authenticator MFA before viewing any case information."}</p>
-    <button className="button" type="button" onClick={() => router.push("/" + locale + "/admin/login")}>{bn ? "সাইন ইন করুন" : "Continue to sign in"} ↗</button>
+    <button className="button" type="button" onClick={() => router.push("/" + locale + (preview?.membership_role === "mediator" ? "/mediator/login" : "/client/login"))}>{bn ? "সাইন ইন করুন" : "Continue to sign in"} ↗</button>
   </div>;
   if (!preview) return <div className="auth-card">
     <span className="section-index">SECURE INVITATION</span>
