@@ -6,7 +6,7 @@ import { apiRequest } from "@/lib/api-client";
 
 type Row={reference:string;applicant_type:string;organisation:string|null;dispute_category:string;status:string;created_at:string};
 type Summary={counts:Record<string,number>;recent_adr_requests:Row[]};
-const palette=["#315d83","#b37a43","#42947d","#7e78b9","#c16f76"];
+const palette=["#244761","#b58a4c","#5f897b","#7891a7","#9a8b71"];
 const dateKey=(date:Date)=>{const d=new Date(date.getTime()+21600000);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0")};
 function subscribeToDhakaDate(onChange:()=>void){const timer=window.setInterval(onChange,60_000);return()=>window.clearInterval(timer)}
 function getDhakaDateSnapshot(){const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const part=(type:string)=>parts.find(item=>item.type===type)?.value??"01";return part("year")+"-"+part("month")+"-"+part("day")}
