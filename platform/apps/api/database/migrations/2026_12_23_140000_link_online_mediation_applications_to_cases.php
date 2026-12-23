@@ -18,6 +18,10 @@ return new class extends Migration
                 ->nullOnDelete();
         });
 
+        Schema::table('mediation_cases', function (Blueprint $table): void {
+            $table->string('claim_amount_band', 120)->nullable()->change();
+        });
+
         Schema::table('case_parties', function (Blueprint $table): void {
             $table->string('email', 190)->nullable()->change();
         });
@@ -29,6 +33,10 @@ return new class extends Migration
 
         Schema::table('case_parties', function (Blueprint $table): void {
             $table->string('email', 190)->nullable(false)->change();
+        });
+
+        Schema::table('mediation_cases', function (Blueprint $table): void {
+            $table->string('claim_amount_band', 80)->nullable()->change();
         });
 
         Schema::table('mediation_cases', function (Blueprint $table): void {

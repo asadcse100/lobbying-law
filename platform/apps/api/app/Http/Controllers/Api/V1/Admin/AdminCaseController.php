@@ -169,7 +169,7 @@ class AdminCaseController extends Controller
                 'title' => $data['title'],
                 'summary' => $data['summary'] ?? $source->summary,
                 'dispute_category' => $source->dispute_category,
-                'claim_amount_band' => mb_substr((string) ($source->claim_amount_band ?? ''), 0, 80) ?: null,
+                'claim_amount_band' => $source->claim_amount_band,
                 'status' => 'consent_pending',
                 'confidentiality_level' => 'confidential',
                 'created_by' => $request->user()->id,
