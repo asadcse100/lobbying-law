@@ -813,3 +813,171 @@
   background: var(--admin-surface-soft);
   color: var(--admin-heading);
 }
+
+
+/* Admin dark-mode tokens. Kept separate from the public website theme. */
+.admin-shell.admin-theme-dark {
+  --admin-bg: #0a1220;
+  --admin-surface: #142136;
+  --admin-surface-raised: #17263a;
+  --admin-surface-soft: #18283d;
+  --admin-surface-muted: #20334a;
+  --admin-border: #2c4059;
+  --admin-border-strong: #405672;
+  --admin-heading: #e6eef8;
+  --admin-text: #dce6f2;
+  --admin-muted: #9aabc0;
+  --admin-primary: #b58a4c;
+  --admin-primary-hover: #c49a61;
+  --admin-accent: #c5a16b;
+  --admin-accent-soft: #3a3022;
+  --admin-input: #0d1929;
+  --admin-table-head: #1a2a40;
+  --admin-chart-track: #30445d;
+  --admin-focus: rgba(115, 152, 189, .18);
+  color-scheme: dark;
+  color: var(--admin-text);
+  background: var(--admin-bg) !important;
+}
+
+.admin-shell.admin-theme-dark .admin-main {
+  background: var(--admin-bg);
+}
+
+.admin-shell.admin-theme-dark .admin-content {
+  color: var(--admin-text);
+}
+
+/* Cases workspace: make every surface, divider, label and control legible in dark mode. */
+.admin-shell.admin-theme-dark .admin-cases {
+  color: var(--admin-text);
+}
+
+.admin-shell.admin-theme-dark .admin-cases .dashboard-top h2,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-create h3,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-list h3,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-detail-head h3,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-panel h4 {
+  color: var(--admin-heading);
+}
+
+.admin-shell.admin-theme-dark .admin-cases .dashboard-top p,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-create p,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-list > p,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-muted,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-detail-head > small,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-inline-form > div > small,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-member-list small,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-audit span {
+  color: var(--admin-muted);
+}
+
+.admin-shell.admin-theme-dark .admin-cases .admin-case-create,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-list,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-detail {
+  background: var(--admin-surface);
+  border-color: var(--admin-border);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, .17);
+}
+
+.admin-shell.admin-theme-dark .admin-cases .admin-case-panel,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-detail-head,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-member-list > div {
+  border-color: var(--admin-border);
+}
+
+.admin-shell.admin-theme-dark .admin-cases .admin-case-choice,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-party,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-audit article,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-form {
+  background: var(--admin-surface-soft);
+  border-color: var(--admin-border);
+}
+
+.admin-shell.admin-theme-dark .admin-cases .admin-case-choice.active {
+  background: var(--admin-accent-soft);
+  border-color: var(--admin-border-strong);
+  border-left-color: var(--admin-accent);
+}
+
+.admin-shell.admin-theme-dark .admin-cases .admin-case-choice strong {
+  color: #d6b47c;
+}
+
+.admin-shell.admin-theme-dark .admin-cases .admin-case-choice span,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-party strong,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-member-list strong,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-audit strong {
+  color: var(--admin-heading);
+}
+
+.admin-shell.admin-theme-dark .admin-cases .admin-case-party span,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-party small,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-member-actions {
+  color: var(--admin-muted);
+}
+
+.admin-shell.admin-theme-dark .admin-cases .admin-case-inline-form label,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-form label,
+.admin-shell.admin-theme-dark .admin-cases .portal-upload label {
+  color: #c8d5e4;
+}
+
+.admin-shell.admin-theme-dark .admin-cases .admin-case-inline-form input,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-inline-form select,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-form input,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-form select,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-form textarea,
+.admin-shell.admin-theme-dark .admin-cases .portal-upload input,
+.admin-shell.admin-theme-dark .admin-cases .portal-upload select {
+  background: var(--admin-input) !important;
+  border-color: var(--admin-border-strong) !important;
+  color: var(--admin-text) !important;
+}
+
+.admin-shell.admin-theme-dark .admin-cases .admin-case-inline-form input::placeholder,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-form input::placeholder,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-form textarea::placeholder {
+  color: #8fa2b8;
+}
+
+.admin-shell.admin-theme-dark .admin-cases .consent-state {
+  background: #3b3021;
+  color: #e4c995;
+}
+
+.admin-shell.admin-theme-dark .admin-cases .consent-state.granted {
+  background: #1e4937;
+  color: #a6e6c1;
+}
+
+.admin-shell.admin-theme-dark .admin-cases .admin-case-outcome {
+  background: #263247;
+  border-left-color: var(--admin-accent);
+}
+
+.admin-shell.admin-theme-dark .admin-cases .admin-case-outcome strong {
+  color: #f0e2ca;
+}
+
+.admin-shell.admin-theme-dark .admin-cases .admin-case-outcome p,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-outcome small {
+  color: #c3cfdd;
+}
+
+.admin-shell.admin-theme-dark .admin-cases .intake-disclaimer {
+  background: #18283d;
+  border-color: #30445e;
+  color: #a9b9cc;
+}
+
+.admin-shell.admin-theme-dark .admin-theme-toggle {
+  background: #172438;
+  border-color: #34465d;
+  color: #dce7f3;
+}
+
+.admin-shell.admin-theme-dark .admin-theme-toggle:hover {
+  background: #263b55;
+  border-color: #526a83;
+}
