@@ -262,3 +262,131 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* Accessible professional portal navigation and application paths. */
+.header-professional-dropdown {
+  position: relative;
+  flex: none;
+}
+.header-professional-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  list-style: none;
+  cursor: pointer;
+  border-color: rgba(179,138,76,.65);
+}
+.header-professional-trigger::-webkit-details-marker { display: none; }
+.header-professional-trigger::marker { content: ""; }
+.header-professional-trigger > span {
+  display: inline-block;
+  font-size: 1.15em;
+  line-height: 1;
+  transition: transform .18s ease;
+}
+.header-professional-dropdown[open] .header-professional-trigger > span {
+  transform: rotate(180deg);
+}
+.header-professional-menu {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  z-index: 75;
+  display: grid;
+  gap: 4px;
+  min-width: 238px;
+  padding: 8px;
+  border: 1px solid #e4dccd;
+  border-radius: 4px;
+  background: rgba(255,255,255,.98);
+  box-shadow: 0 18px 45px rgba(18,38,50,.18);
+}
+.header-professional-menu a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 13px;
+  color: #20384a;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background .18s ease, color .18s ease;
+}
+.header-professional-menu a:hover,
+.header-professional-menu a:focus-visible {
+  color: #785b32;
+  background: #f5f0e6;
+  outline: none;
+}
+.header-professional-menu a span { color: #a17d49; }
+.header-professional-trigger:focus-visible,
+.header-professional-menu a:focus-visible,
+.auth-application-link:focus-visible {
+  outline: 3px solid rgba(179,138,76,.45);
+  outline-offset: 3px;
+}
+
+/* Explain the controlled application-to-account process on each portal login. */
+.admin-auth-card-area .auth-application-access {
+  width: min(100%,490px);
+  margin: 24px 0 0;
+  padding: 19px 21px;
+  border: 1px solid #e1e7ed;
+  border-radius: 9px;
+  background: #f7f8fa;
+}
+.auth-application-access > div > strong {
+  display: block;
+  margin-top: 8px;
+  color: #1d3048;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.auth-application-access p {
+  margin: 8px 0 0;
+  color: #68788b;
+  font-size: 13px;
+  line-height: 1.75;
+}
+.auth-application-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 14px;
+  padding: 10px 13px;
+  border: 1px solid #d8c49f;
+  border-radius: 5px;
+  color: #755931;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+.auth-application-link:hover { background: #f2ecdf; }
+
+/* Administrative guidance for the controlled onboarding steps. */
+.admin-management-page .professional-onboarding-guidance {
+  display: grid;
+  gap: 17px;
+  border-left: 3px solid #b38a4c;
+}
+.professional-onboarding-guidance .admin-management-heading { max-width: 100%; }
+.professional-onboarding-guidance .admin-management-heading h3 {
+  margin-top: 8px;
+}
+.professional-onboarding-guidance .admin-management-heading p {
+  max-width: 1050px;
+  margin-top: 9px;
+  line-height: 1.8;
+}
+.application-guidance-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+@media (max-width: 600px) {
+  .header-professional-dropdown { display: none; }
+  .header-professional-menu { right: auto; left: 0; }
+  .admin-auth-card-area .auth-application-access { padding: 16px; }
+  .application-guidance-actions { display: grid; grid-template-columns: 1fr; }
+}
