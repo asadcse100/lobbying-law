@@ -9,6 +9,7 @@ use App\Models\CaseMember;
 use App\Models\CaseParty;
 use App\Models\CaseHearing;
 use App\Models\MediationCase;
+use App\Models\OnlineMediationApplication;
 use App\Models\MediatorAppointment;
 use App\Models\MediatorConflictDeclaration;
 use App\Models\Organization;
@@ -27,16 +28,46 @@ use Illuminate\Validation\ValidationException;
 
 class AdminCaseController extends Controller
 {
-    public function eligibleIntakeRequests(): JsonResponse
+    public function eligibleIntakeRequests(Request $request): JsonResponse
     {
-        $converted = MediationCase::query()->select('adr_request_id')->whereNotNull('adr_request_id');
-        $items = AdrRequest::query()->select([
-            'id', 'reference', 'applicant_type', 'organisation', 'applicant_name',
-            'email', 'phone', 'counterparty_name', 'dispute_category',
-            'claim_amount_band', 'summary', 'status', 'created_at',
-        ])->where('status', 'awaiting_mutual_consent')
-            ->whereNotIn('id', $converted)
-            ->latest()->paginate(25);
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        $adrIntakes = DB::table('adr_requests as intake')
+            ->selectRaw("'adr_request' as source_type, intake.id, intake.reference, intake.applicant_type, intake.organisation, intake.applicant_name, intake.dispute_category, intake.claim_amount_band, intake.summary, intake.status, intake.counterparty_name, 2 as party_count, intake.created_at")
+            ->where('intake.status', 'awaiting_mutual_consent')
+            ->whereNotExists(function ($query): void {
+                $query->selectRaw('1')
+                    ->from('mediation_cases')
+                    ->whereColumn('mediation_cases.adr_request_id', 'intake.id');
+            });
+
+        $onlineIntakes = DB::table('online_mediation_applications as intake')
+            ->selectRaw("'online_mediation_application' as source_type, intake.id, intake.reference, intake.applicant_type, intake.organisation, intake.applicant_name, intake.dispute_category, intake.claim_amount_band, intake.summary, intake.status, intake.counterparty_name, intake.party_count, intake.created_at")
+            ->where('intake.status', 'awaiting_mutual_consent')
+            ->whereNotExists(function ($query): void {
+                $query->selectRaw('1')
+                    ->from('mediation_cases')
+                    ->whereColumn('mediation_cases.online_mediation_application_id', 'intake.id');
+            });
+
+        $union = $adrIntakes->unionAll($onlineIntakes);
+        $items = DB::query()
+            ->fromSub($union, 'eligible_intakes')
+            ->when($filters['search'] ?? null, function ($query, string $search): void {
+                $term = '%'.trim($search).'%';
+                $query->where(function ($nested) use ($term): void {
+                    $nested->where('reference', 'like', $term)
+                        ->orWhere('applicant_name', 'like', $term)
+                        ->orWhere('organisation', 'like', $term)
+                        ->orWhere('counterparty_name', 'like', $term);
+                });
+            })
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate(25)
+            ->withQueryString();
 
         return response()->json(['data' => $items]);
     }
@@ -96,73 +127,147 @@ class AdminCaseController extends Controller
     public function store(Request $request, CaseAuditRecorder $audit): JsonResponse
     {
         $data = $request->validate([
-            'adr_request_id' => ['required', 'integer', 'exists:adr_requests,id'],
+            'adr_request_id' => ['nullable', 'required_without:online_mediation_application_id', 'prohibited_with:online_mediation_application_id', 'integer', 'exists:adr_requests,id'],
+            'online_mediation_application_id' => ['nullable', 'required_without:adr_request_id', 'prohibited_with:adr_request_id', 'integer', 'exists:online_mediation_applications,id'],
             'title' => ['required', 'string', 'min:5', 'max:190'],
             'summary' => ['nullable', 'string', 'max:5000'],
             'applicant_organization_id' => ['nullable', 'integer', 'exists:organizations,id'],
-            'counterparty_name' => ['required', 'string', 'min:2', 'max:190'],
-            'counterparty_email' => ['required', 'email:rfc', 'max:190'],
+            'counterparty_name' => ['required_without:online_mediation_application_id', 'nullable', 'string', 'min:2', 'max:190'],
+            'counterparty_email' => ['required_without:online_mediation_application_id', 'nullable', 'email:rfc', 'max:190'],
             'counterparty_phone' => ['nullable', 'string', 'max:40'],
-            'counterparty_type' => ['required', Rule::in(['bank', 'finance_company', 'borrower', 'authorised_representative', 'other'])],
+            'counterparty_type' => ['required_without:online_mediation_application_id', 'nullable', Rule::in(['bank', 'finance_company', 'borrower', 'authorised_representative', 'other'])],
             'counterparty_organization_id' => ['nullable', 'integer', 'exists:organizations,id'],
         ]);
 
-        $adr = AdrRequest::query()->findOrFail($data['adr_request_id']);
+        $adrId = $data['adr_request_id'] ?? null;
+        $onlineApplicationId = $data['online_mediation_application_id'] ?? null;
 
-        if (MediationCase::query()->where('adr_request_id', $adr->id)->exists()) {
-            abort(409, 'A formal case has already been created from this intake request.');
-        }
+        $case = DB::transaction(function () use ($request, $data, $adrId, $onlineApplicationId, $audit): MediationCase {
+            $adr = $adrId ? AdrRequest::query()->lockForUpdate()->findOrFail($adrId) : null;
+            $onlineApplication = $onlineApplicationId
+                ? OnlineMediationApplication::query()->lockForUpdate()->findOrFail($onlineApplicationId)
+                : null;
 
-        if ($adr->status !== 'awaiting_mutual_consent') {
-            throw ValidationException::withMessages([
-                'adr_request_id' => ['Only an intake request in awaiting mutual consent status can be converted into a case.'],
-            ]);
-        }
+            if ($adr && MediationCase::query()->where('adr_request_id', $adr->id)->exists()) {
+                abort(409, 'A formal case has already been created from this ADR request.');
+            }
+            if ($onlineApplication && MediationCase::query()->where('online_mediation_application_id', $onlineApplication->id)->exists()) {
+                abort(409, 'A formal case has already been created from this online mediation application.');
+            }
 
-        $case = DB::transaction(function () use ($request, $data, $adr, $audit): MediationCase {
+            $source = $onlineApplication ?? $adr;
+            if (! $source || $source->status !== 'awaiting_mutual_consent') {
+                throw ValidationException::withMessages([
+                    'intake_source' => ['Only a screened intake request awaiting mutual consent can be converted into a case.'],
+                ]);
+            }
+
             $case = MediationCase::query()->create([
                 'reference' => 'LLCA-'.now()->format('Y').'-'.Str::upper(Str::random(8)),
-                'adr_request_id' => $adr->id,
+                'adr_request_id' => $adr?->id,
+                'online_mediation_application_id' => $onlineApplication?->id,
                 'title' => $data['title'],
-                'summary' => $data['summary'] ?? $adr->summary,
-                'dispute_category' => $adr->dispute_category,
-                'claim_amount_band' => $adr->claim_amount_band,
+                'summary' => $data['summary'] ?? $source->summary,
+                'dispute_category' => $source->dispute_category,
+                'claim_amount_band' => mb_substr((string) ($source->claim_amount_band ?? ''), 0, 80) ?: null,
                 'status' => 'consent_pending',
                 'confidentiality_level' => 'confidential',
                 'created_by' => $request->user()->id,
             ]);
 
-            $applicant = CaseParty::query()->create([
-                'mediation_case_id' => $case->id,
-                'organization_id' => $data['applicant_organization_id'] ?? null,
-                'party_type' => $adr->applicant_type,
-                'name' => $adr->applicant_name,
-                'email' => $adr->email,
-                'phone' => $adr->phone,
-                'consent_required' => true,
-            ]);
+            $partyIds = [];
+            if ($adr) {
+                $applicant = CaseParty::query()->create([
+                    'mediation_case_id' => $case->id,
+                    'organization_id' => $data['applicant_organization_id'] ?? null,
+                    'party_type' => $adr->applicant_type,
+                    'name' => $adr->applicant_name,
+                    'email' => $adr->email,
+                    'phone' => $adr->phone,
+                    'consent_required' => true,
+                ]);
 
-            $counterparty = CaseParty::query()->create([
-                'mediation_case_id' => $case->id,
-                'organization_id' => $data['counterparty_organization_id'] ?? null,
-                'party_type' => $data['counterparty_type'],
-                'name' => $data['counterparty_name'],
-                'email' => mb_strtolower($data['counterparty_email']),
-                'phone' => $data['counterparty_phone'] ?? null,
-                'consent_required' => true,
-            ]);
+                $counterparty = CaseParty::query()->create([
+                    'mediation_case_id' => $case->id,
+                    'organization_id' => $data['counterparty_organization_id'] ?? null,
+                    'party_type' => $data['counterparty_type'],
+                    'name' => $data['counterparty_name'],
+                    'email' => mb_strtolower($data['counterparty_email']),
+                    'phone' => $data['counterparty_phone'] ?? null,
+                    'consent_required' => true,
+                ]);
+                $partyIds = [$applicant->id, $counterparty->id];
+            } else {
+                $answers = data_get($onlineApplication->application_data, 'answers', []);
+                $partyCount = (int) $onlineApplication->party_count;
+                if (! is_array($answers) || $partyCount < 2 || $partyCount > 6) {
+                    throw ValidationException::withMessages([
+                        'online_mediation_application_id' => ['The online application does not contain a valid two-to-six-party record.'],
+                    ]);
+                }
+
+                for ($index = 0; $index < $partyCount; $index++) {
+                    $type = (string) ($answers['p'.$index.'_type'] ?? '');
+                    $name = trim((string) ($answers['p'.$index.'_name'] ?? ''));
+                    if ($name === '' || ! in_array($type, ['person', 'business', 'bank', 'government', 'other'], true)) {
+                        throw ValidationException::withMessages([
+                            'online_mediation_application_id' => ['A party record is incomplete. Review the original application before converting it.'],
+                        ]);
+                    }
+
+                    $partyType = match ($type) {
+                        'bank' => 'bank',
+                        'person', 'business' => 'borrower',
+                        default => 'other',
+                    };
+                    $emailValue = $answers['p'.$index.'_email'] ?? null;
+                    $phoneValue = $answers['p'.$index.'_phone'] ?? null;
+                    $email = filled($emailValue) ? mb_strtolower(trim((string) $emailValue)) : null;
+                    $phone = filled($phoneValue) ? trim((string) $phoneValue) : null;
+                    $organisationName = $answers['p'.$index.'_firm'] ?? null;
+                    if (! filled($organisationName) && in_array($type, ['bank', 'business'], true)) {
+                        $organisationName = $name;
+                    }
+
+                    $organisationId = filled($organisationName)
+                        ? Organization::query()
+                            ->whereRaw('LOWER(name) = ?', [mb_strtolower(trim((string) $organisationName))])
+                            ->where('status', 'active')
+                            ->value('id')
+                        : null;
+
+                    $party = CaseParty::query()->create([
+                        'mediation_case_id' => $case->id,
+                        'organization_id' => $organisationId,
+                        'party_type' => $partyType,
+                        'name' => $name,
+                        'email' => $email,
+                        'phone' => $phone,
+                        'consent_required' => true,
+                    ]);
+                    $partyIds[] = $party->id;
+                }
+
+                $onlineApplication->forceFill(['status' => 'case_created'])->save();
+            }
+
+            if ($adr) {
+                $adr->forceFill(['status' => 'case_created'])->save();
+            }
 
             $audit->record($request, $case, 'mediation_case.created', [], [
                 'reference' => $case->reference,
                 'status' => $case->status,
-                'party_ids' => [$applicant->id, $counterparty->id],
+                'source_type' => $onlineApplication ? 'online_mediation_application' : 'adr_request',
+                'source_reference' => $source->reference,
+                'party_ids' => $partyIds,
             ]);
 
             return $case;
         });
 
         return response()->json([
-            'message' => 'A draft mediation case has been created. It is not registered and mediation has not commenced.',
+            'message' => 'A draft mediation case has been created. The original intake application is retained and mediation has not commenced.',
             'data' => $case->load('parties'),
         ], 201);
     }
@@ -178,6 +283,8 @@ class AdminCaseController extends Controller
             'hearings' => fn ($query) => $query->latest('starts_at'),
             'documents.uploader:id,name',
             'outcome.recorder:id,name',
+            'adrRequest:id,reference',
+            'onlineMediationApplication:id,reference',
         ]);
 
         return response()->json([
@@ -193,6 +300,8 @@ class AdminCaseController extends Controller
                 'mediation_started_at' => $case->mediation_started_at,
                 'institution_consent_at' => $case->institution_consent_at,
                 'institution_consent_reference' => $case->institution_consent_reference,
+                'source_intake_type' => $case->online_mediation_application_id ? 'online_mediation_application' : ($case->adr_request_id ? 'adr_request' : null),
+                'source_intake_reference' => $case->onlineMediationApplication?->reference ?? $case->adrRequest?->reference,
                 'outcome' => $case->outcome ? [
                     'outcome_type' => $case->outcome->outcome_type,
                     'outcome_summary' => $case->outcome->outcome_summary,
@@ -204,6 +313,8 @@ class AdminCaseController extends Controller
                     'id' => $party->id,
                     'name' => $party->name,
                     'email' => $party->email,
+                    'phone' => $party->phone,
+                    'contact_locked' => $party->user_id !== null || $case->members()->where('case_party_id', $party->id)->whereNull('revoked_at')->exists(),
                     'party_type' => $party->party_type,
                     'organization' => $party->organization?->name,
                     'latest_consent' => $party->consents->first()
@@ -262,6 +373,49 @@ class AdminCaseController extends Controller
                     'created_at' => $document->created_at,
                 ])->values(),
             ],
+        ]);
+    }
+
+    public function updatePartyContact(Request $request, MediationCase $case, CaseParty $party, CaseAuditRecorder $audit): JsonResponse
+    {
+        abort_unless($party->mediation_case_id === $case->id, 404);
+
+        $data = $request->validate([
+            'email' => ['nullable', 'email:rfc', 'max:190'],
+            'phone' => ['nullable', 'string', 'max:40'],
+        ]);
+
+        if (blank($data['email'] ?? null) && blank($data['phone'] ?? null)) {
+            throw ValidationException::withMessages([
+                'contact' => ['Provide at least an email address or a phone number for this party.'],
+            ]);
+        }
+
+        $lockedParty = $case->parties()->lockForUpdate()->findOrFail($party->id);
+        $hasActiveMembership = $case->members()
+            ->where('case_party_id', $lockedParty->id)
+            ->whereNull('revoked_at')
+            ->exists();
+
+        if ($lockedParty->user_id !== null || $hasActiveMembership) {
+            abort(409, 'Party contact details cannot be changed after a portal invitation has been issued. Revoke the invitation and contact the platform administrator if a correction is required.');
+        }
+
+        $before = ['email' => $lockedParty->email, 'phone' => $lockedParty->phone];
+        $lockedParty->forceFill([
+            'email' => filled($data['email'] ?? null) ? mb_strtolower(trim((string) $data['email'])) : null,
+            'phone' => filled($data['phone'] ?? null) ? trim((string) $data['phone']) : null,
+        ])->save();
+
+        $audit->record($request, $case, 'case_party.contact_updated', $before, [
+            'party_id' => $lockedParty->id,
+            'email' => $lockedParty->email,
+            'phone' => $lockedParty->phone,
+        ]);
+
+        return response()->json([
+            'message' => 'Case party contact details updated.',
+            'data' => ['id' => $lockedParty->id, 'email' => $lockedParty->email, 'phone' => $lockedParty->phone],
         ]);
     }
 

@@ -148,6 +148,7 @@ Route::prefix('v1')->group(function (): void {
                 Route::get('/cases', [AdminCaseController::class, 'index']);
                 Route::post('/cases', [AdminCaseController::class, 'store']);
                 Route::get('/cases/{case}', [AdminCaseController::class, 'show']);
+                Route::patch('/cases/{case}/parties/{party}/contact', [AdminCaseController::class, 'updatePartyContact']);
                 Route::get('/cases/{case}/audit', [AdminCaseController::class, 'auditTrail']);
                 Route::post('/cases/{case}/documents', [AdminCaseController::class, 'uploadDocument']);
                 Route::get('/cases/{case}/documents/{document}/download', [AdminCaseController::class, 'downloadDocument']);

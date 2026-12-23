@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class MediationCase extends Model
 {
     protected $fillable = [
-        'reference', 'adr_request_id', 'title', 'summary', 'dispute_category',
+        'reference', 'adr_request_id', 'online_mediation_application_id', 'title', 'summary', 'dispute_category',
         'claim_amount_band', 'status', 'confidentiality_level',
         'institution_consent_at', 'institution_consent_by',
         'institution_consent_reference', 'created_by', 'registered_at', 'mediation_started_at', 'closed_at',
@@ -28,6 +28,11 @@ class MediationCase extends Model
     public function adrRequest(): BelongsTo
     {
         return $this->belongsTo(AdrRequest::class);
+    }
+
+    public function onlineMediationApplication(): BelongsTo
+    {
+        return $this->belongsTo(OnlineMediationApplication::class);
     }
 
     public function parties(): HasMany

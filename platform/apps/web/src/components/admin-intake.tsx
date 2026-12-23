@@ -45,8 +45,8 @@ type Page = {
 };
 
 const statusOptions: Record<Queue, string[]> = {
-  online_mediation: ["received", "screening", "awaiting_documents", "awaiting_mutual_consent", "declined", "withdrawn"],
-  adr: ["received", "screening", "awaiting_documents", "awaiting_mutual_consent", "declined", "withdrawn"],
+  online_mediation: ["received", "screening", "awaiting_documents", "awaiting_mutual_consent", "case_created", "declined", "withdrawn"],
+  adr: ["received", "screening", "awaiting_documents", "awaiting_mutual_consent", "case_created", "declined", "withdrawn"],
   mediation_applications: ["received", "screening", "awaiting_documents", "awaiting_mutual_consent", "declined", "withdrawn"],
   enquiries: ["new", "in_progress", "responded", "closed", "spam"],
   fee_quotes: ["new", "reviewing", "issued", "accepted", "declined", "closed"],
@@ -240,6 +240,7 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
       screening: "প্রাথমিক যাচাই",
       awaiting_documents: "নথির অপেক্ষায়",
       awaiting_mutual_consent: "পারস্পরিক সম্মতির অপেক্ষায়",
+      case_created: "কেস তৈরি হয়েছে",
       declined: "গ্রহণ করা হয়নি",
       withdrawn: "প্রত্যাহার",
       new: "নতুন",
@@ -357,7 +358,7 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
                     : (claim ?? "—")}
               </td>
               <td>{new Date(item.created_at).toLocaleDateString(locale === "bn" ? "bn-BD" : "en-GB")}</td>
-              <td><span className="status-pill">{statusLabel(item.status)}</span><select aria-label={"Update status for " + item.reference} value={item.status} disabled={busyId === item.id} onChange={(event) => void updateStatus(item.id, event.target.value)}>{statusOptions[queue].map((value) => <option value={value} key={value}>{statusLabel(value)}</option>)}</select></td>
+              <td><span className="status-pill">{statusLabel(item.status)}</span><select aria-label={"Update status for " + item.reference} value={item.status} disabled={busyId === item.id || item.status === "case_created"} onChange={(event) => void updateStatus(item.id, event.target.value)}>{statusOptions[queue].map((value) => <option value={value} key={value}>{statusLabel(value)}</option>)}</select></td>
               </tr>
               {isOnlineMediation && expandedId === item.id && <tr><td colSpan={6}>
                 <div style={{ padding: "18px", background: "#f7f5ef", border: "1px solid #d9d8d0" }}>

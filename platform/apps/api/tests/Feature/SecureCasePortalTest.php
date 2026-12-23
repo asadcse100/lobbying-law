@@ -7,6 +7,7 @@ use App\Models\CaseDocument;
 use App\Models\CaseMember;
 use App\Models\CaseParty;
 use App\Models\MediationCase;
+use App\Models\OnlineMediationApplication;
 use App\Models\PortalInvitation;
 use App\Models\User;
 use App\Services\ClamAvDocumentScanner;
@@ -881,6 +882,128 @@ class SecureCasePortalTest extends TestCase
         ]);
         $this->assertNull($member->fresh()->accepted_at);
         $this->assertNull($invitation->fresh()->accepted_at);
+    }
+
+
+    public function test_online_mediation_application_converts_into_a_case_with_all_parties_and_source_reference(): void
+    {
+        $staff = $this->staff();
+        $application = OnlineMediationApplication::query()->create([
+            'reference' => 'MED-2026-TEST0001',
+            'applicant_type' => 'bank',
+            'applicant_name' => 'Example Bank PLC',
+            'organisation' => 'Example Bank PLC',
+            'email' => 'bank@example.test',
+            'phone' => '+8801700000001',
+            'counterparty_name' => 'Borrower Industries Ltd.',
+            'dispute_category' => 'bizbank',
+            'claim_amount_band' => 'BDT 1 crore to 5 crore',
+            'summary' => 'A multi-party commercial loan dispute.',
+            'party_count' => 3,
+            'language' => 'en',
+            'application_data' => [
+                'answers' => [
+                    'p0_type' => 'bank',
+                    'p0_name' => 'Example Bank PLC',
+                    'p0_email' => 'bank@example.test',
+                    'p0_phone' => '+8801700000001',
+                    'p1_type' => 'business',
+                    'p1_name' => 'Borrower Industries Ltd.',
+                    'p1_email' => 'borrower@example.test',
+                    'p1_phone' => '+8801700000002',
+                    'p2_type' => 'person',
+                    'p2_name' => 'Guarantor Person',
+                    'p2_phone' => '+8801700000003',
+                ],
+            ],
+            'status' => 'awaiting_mutual_consent',
+        ]);
+
+        $this->actingAs($staff)
+            ->getJson('/api/v1/admin/cases/eligible-intake-requests')
+            ->assertOk()
+            ->assertJsonPath('data.data.0.source_type', 'online_mediation_application')
+            ->assertJsonPath('data.data.0.reference', 'MED-2026-TEST0001')
+            ->assertJsonPath('data.data.0.party_count', 3);
+
+        $response = $this->postJson('/api/v1/admin/cases', [
+            'online_mediation_application_id' => $application->id,
+            'title' => 'Example Bank vs Borrower Industries',
+        ]);
+
+        $response->assertCreated()
+            ->assertJsonPath('data.online_mediation_application_id', $application->id)
+            ->assertJsonPath('data.parties.0.name', 'Example Bank PLC')
+            ->assertJsonPath('data.parties.1.name', 'Borrower Industries Ltd.')
+            ->assertJsonPath('data.parties.2.name', 'Guarantor Person')
+            ->assertJsonPath('data.parties.2.email', null);
+
+        $this->assertDatabaseHas('online_mediation_applications', [
+            'id' => $application->id,
+            'reference' => 'MED-2026-TEST0001',
+            'status' => 'case_created',
+        ]);
+        $this->assertDatabaseCount('case_parties', 3);
+
+        $case = MediationCase::query()->where('online_mediation_application_id', $application->id)->firstOrFail();
+        $this->assertSame('consent_pending', $case->status);
+        $this->assertNull($case->registered_at);
+
+        $this->postJson('/api/v1/admin/cases', [
+            'online_mediation_application_id' => $application->id,
+            'title' => 'Duplicate conversion attempt',
+        ])->assertConflict();
+    }
+
+    public function test_case_manager_can_add_contact_email_to_an_online_application_party_before_invitation(): void
+    {
+        $staff = $this->staff();
+        $application = OnlineMediationApplication::query()->create([
+            'reference' => 'MED-2026-TEST0002',
+            'applicant_type' => 'borrower',
+            'applicant_name' => 'Applicant Person',
+            'email' => 'applicant@example.test',
+            'phone' => '+8801700000004',
+            'counterparty_name' => 'Counterparty Person',
+            'dispute_category' => 'p2p',
+            'claim_amount_band' => null,
+            'summary' => 'A personal dispute with two parties.',
+            'party_count' => 2,
+            'language' => 'en',
+            'application_data' => [
+                'answers' => [
+                    'p0_type' => 'person',
+                    'p0_name' => 'Applicant Person',
+                    'p0_email' => 'applicant@example.test',
+                    'p0_phone' => '+8801700000004',
+                    'p1_type' => 'person',
+                    'p1_name' => 'Counterparty Person',
+                    'p1_phone' => '+8801700000005',
+                ],
+            ],
+            'status' => 'awaiting_mutual_consent',
+        ]);
+
+        $this->actingAs($staff)->postJson('/api/v1/admin/cases', [
+            'online_mediation_application_id' => $application->id,
+            'title' => 'Personal dispute',
+        ])->assertCreated();
+
+        $case = MediationCase::query()->where('online_mediation_application_id', $application->id)->firstOrFail();
+        $party = $case->parties()->where('name', 'Counterparty Person')->firstOrFail();
+
+        $this->actingAs($staff)
+            ->patchJson('/api/v1/admin/cases/'.$case->id.'/parties/'.$party->id.'/contact', [
+                'email' => 'counterparty@example.test',
+                'phone' => '+8801700000005',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.email', 'counterparty@example.test');
+
+        $this->assertDatabaseHas('case_parties', [
+            'id' => $party->id,
+            'email' => 'counterparty@example.test',
+        ]);
     }
 
 }
