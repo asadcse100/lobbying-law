@@ -145,9 +145,15 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
     setIntakeLastPage(intakeData.last_page);
     setOrganizations(organisationData.data);
     setOrganisationLastPage(organisationData.last_page);
-    setActiveId((current) => current && caseData.data.some((item) => item.id === current)
-      ? current
-      : caseData.data[0]?.id ?? null);
+    const nextActiveId = activeId && caseData.data.some((item) => item.id === activeId)
+      ? activeId
+      : caseData.data[0]?.id ?? null;
+    if (nextActiveId !== activeId) {
+      setDetail(null);
+      setAudit([]);
+      setDetailLoading(Boolean(nextActiveId));
+    }
+    setActiveId(nextActiveId);
   }
 
   useEffect(() => {
@@ -160,24 +166,41 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     let active = true;
-    loadWorkspace()
+    const loadInitialWorkspace = async () => {
+      const query = (page: number) => new URLSearchParams({ page: String(page) }).toString();
+      const [caseResult, intakeResult, orgResult] = await Promise.all([
+        apiRequest<{ data: Paginator<CaseRow> }>("/api/v1/admin/cases?" + query(1)),
+        apiRequest<{ data: Paginator<IntakeRequest> }>("/api/v1/admin/cases/eligible-intake-requests?" + query(1)),
+        apiRequest<{ data: Paginator<Organization> }>("/api/v1/admin/organizations?" + query(1)),
+      ]);
+      if (!active) return;
+
+      setCases(caseResult.data.data);
+      setCaseLastPage(caseResult.data.last_page);
+      setCaseTotal(caseResult.data.total);
+      setIntake(intakeResult.data.data);
+      setIntakeLastPage(intakeResult.data.last_page);
+      setOrganizations(orgResult.data.data);
+      setOrganisationLastPage(orgResult.data.last_page);
+      const firstCaseId = caseResult.data.data[0]?.id ?? null;
+      setActiveId(firstCaseId);
+      setDetailLoading(Boolean(firstCaseId));
+    };
+
+    loadInitialWorkspace()
       .catch((caught) => {
         if (active) setError(caught instanceof Error ? caught.message : "Unable to load case management.");
       })
       .finally(() => {
         if (active) setLoading(false);
       });
+
     return () => { active = false; };
   }, []);
 
   useEffect(() => {
-    if (!activeId) {
-      setDetail(null);
-      setAudit([]);
-      return;
-    }
+    if (!activeId) return;
     let active = true;
-    setDetailLoading(true);
     Promise.all([
       apiRequest<{ data: CaseDetail }>("/api/v1/admin/cases/" + activeId),
       apiRequest<{ data: AuditEvent[] }>("/api/v1/admin/cases/" + activeId + "/audit"),
