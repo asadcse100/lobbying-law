@@ -167,7 +167,7 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
     finally { setBusy(false); }
   }
 
-  return <div className="admin-management-page">
+  return <div className="admin-management-page admin-cms-page">
     <div className="dashboard-top"><div><span className="section-index">WEBSITE / CONTENT MANAGEMENT</span><h2>{bn ? "CMS ও কনটেন্ট" : "CMS & content"}</h2><p>{bn ? "দ্বিভাষিক পেজ, সেবার ক্ষেত্র, কেস স্টাডি, প্রাতিষ্ঠানিক স্বীকৃতি, রিসোর্স, প্রকাশনা, ক্যারিয়ার ও governance কনটেন্ট পরিচালনা করুন।" : "Manage bilingual pages, practice areas, case studies, institutional credentials, resources, publications, careers, governance, articles, mediator profiles and company information."}</p></div></div>
     {error && <p className="form-error" role="alert">{error}</p>}
     {notice && <p className="form-success" role="status">{notice}</p>}
