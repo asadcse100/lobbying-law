@@ -18,18 +18,22 @@ type AssistantApiResponse = {
   data: OrganogramNode[];
 };
 
+type OrganogramLoadState =
+  | { status: "loading"; locale: Locale; reloadKey: number }
+  | { status: "success"; locale: Locale; reloadKey: number; items: OrganogramNode[] }
+  | { status: "error"; locale: Locale; reloadKey: number; message: string };
+
 export default function PublishedOrganogram({ locale }: { locale: Locale }) {
   const bn = locale === "bn";
-  const [items, setItems] = useState<OrganogramNode[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [loadState, setLoadState] = useState<OrganogramLoadState>(() => ({
+    status: "loading",
+    locale,
+    reloadKey: 0,
+  }));
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError("");
-    setItems([]);
 
     apiRequest<AssistantApiResponse>("/api/v1/public/content?type=organogram&locale=" + locale)
       .then((result) => {
@@ -37,18 +41,24 @@ export default function PublishedOrganogram({ locale }: { locale: Locale }) {
         if (!Array.isArray(result.data)) {
           throw new Error("The organogram response was invalid.");
         }
-        setItems(result.data);
+        setLoadState({ status: "success", locale, reloadKey, items: result.data });
       })
       .catch((caught) => {
         if (!active) return;
-        setError(caught instanceof Error ? caught.message : "Unable to load the company organogram.");
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+        setLoadState({
+          status: "error",
+          locale,
+          reloadKey,
+          message: caught instanceof Error ? caught.message : "Unable to load the company organogram.",
+        });
       });
 
     return () => { active = false; };
   }, [locale, reloadKey]);
+
+  const currentLoadState =
+    loadState.locale === locale && loadState.reloadKey === reloadKey ? loadState : null;
+  const items = currentLoadState?.status === "success" ? currentLoadState.items : [];
 
   const hierarchy = useMemo(() => {
     const byParent = new Map<string, OrganogramNode[]>();
@@ -142,7 +152,7 @@ export default function PublishedOrganogram({ locale }: { locale: Locale }) {
     );
   }
 
-  if (loading) {
+  if (!currentLoadState || currentLoadState.status === "loading") {
     return (
       <div className="organogram-state organogram-loading" role="status" aria-live="polite">
         <span className="organogram-loading-mark" aria-hidden="true">L&amp;L</span>
@@ -152,12 +162,12 @@ export default function PublishedOrganogram({ locale }: { locale: Locale }) {
     );
   }
 
-  if (error) {
+  if (currentLoadState.status === "error") {
     return (
       <div className="organogram-state organogram-error" role="status">
         <span className="organogram-state-kicker">{bn ? "সংযোগ সমস্যা" : "CONNECTION ISSUE"}</span>
         <strong>{bn ? "অর্গানোগ্রাম লোড করা যায়নি" : "The organogram could not be loaded"}</strong>
-        <p>{bn ? "সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।" : "Check the connection and try loading the organisational chart again."}</p>
+        <p>{bn ? "সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।" : "Check the connection and try loading the organisational chart again."} <span className="organogram-error-detail">{currentLoadState.message}</span></p>
         <button type="button" onClick={() => setReloadKey((value) => value + 1)}>
           {bn ? "আবার চেষ্টা করুন" : "Try again"}
         </button>
