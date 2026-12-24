@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { apiRequest } from "@/lib/api-client";
 import type { Locale } from "@/lib/locale";
 import { copy } from "@/lib/locale";
 
@@ -14,8 +15,53 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
   const other = locale === "en" ? "bn" : "en";
   const bn = locale === "bn";
   const pathname = usePathname();
+  const router = useRouter();
+  const [authChecked, setAuthChecked] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [accountRole, setAccountRole] = useState("");
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState("");
   const languageHref = pathname.replace(/^\/(en|bn)(?=\/|$)/, "/" + other) || "/" + other;
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest<{ data: { user: { role: string } } }>("/api/v1/auth/me")
+      .then(({ data }) => {
+        if (!active) return;
+        setAccountRole(data.user.role);
+        setIsAuthenticated(true);
+      })
+      .catch(() => {
+        if (!active) return;
+        setAccountRole("");
+        setIsAuthenticated(false);
+      })
+      .finally(() => {
+        if (active) setAuthChecked(true);
+      });
+    return () => { active = false; };
+  }, [pathname]);
+
+  async function handleSignOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    setSignOutError("");
+    try {
+      await apiRequest("/api/v1/auth/logout", { method: "POST", csrf: true });
+      setIsAuthenticated(false);
+      const loginPath = accountRole === "mediator"
+        ? "/mediator/login"
+        : accountRole === "partner"
+          ? "/partner/login"
+          : "/client/login";
+      router.push("/" + locale + loginPath);
+    } catch {
+      setSignOutError(bn ? "সাইন আউট করা যায়নি। আবার চেষ্টা করুন।" : "Unable to sign out. Please try again.");
+    } finally {
+      setSigningOut(false);
+    }
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -108,26 +154,35 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
           <span>{bn ? "মেনু" : "Menu"}</span>
         </button>
         <div className="header-actions">
-          <Link className="button button-small header-apply-button" href={"/" + locale + "/apply"}>{bn ? "মধ্যস্থতার জন্য আবেদন" : "Apply for Mediation"} ↗</Link>
-          <Link className="button button-outline button-small header-client-login" href={"/" + locale + "/client/login"}>{bn ? "ক্লায়েন্ট লগইন" : "Client Login"} ↗</Link>
-          <details
-            className="header-professional-dropdown"
-            onMouseLeave={(event) => { event.currentTarget.open = false; }}
-            onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-                event.currentTarget.open = false;
-              }
-            }}
-          >
-            <summary className="button button-outline button-small header-professional-trigger" aria-label={bn ? "পেশাগত পোর্টাল লগইন" : "Professional portal sign in"}>
-              {bn ? "Professional Login" : "Professional Login"} <span aria-hidden="true">⌄</span>
-            </summary>
-            <div className="header-professional-menu">
-              <Link href={"/" + locale + "/mediator/login"}>{bn ? "মধ্যস্থতাকারী লগইন" : "Mediator Login"} <span aria-hidden="true">↗</span></Link>
-              <Link href={"/" + locale + "/partner/login"}>{bn ? "পার্টনার লগইন" : "Partner Login"} <span aria-hidden="true">↗</span></Link>
-            </div>
-          </details>
-          <Link className="button button-outline button-small header-language-button" href={languageHref} aria-label={bn ? "Switch language to English" : "বাংলায় পরিবর্তন করুন"}>{bn ? "English" : "বাংলা"} ⇄</Link>
+          {authChecked && !isAuthenticated && <>
+            <Link className="button button-small header-apply-button" href={"/" + locale + "/apply"}>{bn ? "মধ্যস্থতার জন্য আবেদন" : "Apply for Mediation"} ↗</Link>
+            <Link className="button button-outline button-small header-client-login" href={"/" + locale + "/client/login"}>{bn ? "ক্লায়েন্ট লগইন" : "Client Login"} ↗</Link>
+            <details
+              className="header-professional-dropdown"
+              onMouseLeave={(event) => { event.currentTarget.open = false; }}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                  event.currentTarget.open = false;
+                }
+              }}
+            >
+              <summary className="button button-outline button-small header-professional-trigger" aria-label={bn ? "পেশাগত পোর্টাল লগইন" : "Professional portal sign in"}>
+                Professional Login <span aria-hidden="true">⌄</span>
+              </summary>
+              <div className="header-professional-menu">
+                <Link href={"/" + locale + "/mediator/login"}>{bn ? "মধ্যস্থতাকারী লগইন" : "Mediator Login"} <span aria-hidden="true">↗</span></Link>
+                <Link href={"/" + locale + "/partner/login"}>{bn ? "পার্টনার লগইন" : "Partner Login"} <span aria-hidden="true">↗</span></Link>
+              </div>
+            </details>
+          </>}
+          {authChecked && isAuthenticated && <>
+            <Link className="button button-outline button-small header-language-button" href={languageHref} aria-label={bn ? "Switch language to English" : "বাংলায় পরিবর্তন করুন"}>{bn ? "English" : "বাংলা"} ⇄</Link>
+            <button type="button" className="button button-small header-signout-button" onClick={() => void handleSignOut()} disabled={signingOut}>
+              {signingOut ? (bn ? "সাইন আউট হচ্ছে…" : "Signing out…") : (bn ? "Sign Out" : "Sign Out")}
+            </button>
+            {signOutError && <span className="header-signout-error" role="status">{signOutError}</span>}
+          </>}
+          {authChecked && !isAuthenticated && <Link className="button button-outline button-small header-language-button" href={languageHref} aria-label={bn ? "Switch language to English" : "বাংলায় পরিবর্তন করুন"}>{bn ? "English" : "বাংলা"} ⇄</Link>}
         </div>
       </header>
 
