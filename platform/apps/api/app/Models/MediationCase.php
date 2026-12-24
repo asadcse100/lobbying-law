@@ -74,4 +74,9 @@ class MediationCase extends Model
     {
         return $this->hasMany(CaseDocument::class);
     }
+
+    public function requiresInstitutionalConsent(): bool
+    {
+        return $this->parties()->where('is_institution', true)->exists();
+    }
 }
