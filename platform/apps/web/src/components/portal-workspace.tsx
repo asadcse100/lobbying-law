@@ -316,14 +316,16 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
   }
 
   return <div className="portal-workspace">
-    {["client", "bank_representative", "finance_company_representative", "borrower", "authorised_representative"].includes(accountRole) && <div className="portal-documents-entry"><Link className="button button-outline" href={"/" + locale + "/portal/documents"}>{bn ? "আমার ডকুমেন্ট ভল্ট" : "Open my document vault"} ↗</Link></div>}
     <div className="portal-workspace-head">
-      <div>
+      <div className="portal-workspace-heading">
         <span className="section-index">LLCA / CONFIDENTIAL CASE ACCESS</span>
         <h2>{bn ? "আপনার কেসসমূহ" : "Your case workspace"}</h2>
         <p>{bn ? "আপনি কেবল আমন্ত্রণ ও অনুমোদনপ্রাপ্ত কেস দেখতে পারবেন।" : "Only cases for which you hold an accepted, active invitation are shown."}</p>
       </div>
-      <button type="button" className="button button-outline" onClick={signOut}>{bn ? "সাইন আউট" : "Sign out"}</button>
+      <div className="portal-workspace-actions">
+        {["client", "bank_representative", "finance_company_representative", "borrower", "authorised_representative"].includes(accountRole) && <Link className="button button-outline portal-documents-entry" href={"/" + locale + "/portal/documents"}>{bn ? "আমার ডকুমেন্ট ভল্ট" : "Open my document vault"} ↗</Link>}
+        <button type="button" className="button button-outline" onClick={signOut}>{bn ? "সাইন আউট" : "Sign out"}</button>
+      </div>
     </div>
 
     {error && <p className="form-error" role="alert">{error}</p>}
@@ -335,18 +337,31 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
       </div>
     ) : (
       <div className="portal-workspace-grid">
-        <aside className="portal-case-list" aria-label={bn ? "কেস তালিকা" : "Your cases"}>
-          {cases.map((item) => <button
-            type="button"
-            key={item.id}
-            className={activeId === item.id ? "portal-case-choice active" : "portal-case-choice"}
-            onClick={() => { setDetailLoading(true); setActiveId(item.id); }}
-            aria-current={activeId === item.id ? "true" : undefined}
-          >
-            <strong>{item.reference}</strong>
-            <span>{item.title}</span>
-            <small>{statusLabel(item.status)}</small>
-          </button>)}
+        <aside className="portal-case-directory" aria-label={bn ? "কেস তালিকা" : "Your cases"}>
+          <div className="portal-case-directory-head">
+            <div>
+              <span className="section-index">{bn ? "কেস ডিরেক্টরি" : "CASE DIRECTORY"}</span>
+              <h3>{bn ? "আমার কেস" : "My cases"}</h3>
+            </div>
+            <span className="portal-case-count">{String(cases.length).padStart(2, "0")}</span>
+          </div>
+          <div className="portal-case-list">
+            {cases.map((item) => <button
+              type="button"
+              key={item.id}
+              className={activeId === item.id ? "portal-case-choice active" : "portal-case-choice"}
+              onClick={() => { setDetailLoading(true); setActiveId(item.id); }}
+              aria-current={activeId === item.id ? "true" : undefined}
+            >
+              <strong>{item.reference}</strong>
+              <span>{item.title}</span>
+              <small>{statusLabel(item.status)}</small>
+            </button>)}
+          </div>
+          <div className="portal-directory-note">
+            <span aria-hidden="true">i</span>
+            <p>{bn ? "শুধু আপনার গৃহীত ও সক্রিয় আমন্ত্রণের কেস এখানে দেখানো হয়।" : "Only cases with an accepted, active invitation are shown in this directory."}</p>
+          </div>
         </aside>
 
         <section className="portal-case-detail" aria-live="polite">
