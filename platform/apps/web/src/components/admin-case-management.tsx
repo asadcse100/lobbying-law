@@ -74,6 +74,20 @@ type CaseDetail = CaseRow & {
   outcome: { outcome_type: string; outcome_summary: string; agreement_reference: string | null; recorded_by: string | null; closed_at: string } | null;
 };
 
+const CASE_MANAGEMENT_TABS = [
+  { id: "case-register", en: "Case Register", bn: "কেস রেজিস্টার", permission: "cases.view" },
+  { id: "case-file", en: "Create Case", bn: "কেস তৈরি", permission: "cases.file" },
+  { id: "case-organisations", en: "Organisations", bn: "প্রতিষ্ঠান", permission: "cases.manage" },
+  { id: "case-parties", en: "Parties & Consent", bn: "পক্ষ ও সম্মতি", permission: "cases.view" },
+  { id: "case-registration", en: "Registration", bn: "নিবন্ধন", permission: "cases.manage" },
+  { id: "case-invitations", en: "Invitations & Access", bn: "আমন্ত্রণ ও প্রবেশাধিকার", permission: "cases.manage" },
+  { id: "case-mediators", en: "Mediator Appointment", bn: "মধ্যস্থতাকারী নিয়োগ", permission: "mediators.manage" },
+  { id: "case-commencement", en: "Commencement", bn: "মধ্যস্থতা শুরু", permission: "cases.manage" },
+  { id: "case-hearings", en: "Hearings", bn: "শুনানি", permission: "calendar.manage" },
+  { id: "case-documents", en: "Documents & Audit", bn: "নথি ও অডিট", permission: "cases.documents.manage" },
+  { id: "case-closure", en: "Outcome & Closure", bn: "ফলাফল ও সমাপ্তি", permission: "cases.manage" },
+] as const;
+
 const CASE_MANAGEMENT_SEGMENTS = new Set([
   "case-register",
   "case-file",
@@ -662,6 +676,29 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
       <div><span className="section-index">LLCA / FORMAL CASE MANAGEMENT</span><h2>{bn ? "মধ্যস্থতা কেস ব্যবস্থাপনা" : "Mediation case management"}</h2><p>{bn ? "কেবল যাচাইকৃত mutual-consent intake থেকে formal case registration শুরু করুন।" : "Create formal cases only from screened intake and verified mutual-consent records."}</p></div>
       <button className="button button-outline" type="button" onClick={() => void refreshWorkspace()}>{bn ? "রিফ্রেশ" : "Refresh"} ↻</button>
     </div>
+
+    <nav className="admin-case-tabs" role="tablist" aria-label={bn ? "কেস ব্যবস্থাপনা বিভাগ" : "Case management sections"}>
+      {CASE_MANAGEMENT_TABS.filter((tab) => tab.id === "case-register"
+        ? permissions.includes("cases.view") || canManageCases || canFileCases
+        : tab.id === "case-file"
+          ? canFileCases
+          : tab.id === "case-invitations"
+            ? canManageCases || canManageMediators
+            : permissions.includes(tab.permission)).map((tab) => <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={activeSegment === tab.id}
+              className={activeSegment === tab.id ? "is-active" : ""}
+              onClick={() => {
+                if (window.location.hash === "#" + tab.id) {
+                  document.getElementById(tab.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+                } else {
+                  window.location.hash = tab.id;
+                }
+              }}
+            >{bn ? tab.bn : tab.en}</button>)}
+    </nav>
 
     {error && <p className="form-error" role="alert">{error}</p>}
     {notice && <p className="form-success" role="status">{notice}</p>}
