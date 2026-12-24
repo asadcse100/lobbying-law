@@ -205,6 +205,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
     if (nextActiveId !== activeId) {
       setDetail(null);
       setAudit([]);
+      setDetailError("");
       setDetailLoading(Boolean(nextActiveId));
     }
     setActiveId(nextActiveId);
@@ -262,8 +263,6 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
   useEffect(() => {
     if (!activeId) return;
     let active = true;
-    setDetailLoading(true);
-    setDetailError("");
     Promise.all([
       apiRequest<{ data: CaseDetail }>("/api/v1/admin/cases/" + activeId),
       apiRequest<{ data: AuditEvent[] }>("/api/v1/admin/cases/" + activeId + "/audit"),
@@ -901,7 +900,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
           }}>{bn ? "ফিল্টার মুছুন" : "Clear filters"}</button>}
         </div>
         <div className="admin-case-choice-list">
-          {cases.map((item) => <button key={item.id} type="button" aria-pressed={activeId === item.id} className={activeId === item.id ? "admin-case-choice active" : "admin-case-choice"} onClick={() => { setDetail(null); setDetailLoading(true); setActiveId(item.id); }}>
+          {cases.map((item) => <button key={item.id} type="button" aria-pressed={activeId === item.id} className={activeId === item.id ? "admin-case-choice active" : "admin-case-choice"} onClick={() => { setDetail(null); setDetailLoading(true); setDetailError(""); setActiveId(item.id); }}>
             <span className="admin-case-choice-top"><strong>{item.reference}</strong><small className={"admin-case-state status-" + stateClass(item.status)}>{stateLabel(item.status)}</small></span>
             <span className="admin-case-choice-title">{item.title}</span>
             <span className="admin-case-choice-foot">{activeId === item.id ? (bn ? "নির্বাচিত কেস" : "Selected case") : (bn ? "বিস্তারিত দেখুন" : "View details")} <span aria-hidden="true">›</span></span>
