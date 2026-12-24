@@ -8,8 +8,7 @@ export function generateStaticParams() { return locales.map((locale) => ({ local
 
 export default async function TeamPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params; if (!isLocale(locale)) notFound(); const bn = locale === "bn";
-  return <div className="inner-page">
-    <section className="inner-hero"><span className="section-index">THE COMPANY / TEAM</span><h1>{bn ? "আমাদের পেশাগত টিম" : "Our professional team"}</h1><p>{bn ? "বোর্ডের বাইরে কোম্পানির উপদেষ্টা, counsel ও professional staff-এর পরিচিতি।" : "Profiles of the company's advisers, counsel and professional staff, shown separately from the Board."}</p></section>
+  return <div className="inner-page team-page">
     <section className="section-block team-section"><div className="team-intro"><span className="section-index">01 / PEOPLE</span><h2>{bn ? "বহুবিষয়ক অভিজ্ঞতার সমন্বয়" : "A multidisciplinary team"}</h2><p>{bn ? "এই তালিকা কোম্পানির বিদ্যমান public roster থেকে নেওয়া। আপডেট অনুমোদিত তথ্যের ভিত্তিতে পরিচালিত হবে। এটি প্রকাশিত মধ্যস্থতাকারী প্যানেলের তালিকা নয়।" : "This roster is carried forward from the company's existing public listing. Updates should reflect approved information. This is not the published mediation panel."}</p></div>
       <ProfessionalTeamDirectory locale={locale} />
     </section>
