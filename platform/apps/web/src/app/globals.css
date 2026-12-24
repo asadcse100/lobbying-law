@@ -3201,3 +3201,24 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
 .admin-case-panel[id],#case-register,#case-file,#case-organisations{scroll-margin-top:96px}
 .admin-case-panel:target{outline:1px solid #d5c29f;outline-offset:8px}
 @media(max-width:700px){.admin-case-search{grid-template-columns:1fr}.admin-case-pagination{flex-wrap:wrap}}
+
+
+/* One visible task at a time in the Case Management sub-menu */
+.admin-cases #case-organisations,
+.admin-cases #case-file,
+.admin-cases #case-overview,
+.admin-cases .admin-case-detail>.admin-case-panel{display:none}
+.admin-cases[data-active-segment="case-organisations"] #case-organisations{display:grid}
+.admin-cases[data-active-segment="case-file"] #case-file{display:grid}
+.admin-cases[data-active-segment="case-organisations"] #case-register,
+.admin-cases[data-active-segment="case-file"] #case-register{display:none}
+.admin-cases[data-active-segment="case-register"] #case-overview{display:block}
+.admin-cases[data-active-segment="case-parties"] #case-parties,
+.admin-cases[data-active-segment="case-registration"] #case-registration,
+.admin-cases[data-active-segment="case-invitations"] #case-invitations,
+.admin-cases[data-active-segment="case-mediators"] #case-mediators,
+.admin-cases[data-active-segment="case-commencement"] #case-commencement,
+.admin-cases[data-active-segment="case-hearings"] #case-hearings,
+.admin-cases[data-active-segment="case-documents"] #case-documents,
+.admin-cases[data-active-segment="case-closure"] #case-closure{display:block}
+.admin-cases #case-overview{scroll-margin-top:96px}
