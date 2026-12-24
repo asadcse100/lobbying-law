@@ -17,6 +17,7 @@ type PublicDocument = {
 export default function MediationApplicationDownloads({ locale }: { locale: Locale }) {
   const bn = locale === "bn";
   const [documents, setDocuments] = useState<PublicDocument[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
@@ -33,14 +34,15 @@ export default function MediationApplicationDownloads({ locale }: { locale: Loca
       })
       .catch(() => {
         if (active) setDocuments([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
 
     return () => {
       active = false;
     };
   }, []);
-
-  if (documents.length === 0) return null;
 
   return (
     <section className="mediation-downloads" aria-label={bn ? "আবেদন সংক্রান্ত PDF" : "Mediation application PDFs"}>
@@ -52,7 +54,17 @@ export default function MediationApplicationDownloads({ locale }: { locale: Loca
             : "Download and review these PDF documents before submitting your application."}
         </small>
       </div>
-      {documents.map((document) => {
+      {loading ? (
+        <p className="mediation-download-empty" role="status">
+          {bn ? "আবেদন ফরম লোড হচ্ছে…" : "Loading application forms…"}
+        </p>
+      ) : documents.length === 0 ? (
+        <p className="mediation-download-empty" role="status">
+          {bn
+            ? "অফিশিয়াল আবেদন ফরম বর্তমানে ডাউনলোডের জন্য প্রকাশিত নেই। অনুগ্রহ করে LLCA-এর সঙ্গে যোগাযোগ করুন।"
+            : "The official application forms are not currently available for download. Please contact LLCA before submitting a manual application."}
+        </p>
+      ) : documents.map((document) => {
         const title = bn ? document.title_bn : document.title;
         const description = bn ? document.description_bn : document.description;
         return (
