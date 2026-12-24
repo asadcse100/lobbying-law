@@ -217,11 +217,13 @@
 }
 
 .stepsPanel {
-  margin: 0 0 22px;
-  padding: clamp(20px, 3vw, 28px);
-  border: 1px solid #e4ddd1;
-  border-radius: 12px;
-  background: #fff;
+  max-width: 900px;
+  margin: 42px auto 0;
+  padding: 30px 0 0;
+  border: 0;
+  border-top: 1px solid rgba(169, 130, 76, .28);
+  border-radius: 0;
+  background: transparent;
 }
 
 .stepsPanel h2,
@@ -285,17 +287,25 @@
 
 .manualLayout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(340px, .92fr);
+  grid-template-columns: minmax(0, 1fr);
+  width: min(900px, 100%);
+  margin: 0 auto;
   align-items: start;
   gap: 22px;
 }
 
 .downloadPanel {
+  position: relative;
   min-width: 0;
-  padding: clamp(20px, 3vw, 28px);
-  border: 1px solid #e4ddd1;
-  border-radius: 12px;
-  background: #fff;
+  overflow: hidden;
+  padding: clamp(22px, 3vw, 32px);
+  border: 1px solid rgba(255, 255, 255, .72);
+  border-top: 2px solid rgba(179, 138, 76, .72);
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .82), rgba(239, 244, 248, .62));
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
+  box-shadow: 0 18px 48px rgba(18, 42, 61, .09), inset 0 1px 0 rgba(255, 255, 255, .82);
 }
 
 .downloadPanel :global(.mediation-downloads) {
@@ -309,7 +319,32 @@
 }
 
 .uploadColumn :global(.mediation-upload-form) {
-  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+  padding: clamp(22px, 3vw, 32px);
+  border: 1px solid rgba(255, 255, 255, .74);
+  border-top: 2px solid rgba(179, 138, 76, .72);
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .82), rgba(239, 244, 248, .62));
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
+  box-shadow: 0 18px 48px rgba(18, 42, 61, .09), inset 0 1px 0 rgba(255, 255, 255, .82);
+}
+.uploadColumn :global(.mediation-upload-form h3) {
+  color: #18364b;
+}
+.uploadColumn :global(.mediation-upload-form label) {
+  color: #29465a;
+}
+.downloadPanel :global(.mediation-download-card) {
+  border-color: rgba(179, 138, 76, .25);
+  background: rgba(255, 255, 255, .48);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.downloadPanel :global(.mediation-download-card:hover) {
+  border-color: rgba(179, 138, 76, .72);
+  background: rgba(255, 255, 255, .8);
 }
 
 .downloadHelp {
@@ -356,10 +391,6 @@
     min-height: 0;
   }
 
-  .manualLayout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .stepsList {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -378,9 +409,17 @@
     padding: 22px;
   }
 
-  .stepsPanel,
   .downloadPanel {
-    padding: 20px 17px;
+    padding: 21px 17px;
+  }
+
+  .stepsPanel {
+    margin-top: 34px;
+    padding-top: 24px;
+  }
+
+  .uploadColumn :global(.mediation-upload-form) {
+    padding: 21px 17px;
   }
 
   .stepsList {
