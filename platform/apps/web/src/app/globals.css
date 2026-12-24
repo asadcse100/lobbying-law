@@ -3802,7 +3802,8 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
   display:grid!important;
   grid-template-columns:repeat(2,minmax(0,1fr))!important;
   align-items:start;
-  gap:18px!important;
+  column-gap:24px!important;
+  row-gap:20px!important;
   padding:23px!important;
 }
 .admin-shell .admin-settings-page .admin-management-form>label{
