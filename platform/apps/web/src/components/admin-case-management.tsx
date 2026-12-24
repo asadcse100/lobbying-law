@@ -143,6 +143,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
   const [caseTotal, setCaseTotal] = useState(0);
   const [caseSearch, setCaseSearch] = useState("");
   const [caseQuery, setCaseQuery] = useState("");
+  const [caseStatus, setCaseStatus] = useState("");
   const [intakePage, setIntakePage] = useState(1);
   const [intakeLastPage, setIntakeLastPage] = useState(1);
   const [intakeSearch, setIntakeSearch] = useState("");
@@ -161,12 +162,13 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
   const selectedIntake = intake.find((item) => selectedIntakeKey === item.source_type + ":" + item.id) ?? null;
 
   async function loadWorkspace(options: {
-    casePage?: number; caseQuery?: string;
+    casePage?: number; caseQuery?: string; caseStatus?: string;
     intakePage?: number; intakeQuery?: string;
     organisationPage?: number; organisationQuery?: string;
   } = {}) {
     const nextCasePage = options.casePage ?? casePage;
     const nextCaseQuery = options.caseQuery ?? caseQuery;
+    const nextCaseStatus = options.caseStatus ?? caseStatus;
     const nextIntakePage = options.intakePage ?? intakePage;
     const nextIntakeQuery = options.intakeQuery ?? intakeQuery;
     const nextOrganisationPage = options.organisationPage ?? organisationPage;
@@ -177,8 +179,12 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
       return params.toString();
     };
 
+    const caseParams = new URLSearchParams({ page: String(nextCasePage) });
+    if (nextCaseQuery.trim()) caseParams.set("search", nextCaseQuery.trim());
+    if (nextCaseStatus) caseParams.set("status", nextCaseStatus);
+
     const [caseResult, intakeResult, orgResult] = await Promise.all([
-      apiRequest<{ data: Paginator<CaseRow> }>("/api/v1/admin/cases?" + query(nextCasePage, nextCaseQuery)),
+      apiRequest<{ data: Paginator<CaseRow> }>("/api/v1/admin/cases?" + caseParams.toString()),
       apiRequest<{ data: Paginator<IntakeRequest> }>("/api/v1/admin/cases/eligible-intake-requests?" + query(nextIntakePage, nextIntakeQuery)),
       apiRequest<{ data: Paginator<Organization> }>("/api/v1/admin/organizations?" + query(nextOrganisationPage, nextOrganisationQuery)),
     ]);
@@ -867,6 +873,33 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
           <input value={caseSearch} onChange={(event) => setCaseSearch(event.target.value)} placeholder={bn ? "রেফারেন্স বা শিরোনাম খুঁজুন" : "Search by reference or title"} aria-label={bn ? "কেস খুঁজুন" : "Search cases"} />
           <button className="button button-outline button-small" type="submit">{bn ? "খুঁজুন" : "Search"}</button>
         </form>
+        <div className="admin-case-filter-row">
+          <label htmlFor="case-status-filter">{bn ? "কেসের অবস্থা" : "Case status"}</label>
+          <select id="case-status-filter" value={caseStatus} onChange={(event) => {
+            const status = event.target.value;
+            setCaseStatus(status);
+            setCasePage(1);
+            void loadWorkspace({ casePage: 1, caseStatus: status });
+          }}>
+            <option value="">{bn ? "সব অবস্থা" : "All statuses"}</option>
+            <option value="consent_pending">{bn ? "সম্মতির অপেক্ষায়" : "Consent pending"}</option>
+            <option value="registered">{bn ? "নিবন্ধিত" : "Registered"}</option>
+            <option value="mediator_selection">{bn ? "মধ্যস্থতাকারী নির্বাচন" : "Mediator selection"}</option>
+            <option value="mediator_appointed">{bn ? "মধ্যস্থতাকারী নিয়োগ" : "Mediator appointed"}</option>
+            <option value="scheduled">{bn ? "নির্ধারিত" : "Scheduled"}</option>
+            <option value="under_mediation">{bn ? "মধ্যস্থতা চলমান" : "Under mediation"}</option>
+            <option value="settled">{bn ? "সমঝোতা সম্পন্ন" : "Settled"}</option>
+            <option value="closed">{bn ? "বন্ধ" : "Closed"}</option>
+            <option value="withdrawn">{bn ? "প্রত্যাহার" : "Withdrawn"}</option>
+          </select>
+          {(caseSearch || caseStatus) && <button type="button" className="admin-case-clear-filter" onClick={() => {
+            setCaseSearch("");
+            setCaseQuery("");
+            setCaseStatus("");
+            setCasePage(1);
+            void loadWorkspace({ casePage: 1, caseQuery: "", caseStatus: "" });
+          }}>{bn ? "ফিল্টার মুছুন" : "Clear filters"}</button>}
+        </div>
         <div className="admin-case-choice-list">
           {cases.map((item) => <button key={item.id} type="button" aria-pressed={activeId === item.id} className={activeId === item.id ? "admin-case-choice active" : "admin-case-choice"} onClick={() => { setDetail(null); setDetailLoading(true); setActiveId(item.id); }}>
             <span className="admin-case-choice-top"><strong>{item.reference}</strong><small className={"admin-case-state status-" + stateClass(item.status)}>{stateLabel(item.status)}</small></span>
