@@ -14,25 +14,15 @@ export default async function ApplyPage({ params }: { params: Promise<{ locale: 
   const bn = locale === "bn";
 
   const onlineSteps = bn
-    ? ["ধাপে ধাপে অনলাইন ফরম পূরণ করুন", "তথ্য যাচাই করে নিরাপদে Submit করুন", "সঙ্গে সঙ্গে Reference Number সংগ্রহ করুন"]
-    : ["Complete the guided online application", "Review your details and submit securely", "Receive a reference number immediately"];
+    ? ["অনলাইন ফরমে প্রয়োজনীয় তথ্য লিখুন", "তথ্য যাচাই করে নিরাপদে জমা দিন", "সঙ্গে সঙ্গে Reference Number সংগ্রহ করুন"]
+    : ["Enter the required details in the online form", "Review your information and submit securely", "Receive your reference number immediately"];
 
   const manualSteps = bn
-    ? ["One Party বা Multi Party PDF ডাউনলোড করুন", "ফরম পূরণ, স্বাক্ষর ও স্ক্যান করুন", "PDF আপলোড করে Reference Number সংগ্রহ করুন"]
-    : ["Download the One Party or Multi Party PDF", "Complete, sign and scan the form", "Upload the PDF and receive a reference number"];
+    ? ["One Party বা Multi Party PDF ডাউনলোড করুন", "ফরম পূরণ, স্বাক্ষর ও স্ক্যান করুন", "পূরণ করা PDF আপলোড করে জমা দিন"]
+    : ["Download the One Party or Multi Party PDF", "Complete, sign and scan the form", "Upload the completed PDF to submit"];
 
   return (
     <div className={styles.page} lang={locale}>
-      <header className={styles.intro}>
-        <span className={styles.eyebrow}>MEDIATION / APPLICATION OPTIONS</span>
-        <h1>{bn ? "মধ্যস্থতার জন্য আবেদন" : "Apply for Mediation"}</h1>
-        <p>
-          {bn
-            ? "আপনার সুবিধামতো আবেদন পদ্ধতি বেছে নিন। অনলাইনে সরাসরি ফরম পূরণ করতে পারেন, অথবা PDF ডাউনলোড করে পূরণ ও স্বাক্ষর করার পর আপলোড করতে পারেন।"
-            : "Choose the application method that works best for you. Complete a guided online form, or download a PDF, complete and sign it, then upload it securely."}
-        </p>
-      </header>
-
       <div className={styles.methodGrid}>
         <Link
           className={styles.methodCard}
@@ -41,19 +31,21 @@ export default async function ApplyPage({ params }: { params: Promise<{ locale: 
         >
           <div className={styles.methodCardTop}>
             <span className={styles.methodIndex}>01</span>
-            <span className={styles.methodBadge}>{bn ? "সরাসরি অনলাইন আবেদন" : "Guided online form"}</span>
+            <span className={styles.methodBadge}>{bn ? "ডিজিটাল আবেদন" : "DIGITAL SUBMISSION"}</span>
           </div>
-          <h2>{bn ? "Online Apply" : "Online Apply"}</h2>
-          <p>
-            {bn
-              ? "ওয়েবসাইটে ধাপে ধাপে প্রয়োজনীয় তথ্য লিখে আবেদন জমা দিন। কোনো PDF ডাউনলোড বা স্ক্যান করার প্রয়োজন নেই।"
-              : "Complete and submit your application directly on the website. No PDF download, printing or scanning is required."}
-          </p>
-          <ol className={styles.methodSteps}>
-            {onlineSteps.map((step) => <li key={step}>{step}</li>)}
-          </ol>
+          <div className={styles.methodBody}>
+            <h2>Online Apply</h2>
+            <p>
+              {bn
+                ? "ওয়েবসাইটে সরাসরি ধাপে ধাপে তথ্য পূরণ করে আবেদন জমা দিন। প্রিন্ট, স্বাক্ষর বা PDF স্ক্যানের প্রয়োজন নেই।"
+                : "Complete and submit your application directly on the website through a guided form. No printing or PDF scanning is required."}
+            </p>
+            <ol className={styles.methodSteps}>
+              {onlineSteps.map((step) => <li key={step}>{step}</li>)}
+            </ol>
+          </div>
           <span className={styles.methodCta}>
-            <span>{bn ? "অনলাইন আবেদন শুরু করুন" : "Start Online Application"}</span>
+            <span>{bn ? "অনলাইন আবেদন শুরু করুন" : "Start online application"}</span>
             <span aria-hidden="true">↗</span>
           </span>
         </Link>
@@ -65,33 +57,28 @@ export default async function ApplyPage({ params }: { params: Promise<{ locale: 
         >
           <div className={styles.methodCardTop}>
             <span className={styles.methodIndex}>02</span>
-            <span className={styles.methodBadge}>{bn ? "PDF ফরম ও আপলোড" : "PDF form & upload"}</span>
+            <span className={styles.methodBadge}>{bn ? "PDF ফরম ও আপলোড" : "DOCUMENT-BASED SUBMISSION"}</span>
           </div>
-          <h2>{bn ? "Manual Apply" : "Manual Apply"}</h2>
-          <p>
-            {bn
-              ? "অফিশিয়াল PDF ফরম ডাউনলোড করে অফলাইনে পূরণ ও স্বাক্ষর করুন। এরপর পূরণ করা PDF আপলোড করে আবেদন জমা দিন।"
-              : "Download the official PDF form, complete and sign it offline, then upload the completed document to submit your application."}
-          </p>
-          <ol className={styles.methodSteps}>
-            {manualSteps.map((step) => <li key={step}>{step}</li>)}
-          </ol>
+          <div className={styles.methodBody}>
+            <h2>Manual Apply</h2>
+            <p>
+              {bn
+                ? "অফিশিয়াল PDF ফরম ডাউনলোড করে অফলাইনে পূরণ ও স্বাক্ষর করুন। এরপর পূরণ করা PDF নিরাপদে আপলোড করুন।"
+                : "Download the official PDF form, complete and sign it offline, then upload the completed document securely."}
+            </p>
+            <ol className={styles.methodSteps}>
+              {manualSteps.map((step) => <li key={step}>{step}</li>)}
+            </ol>
+          </div>
           <span className={styles.methodCta}>
-            <span>{bn ? "ম্যানুয়াল আবেদনের নিয়ম দেখুন" : "View Manual Application Instructions"}</span>
+            <span>{bn ? "ম্যানুয়াল আবেদনের নিয়ম দেখুন" : "View manual application instructions"}</span>
             <span aria-hidden="true">↗</span>
           </span>
         </Link>
       </div>
 
-      <aside className={styles.commonNote}>
-        <strong>{bn ? "কোন পদ্ধতিটি বেছে নেবেন?" : "Which method should you choose?"}</strong>{" "}
-        {bn
-          ? "ওয়েবসাইটে সরাসরি তথ্য দিতে চাইলে Online Apply বেছে নিন। PDF ফরম প্রিন্ট করে বা অফলাইনে পূরণ করতে চাইলে Manual Apply বেছে নিন। উভয় পদ্ধতিতে আবেদন জমা হলে একটি Reference Number দেওয়া হবে।"
-          : "Choose Online Apply to enter your details directly on the website. Choose Manual Apply if you prefer to complete a PDF form offline. Both methods issue a reference number after successful submission."}
-      </aside>
-
       <aside className={styles.legalNote}>
-        <strong>{bn ? "অনুগ্রহ করে মনে রাখুন:" : "Please note:"}</strong>{" "}
+        <strong>{bn ? "গুরুত্বপূর্ণ তথ্য:" : "Important information:"}</strong>{" "}
         {bn
           ? "এটি মধ্যস্থতার প্রাথমিক আবেদন। সব পক্ষ এবং LLCA লিখিতভাবে সম্মত না হওয়া পর্যন্ত মধ্যস্থতা শুরু হয় না। আবেদন জমা দেওয়ার কারণে কোনো আদালতের তারিখ, নিলাম বা আইনগত সময়সীমা স্থগিত হয় না।"
           : "This is an initial request for mediation. Mediation does not commence unless all parties and LLCA agree in writing. Submitting an application does not suspend any court date, auction or legal limitation period."}
