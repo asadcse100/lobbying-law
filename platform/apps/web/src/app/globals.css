@@ -3437,3 +3437,15 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
   .admin-cases .admin-case-detail-meta>span{min-width:100%}
   .admin-cases .admin-case-tabs button{padding-inline:10px}
 }
+
+
+/* Case register filters */
+.admin-case-filter-row{display:grid;gap:7px;margin:0 0 14px;padding:11px;border:1px solid #e8edf2;border-radius:9px;background:#fafbfd}
+.admin-case-filter-row label{color:#617187;font-size:16px;font-weight:700}
+.admin-case-filter-row select{width:100%;min-height:44px;padding:9px 11px;border:1px solid #dce4ec;border-radius:8px;background:#fff;color:#26384d;font:400 16px var(--sans)}
+.admin-case-clear-filter{justify-self:start;padding:4px 0;border:0;background:transparent;color:#8b6338;font:600 16px var(--sans);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.admin-case-filter-row select:focus-visible,.admin-case-clear-filter:focus-visible{outline:3px solid rgba(62,119,163,.35);outline-offset:2px}
+.admin-shell.admin-theme-dark .admin-case-filter-row{background:#192b42;border-color:#30445e}
+.admin-shell.admin-theme-dark .admin-case-filter-row label{color:#b7c6d8}
+.admin-shell.admin-theme-dark .admin-case-filter-row select{background:#101c2d;border-color:#354a63;color:#e1eaf4}
+.admin-shell.admin-theme-dark .admin-case-clear-filter{color:#d6b17c}
