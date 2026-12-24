@@ -639,10 +639,10 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
         <p>{bn ? "কেবল Awaiting mutual consent status-এর ADR request এখানে আসবে।" : "Only ADR requests at the awaiting-mutual-consent stage are eligible."}</p>
       </div>
       <form className="request-form" onSubmit={createCase}>
-        <form className="admin-case-search" onSubmit={(event) => { event.preventDefault(); setIntakePage(1); setIntakeQuery(intakeSearch); setSelectedIntakeKey(""); void loadWorkspace({ intakePage: 1, intakeQuery: intakeSearch }); }}>
-          <input value={intakeSearch} onChange={(event) => setIntakeSearch(event.target.value)} placeholder={bn ? "Reference / নাম দিয়ে আবেদন খুঁজুন" : "Search by reference or applicant"} />
-          <button className="button button-outline button-small" type="submit">{bn ? "আবেদন খুঁজুন" : "Search intake"}</button>
-        </form>
+        <div className="admin-case-search">
+          <input value={intakeSearch} onChange={(event) => setIntakeSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); setIntakePage(1); setIntakeQuery(intakeSearch); setSelectedIntakeKey(""); void loadWorkspace({ intakePage: 1, intakeQuery: intakeSearch }); } }} placeholder={bn ? "Reference / নাম দিয়ে আবেদন খুঁজুন" : "Search by reference or applicant"} />
+          <button className="button button-outline button-small" type="button" onClick={() => { setIntakePage(1); setIntakeQuery(intakeSearch); setSelectedIntakeKey(""); void loadWorkspace({ intakePage: 1, intakeQuery: intakeSearch }); }}>{bn ? "আবেদন খুঁজুন" : "Search intake"}</button>
+        </div>
         <label>{bn ? "Eligible Intake / আবেদন নির্বাচন" : "Eligible intake / application"}
           <select name="intake_source" required value={selectedIntakeKey} onChange={(event) => setSelectedIntakeKey(event.target.value)}>
             <option value="" disabled>{bn ? "একটি যাচাইকৃত আবেদন নির্বাচন করুন" : "Select a screened intake request"}</option>
@@ -783,7 +783,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
                 <span><strong>{member.name}</strong><small>{member.email} · {stateLabel(member.role)}</small></span>
                 <span className="admin-case-member-actions">
                   {member.revoked_at ? (bn ? "প্রত্যাহার" : "Revoked") : member.accepted_at ? (bn ? "গ্রহণ করেছেন" : "Accepted") : member.invitation_status === "expired" ? (bn ? "মেয়াদ শেষ" : "Expired") : (bn ? "অপেক্ষমাণ" : "Pending")}
-                  {!member.accepted_at && !member.revoked_at && (member.invitation_status === "pending" || member.invitation_status === "expired") && (member.role === "mediator" ? canManageMediators : canManageCases) && <button className="text-link" type="button" disabled={busy} onClick={() => void resendInvitation(member)}>{bn ? "আমন্ত্রণ আবার পাঠান" : "Resend invitation"}</button>}
+                  {!member.accepted_at && !member.revoked_at && (member.invitation_status === "pending" || member.invitation_status === "expired" || member.invitation_status === "revoked") && (member.role === "mediator" ? canManageMediators : canManageCases) && <button className="text-link" type="button" disabled={busy} onClick={() => void resendInvitation(member)}>{bn ? "আমন্ত্রণ আবার পাঠান" : "Resend invitation"}</button>}
                   {member.invitation_expires_at && !member.accepted_at && !member.revoked_at && <small>{bn ? "মেয়াদ" : "Expires"}: {new Date(member.invitation_expires_at).toLocaleString()}</small>}
                   {!member.revoked_at && canManageCases && <button className="text-link" type="button" disabled={busy} onClick={() => void revokeMember(member.id)}>{bn ? "প্রবেশাধিকার প্রত্যাহার" : "Revoke access"}</button>}
                 </span>
