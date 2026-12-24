@@ -130,6 +130,10 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
     },
   ];
 
+  const visibleGroups = authChecked && isAuthenticated
+    ? groups.filter((group) => group.title !== (bn ? "পোর্টাল লগইন" : "Portal Login"))
+    : groups;
+
   function close() { setOpen(false); }
 
   return (
@@ -206,7 +210,7 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
           <div className="side-menu-brand">LOBBYING <span>&amp;</span> THE LAW</div>
           <nav aria-label="Site navigation">
             <Link className="side-menu-home" href={"/" + locale} onClick={close}>{t.home}</Link>
-            {groups.map((group) => (
+            {visibleGroups.map((group) => (
               <section className="side-menu-group" key={group.title}>
                 <h2>{group.title}</h2>
                 {group.links.map((item) => (
