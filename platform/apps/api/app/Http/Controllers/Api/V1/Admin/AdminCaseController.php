@@ -187,6 +187,7 @@ class AdminCaseController extends Controller
                     'mediation_case_id' => $case->id,
                     'organization_id' => $data['applicant_organization_id'] ?? null,
                     'party_type' => $adr->applicant_type,
+                    'is_institution' => in_array($adr->applicant_type, ['bank', 'finance_company', 'government'], true) || filled($adr->organisation) || ! empty($data['applicant_organization_id']),
                     'name' => $adr->applicant_name,
                     'email' => $adr->email,
                     'phone' => $adr->phone,
@@ -197,6 +198,7 @@ class AdminCaseController extends Controller
                     'mediation_case_id' => $case->id,
                     'organization_id' => $data['counterparty_organization_id'] ?? null,
                     'party_type' => $data['counterparty_type'],
+                    'is_institution' => in_array($data['counterparty_type'], ['bank', 'finance_company'], true) || ! empty($data['counterparty_organization_id']),
                     'name' => $data['counterparty_name'],
                     'email' => mb_strtolower($data['counterparty_email']),
                     'phone' => $data['counterparty_phone'] ?? null,
@@ -246,6 +248,7 @@ class AdminCaseController extends Controller
                         'mediation_case_id' => $case->id,
                         'organization_id' => $organisationId,
                         'party_type' => $partyType,
+                        'is_institution' => in_array($type, ['business', 'bank', 'government'], true) || filled($organisationName) || $organisationId !== null,
                         'name' => $name,
                         'email' => $email,
                         'phone' => $phone,
@@ -284,6 +287,7 @@ class AdminCaseController extends Controller
             'parties.organization:id,name,type',
             'parties.consents' => fn ($query) => $query->latest('signed_at'),
             'members.user:id,name,email,role',
+            'members.invitations' => fn ($query) => $query->latest('created_at'),
             'appointments.mediator:id,name,email',
             'conflictDeclarations.mediator:id,name,email',
             'hearings' => fn ($query) => $query->latest('starts_at'),
@@ -306,6 +310,7 @@ class AdminCaseController extends Controller
                 'mediation_started_at' => $case->mediation_started_at,
                 'institution_consent_at' => $case->institution_consent_at,
                 'institution_consent_reference' => $case->institution_consent_reference,
+                'requires_institutional_consent' => $case->requiresInstitutionalConsent(),
                 'source_intake_type' => $case->online_mediation_application_id ? 'online_mediation_application' : ($case->adr_request_id ? 'adr_request' : null),
                 'source_intake_reference' => $case->onlineMediationApplication?->reference ?? $case->adrRequest?->reference,
                 'outcome' => $case->outcome ? [
@@ -322,6 +327,7 @@ class AdminCaseController extends Controller
                     'phone' => $party->phone,
                     'contact_locked' => $party->user_id !== null || $case->members()->where('case_party_id', $party->id)->whereNull('revoked_at')->exists(),
                     'party_type' => $party->party_type,
+                    'is_institution' => $party->is_institution,
                     'organization' => $party->organization?->name,
                     'latest_consent' => $party->consents->first()
                         ? [
@@ -342,6 +348,10 @@ class AdminCaseController extends Controller
                     'accepted_at' => $member->accepted_at,
                     'revoked_at' => $member->revoked_at,
                     'access_level' => $member->access_level,
+                    'invitation_expires_at' => $member->invitations->first()?->expires_at,
+                    'invitation_status' => $member->invitations->first()
+                        ? ($member->invitations->first()->accepted_at ? 'accepted' : ($member->invitations->first()->revoked_at ? 'revoked' : ($member->invitations->first()->expires_at?->isPast() ? 'expired' : 'pending')))
+                        : null,
                 ])->values(),
                 'conflict_declarations' => $case->conflictDeclarations->map(fn ($item): array => [
                     'mediator_user_id' => $item->mediator_user_id,
@@ -397,6 +407,16 @@ class AdminCaseController extends Controller
             ]);
         }
 
+        $normalizedEmail = filled($data['email'] ?? null) ? mb_strtolower(trim((string) $data['email'])) : null;
+        if ($normalizedEmail !== null && $case->parties()
+            ->whereKeyNot($party->id)
+            ->whereRaw('LOWER(email) = ?', [$normalizedEmail])
+            ->exists()) {
+            throw ValidationException::withMessages([
+                'email' => ['This email address is already assigned to another party in this case. Each party who must consent needs their own email address.'],
+            ]);
+        }
+
         $lockedParty = $case->parties()->lockForUpdate()->findOrFail($party->id);
         $hasActiveMembership = $case->members()
             ->where('case_party_id', $lockedParty->id)
@@ -409,7 +429,7 @@ class AdminCaseController extends Controller
 
         $before = ['email' => $lockedParty->email, 'phone' => $lockedParty->phone];
         $lockedParty->forceFill([
-            'email' => filled($data['email'] ?? null) ? mb_strtolower(trim((string) $data['email'])) : null,
+            'email' => $normalizedEmail,
             'phone' => filled($data['phone'] ?? null) ? trim((string) $data['phone']) : null,
         ])->save();
 
@@ -423,6 +443,13 @@ class AdminCaseController extends Controller
             'message' => 'Case party contact details updated.',
             'data' => ['id' => $lockedParty->id, 'email' => $lockedParty->email, 'phone' => $lockedParty->phone],
         ]);
+    }
+
+    public function inviteMediator(Request $request, MediationCase $case, CaseAuditRecorder $audit): JsonResponse
+    {
+        $request->merge(['membership_role' => 'mediator']);
+
+        return $this->invite($request, $case, $audit);
     }
 
     public function invite(Request $request, MediationCase $case, CaseAuditRecorder $audit): JsonResponse
@@ -477,6 +504,14 @@ class AdminCaseController extends Controller
             }
             $name = $party->name;
             $email = mb_strtolower($party->email);
+            if ($case->parties()
+                ->whereKeyNot($party->id)
+                ->whereRaw('LOWER(email) = ?', [$email])
+                ->exists()) {
+                throw ValidationException::withMessages([
+                    'case_party_id' => ['This email is shared by another party in this case. Update one party with a unique email before sending invitations or collecting separate consent.'],
+                ]);
+            }
             $organizationId = $party->organization_id;
         }
 
@@ -603,6 +638,83 @@ class AdminCaseController extends Controller
         ], 201);
     }
 
+    public function resendInvitation(Request $request, MediationCase $case, CaseMember $member, CaseAuditRecorder $audit): JsonResponse
+    {
+        abort_unless($member->mediation_case_id === $case->id, 404);
+
+        if (in_array($case->status, ['settled', 'closed', 'withdrawn'], true)) {
+            abort(409, 'Invitations cannot be resent for a closed case.');
+        }
+
+        $result = DB::transaction(function () use ($request, $case, $member, $audit): array {
+            $lockedMember = CaseMember::query()
+                ->with('user')
+                ->where('mediation_case_id', $case->id)
+                ->lockForUpdate()
+                ->findOrFail($member->id);
+
+            if ($lockedMember->revoked_at || $lockedMember->accepted_at) {
+                abort(409, 'Only a pending, active case invitation can be resent.');
+            }
+
+            $email = mb_strtolower((string) $lockedMember->user?->email);
+            if ($email === '') {
+                throw ValidationException::withMessages(['email' => ['The invited account has no valid email address.']]);
+            }
+
+            $token = Str::random(64);
+            PortalInvitation::query()
+                ->where('case_member_id', $lockedMember->id)
+                ->whereNull('accepted_at')
+                ->whereNull('revoked_at')
+                ->update(['revoked_at' => now()]);
+
+            $invitation = PortalInvitation::query()->create([
+                'mediation_case_id' => $case->id,
+                'case_member_id' => $lockedMember->id,
+                'created_by' => $request->user()->id,
+                'token_sha256' => hash('sha256', $token),
+                'expires_at' => now()->addHours(72),
+            ]);
+
+            $audit->record($request, $case, 'portal_invitation.resent', [], [
+                'member_id' => $lockedMember->id,
+                'invitation_id' => $invitation->id,
+                'expires_at' => $invitation->expires_at?->toIso8601String(),
+            ]);
+
+            return ['invitation' => $invitation, 'token' => $token, 'email' => $email];
+        });
+
+        $url = rtrim((string) config('adr.web_app_url', 'http://localhost:3000'), '/').'/en/portal/accept#token='.urlencode($result['token']);
+
+        try {
+            Mail::raw(
+                "Your LLCA secure case portal invitation for case {$case->reference} has been renewed.\n\nAccept this single-use link within 72 hours:\n{$url}\n\nAfter acceptance, sign in and complete authenticator MFA before viewing case information.",
+                function ($message) use ($result, $case): void {
+                    $message->to($result['email'])->subject('Renewed LLCA portal invitation — '.$case->reference);
+                },
+            );
+        } catch (\\Throwable $exception) {
+            $result['invitation']->forceFill(['revoked_at' => now()])->save();
+            report($exception);
+
+            $audit->record($request, $case, 'portal_invitation.delivery_failed', [], [
+                'invitation_id' => $result['invitation']->id,
+                'reason' => 'resend_delivery_failed',
+            ]);
+
+            return response()->json([
+                'message' => 'Invitation email delivery failed. The renewed invitation has been revoked; check mail configuration and retry.',
+            ], 503);
+        }
+
+        return response()->json([
+            'message' => 'A fresh single-use invitation has been sent. The previous unused invitation is no longer valid.',
+            'data' => ['email' => $result['email'], 'expires_at' => $result['invitation']->expires_at],
+        ]);
+    }
+
     public function recordInstitutionConsent(Request $request, MediationCase $case, CaseAuditRecorder $audit): JsonResponse
     {
         $data = $request->validate([
@@ -611,6 +723,10 @@ class AdminCaseController extends Controller
 
         DB::transaction(function () use ($request, $case, $audit, $data): void {
             $lockedCase = MediationCase::query()->lockForUpdate()->findOrFail($case->id);
+
+            if (! $lockedCase->requiresInstitutionalConsent()) {
+                abort(409, 'Institutional consent is not required because this case has no institutional party.');
+            }
 
             if ($lockedCase->registered_at || $lockedCase->status !== 'consent_pending') {
                 abort(409, 'Institutional consent cannot be changed after case registration.');
@@ -644,26 +760,28 @@ class AdminCaseController extends Controller
                 ];
             }
 
-            if (! $lockedCase->institution_consent_at || ! $lockedCase->institution_consent_by) {
-                return [
-                    'errors' => [
-                        'institution_consent' => ['Record the institution’s written consent before registration.'],
-                    ],
-                ];
-            }
+            if ($lockedCase->requiresInstitutionalConsent()) {
+                if (! $lockedCase->institution_consent_at || ! $lockedCase->institution_consent_by) {
+                    return [
+                        'errors' => [
+                            'institution_consent' => ['Record the institution’s written consent before registration.'],
+                        ],
+                    ];
+                }
 
-            $institutionEvidence = $lockedCase->documents()
-                ->where('document_type', 'institution_consent')
-                ->where('visibility', 'staff_only')
-                ->where('scan_status', 'clean')
-                ->exists();
+                $institutionEvidence = $lockedCase->documents()
+                    ->where('document_type', 'institution_consent')
+                    ->where('visibility', 'staff_only')
+                    ->where('scan_status', 'clean')
+                    ->exists();
 
-            if (! $institutionEvidence) {
-                return [
-                    'errors' => [
-                        'institution_consent_evidence' => ['Upload a clean-scanned staff-only institutional consent record before registration.'],
-                    ],
-                ];
+                if (! $institutionEvidence) {
+                    return [
+                        'errors' => [
+                            'institution_consent_evidence' => ['Upload a clean-scanned staff-only institutional consent record before registration.'],
+                        ],
+                    ];
+                }
             }
 
             $parties = $lockedCase->parties()
@@ -725,7 +843,7 @@ class AdminCaseController extends Controller
         }
 
         return response()->json([
-            'message' => 'Case registered after recording institutional and all required party consents. Mediation has not yet commenced.',
+            'message' => 'Case registered after all applicable institutional and required party consents were recorded. Mediation has not yet commenced.',
             'data' => $result,
         ]);
     }
@@ -852,6 +970,53 @@ class AdminCaseController extends Controller
         });
 
         return response()->json(['data' => $hearing], 201);
+    }
+
+    public function rescheduleHearing(Request $request, MediationCase $case, CaseHearing $hearing, CaseAuditRecorder $audit): JsonResponse
+    {
+        abort_unless($hearing->mediation_case_id === $case->id, 404);
+
+        $data = $request->validate([
+            'title' => ['required', 'string', 'min:3', 'max:190'],
+            'starts_at' => ['required', 'date', 'after:now'],
+            'duration_minutes' => ['required', 'integer', 'min:15', 'max:480'],
+            'channel' => ['required', Rule::in(['in_person', 'video', 'hybrid'])],
+            'venue_or_join_instructions' => ['nullable', 'string', 'max:3000'],
+            'internal_notes' => ['nullable', 'string', 'max:5000'],
+        ]);
+
+        $updated = DB::transaction(function () use ($request, $case, $hearing, $audit, $data): CaseHearing {
+            $lockedCase = MediationCase::query()->lockForUpdate()->findOrFail($case->id);
+            $lockedHearing = CaseHearing::query()
+                ->where('mediation_case_id', $lockedCase->id)
+                ->lockForUpdate()
+                ->findOrFail($hearing->id);
+
+            if ($lockedHearing->status !== 'scheduled' || in_array($lockedCase->status, ['settled', 'closed', 'withdrawn'], true)) {
+                abort(409, 'Only a scheduled hearing in an open case can be rescheduled.');
+            }
+
+            $before = [
+                'title' => $lockedHearing->title,
+                'starts_at' => $lockedHearing->starts_at?->toIso8601String(),
+                'duration_minutes' => $lockedHearing->duration_minutes,
+                'channel' => $lockedHearing->channel,
+            ];
+
+            $lockedHearing->forceFill($data)->save();
+
+            $audit->record($request, $lockedCase, 'case_hearing.rescheduled', $before, [
+                'hearing_id' => $lockedHearing->id,
+                'title' => $lockedHearing->title,
+                'starts_at' => $lockedHearing->starts_at?->toIso8601String(),
+                'duration_minutes' => $lockedHearing->duration_minutes,
+                'channel' => $lockedHearing->channel,
+            ]);
+
+            return $lockedHearing;
+        });
+
+        return response()->json(['message' => 'Hearing rescheduled.', 'data' => $updated]);
     }
 
     public function updateHearingStatus(Request $request, MediationCase $case, CaseHearing $hearing, CaseAuditRecorder $audit): JsonResponse
