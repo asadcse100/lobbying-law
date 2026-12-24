@@ -5,6 +5,8 @@ import Link from "next/link";
 import type { Locale } from "@/lib/locale";
 import { apiRequest, apiUrl } from "@/lib/api-client";
 
+type Paginator<T> = { data: T[]; current_page: number; last_page: number; total: number };
+
 type IntakeRequest = {
   id: number;
   source_type: "adr_request" | "online_mediation_application";
@@ -29,6 +31,8 @@ type Party = {
   phone: string | null;
   contact_locked: boolean;
   party_type: string;
+  is_institution: boolean;
+  consent_required: boolean;
   organization: string | null;
   latest_consent: { decision: string; terms_version: string; terms_sha256: string; terms_snapshot: string; signed_at: string } | null;
 };
@@ -41,6 +45,8 @@ type Member = {
   accepted_at: string | null;
   revoked_at: string | null;
   access_level: string;
+  invitation_expires_at: string | null;
+  invitation_status: "pending" | "expired" | "accepted" | "revoked" | null;
 };
 type Conflict = { mediator_user_id: number; mediator_name: string; declaration: string; statement: string | null; declared_at: string };
 type Appointment = { id: number; mediator_user_id: number; mediator_name: string; status: string; accepted_at: string | null; appointed_at: string | null };
@@ -56,6 +62,7 @@ type CaseDetail = CaseRow & {
   mediation_started_at: string | null;
   institution_consent_at: string | null;
   institution_consent_reference: string | null;
+  requires_institutional_consent: boolean;
   source_intake_type: "adr_request" | "online_mediation_application" | null;
   source_intake_reference: string | null;
   parties: Party[];
@@ -82,33 +89,95 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
   const [notice, setNotice] = useState("");
   const [inviteRole, setInviteRole] = useState("borrower");
   const [selectedIntakeKey, setSelectedIntakeKey] = useState("");
+  const [permissions, setPermissions] = useState<string[]>([]);
+  const [casePage, setCasePage] = useState(1);
+  const [caseLastPage, setCaseLastPage] = useState(1);
+  const [caseTotal, setCaseTotal] = useState(0);
+  const [caseSearch, setCaseSearch] = useState("");
+  const [caseQuery, setCaseQuery] = useState("");
+  const [intakePage, setIntakePage] = useState(1);
+  const [intakeLastPage, setIntakeLastPage] = useState(1);
+  const [intakeSearch, setIntakeSearch] = useState("");
+  const [intakeQuery, setIntakeQuery] = useState("");
+  const [organisationPage, setOrganisationPage] = useState(1);
+  const [organisationLastPage, setOrganisationLastPage] = useState(1);
+  const [organisationSearch, setOrganisationSearch] = useState("");
+  const [organisationQuery, setOrganisationQuery] = useState("");
+  const [editingHearingId, setEditingHearingId] = useState<number | null>(null);
 
+  const canManageCases = permissions.includes("cases.manage");
+  const canFileCases = permissions.includes("cases.file") || canManageCases;
+  const canManageMediators = permissions.includes("mediators.manage");
+  const canManageHearings = permissions.includes("calendar.manage");
+  const canManageDocuments = permissions.includes("cases.documents.manage");
   const selectedIntake = intake.find((item) => selectedIntakeKey === item.source_type + ":" + item.id) ?? null;
+
+  async function loadWorkspace(options: {
+    casePage?: number; caseQuery?: string;
+    intakePage?: number; intakeQuery?: string;
+    organisationPage?: number; organisationQuery?: string;
+  } = {}) {
+    const nextCasePage = options.casePage ?? casePage;
+    const nextCaseQuery = options.caseQuery ?? caseQuery;
+    const nextIntakePage = options.intakePage ?? intakePage;
+    const nextIntakeQuery = options.intakeQuery ?? intakeQuery;
+    const nextOrganisationPage = options.organisationPage ?? organisationPage;
+    const nextOrganisationQuery = options.organisationQuery ?? organisationQuery;
+    const query = (page: number, search: string) => {
+      const params = new URLSearchParams({ page: String(page) });
+      if (search.trim()) params.set("search", search.trim());
+      return params.toString();
+    };
+
+    const [caseResult, intakeResult, orgResult] = await Promise.all([
+      apiRequest<{ data: Paginator<CaseRow> }>("/api/v1/admin/cases?" + query(nextCasePage, nextCaseQuery)),
+      apiRequest<{ data: Paginator<IntakeRequest> }>("/api/v1/admin/cases/eligible-intake-requests?" + query(nextIntakePage, nextIntakeQuery)),
+      apiRequest<{ data: Paginator<Organization> }>("/api/v1/admin/organizations?" + query(nextOrganisationPage, nextOrganisationQuery)),
+    ]);
+
+    const caseData = caseResult.data.data;
+    const intakeData = intakeResult.data.data;
+    const organisationData = orgResult.data.data;
+    setCases(caseData.data);
+    setCaseLastPage(caseData.last_page);
+    setCaseTotal(caseData.total);
+    setIntake(intakeData.data);
+    setIntakeLastPage(intakeData.last_page);
+    setOrganizations(organisationData.data);
+    setOrganisationLastPage(organisationData.last_page);
+    setActiveId((current) => current && caseData.data.some((item) => item.id === current)
+      ? current
+      : caseData.data[0]?.id ?? null);
+  }
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      apiRequest<{ data: { data: CaseRow[] } }>("/api/v1/admin/cases"),
-      apiRequest<{ data: { data: IntakeRequest[] } }>("/api/v1/admin/cases/eligible-intake-requests"),
-      apiRequest<{ data: { data: Organization[] } }>("/api/v1/admin/organizations"),
-    ]).then(([caseResult, intakeResult, orgResult]) => {
-      if (!active) return;
-      setCases(caseResult.data.data);
-      setIntake(intakeResult.data.data);
-      setOrganizations(orgResult.data.data);
-      setActiveId(caseResult.data.data[0]?.id ?? null);
-      setError("");
-    }).catch((caught) => {
-      if (active) setError(caught instanceof Error ? caught.message : "Unable to load case management.");
-    }).finally(() => {
-      if (active) setLoading(false);
-    });
+    apiRequest<{ data: { user: { permissions: string[] } } }>("/api/v1/auth/me")
+      .then((result) => { if (active) setPermissions(result.data.user.permissions ?? []); })
+      .catch(() => { if (active) setPermissions([]); });
     return () => { active = false; };
   }, []);
 
   useEffect(() => {
-    if (!activeId) return;
     let active = true;
+    loadWorkspace()
+      .catch((caught) => {
+        if (active) setError(caught instanceof Error ? caught.message : "Unable to load case management.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!activeId) {
+      setDetail(null);
+      setAudit([]);
+      return;
+    }
+    let active = true;
+    setDetailLoading(true);
     Promise.all([
       apiRequest<{ data: CaseDetail }>("/api/v1/admin/cases/" + activeId),
       apiRequest<{ data: AuditEvent[] }>("/api/v1/admin/cases/" + activeId + "/audit"),
@@ -126,14 +195,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
   }, [activeId]);
 
   async function refreshWorkspace() {
-    const [caseResult, intakeResult, orgResult] = await Promise.all([
-      apiRequest<{ data: { data: CaseRow[] } }>("/api/v1/admin/cases"),
-      apiRequest<{ data: { data: IntakeRequest[] } }>("/api/v1/admin/cases/eligible-intake-requests"),
-      apiRequest<{ data: { data: Organization[] } }>("/api/v1/admin/organizations"),
-    ]);
-    setCases(caseResult.data.data);
-    setIntake(intakeResult.data.data);
-    setOrganizations(orgResult.data.data);
+    await loadWorkspace();
   }
 
   async function refreshCase() {
