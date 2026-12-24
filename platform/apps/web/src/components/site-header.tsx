@@ -110,7 +110,15 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
         <div className="header-actions">
           <Link className="button button-small header-apply-button" href={"/" + locale + "/apply"}>{bn ? "মধ্যস্থতার জন্য আবেদন" : "Apply for Mediation"} ↗</Link>
           <Link className="button button-outline button-small header-client-login" href={"/" + locale + "/client/login"}>{bn ? "ক্লায়েন্ট লগইন" : "Client Login"} ↗</Link>
-          <details className="header-professional-dropdown">
+          <details
+            className="header-professional-dropdown"
+            onMouseLeave={(event) => { event.currentTarget.open = false; }}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                event.currentTarget.open = false;
+              }
+            }}
+          >
             <summary className="button button-outline button-small header-professional-trigger" aria-label={bn ? "পেশাগত পোর্টাল লগইন" : "Professional portal sign in"}>
               {bn ? "Professional Login" : "Professional Login"} <span aria-hidden="true">⌄</span>
             </summary>
