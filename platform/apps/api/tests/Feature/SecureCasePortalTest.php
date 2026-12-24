@@ -1201,4 +1201,44 @@ class SecureCasePortalTest extends TestCase
         ]);
     }
 
+    public function test_mediator_coordinator_can_invite_and_revoke_a_mediator_but_not_a_party(): void
+    {
+        Mail::fake();
+
+        $coordinator = User::query()->forceCreate([
+            'name' => 'Mediator Coordinator',
+            'email' => 'mediator.coordinator@example.test',
+            'password' => 'a-long-test-password',
+            'role' => 'mediator_coordinator',
+            'is_active' => true,
+            'two_factor_secret' => 'test-secret',
+            'two_factor_confirmed_at' => now(),
+        ]);
+
+        $case = $this->caseRecord($this->staff());
+        $case->forceFill(['status' => 'registered', 'registered_at' => now()])->save();
+
+        $this->actingAs($coordinator)
+            ->postJson('/api/v1/admin/cases/'.$case->id.'/mediator-invitations', [
+                'name' => 'Panel Mediator',
+                'email' => 'panel.mediator@example.test',
+            ])
+            ->assertCreated();
+
+        $member = CaseMember::query()
+            ->where('mediation_case_id', $case->id)
+            ->where('membership_role', 'mediator')
+            ->firstOrFail();
+
+        $this->postJson('/api/v1/admin/cases/'.$case->id.'/invitations', [
+            'membership_role' => 'borrower',
+            'case_party_id' => 1,
+        ])->assertForbidden();
+
+        $this->deleteJson('/api/v1/admin/cases/'.$case->id.'/mediators/'.$member->id)
+            ->assertOk();
+
+        $this->assertNotNull($member->fresh()->revoked_at);
+    }
+
 }
