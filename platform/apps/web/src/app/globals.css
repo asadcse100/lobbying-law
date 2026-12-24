@@ -4373,3 +4373,11 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
   box-shadow:0 0 0 3px rgba(115,152,208,.18)!important;
   outline:0;
 }
+
+
+/* Dark Mode Case File: remove the outer card and shadow behind the form fields */
+.admin-shell.admin-theme-dark .admin-cases #case-file.admin-case-create{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
