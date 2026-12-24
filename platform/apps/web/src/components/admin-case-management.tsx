@@ -131,6 +131,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
   const [audit, setAudit] = useState<AuditEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -255,6 +256,8 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
   useEffect(() => {
     if (!activeId) return;
     let active = true;
+    setDetailLoading(true);
+    setDetailError("");
     Promise.all([
       apiRequest<{ data: CaseDetail }>("/api/v1/admin/cases/" + activeId),
       apiRequest<{ data: AuditEvent[] }>("/api/v1/admin/cases/" + activeId + "/audit"),
@@ -263,8 +266,13 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
       setDetail(caseResult.data);
       setAudit(auditResult.data);
       setError("");
+      setDetailError("");
     }).catch((caught) => {
-      if (active) setError(caught instanceof Error ? caught.message : "Unable to load case details.");
+      if (active) {
+        const message = caught instanceof Error ? caught.message : "Unable to load case details.";
+        setDetailError(message);
+        setError(message);
+      }
     }).finally(() => {
       if (active) setDetailLoading(false);
     });
@@ -276,14 +284,53 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
   }
 
   async function refreshCase() {
-    if (!activeId) return;
+    if (!activeId) {
+      await loadWorkspace();
+      return;
+    }
     const [caseResult, auditResult] = await Promise.all([
       apiRequest<{ data: CaseDetail }>("/api/v1/admin/cases/" + activeId),
       apiRequest<{ data: AuditEvent[] }>("/api/v1/admin/cases/" + activeId + "/audit"),
     ]);
     setDetail(caseResult.data);
     setAudit(auditResult.data);
-    await refreshWorkspace();
+    setDetailError("");
+    await loadWorkspace();
+  }
+
+  async function refreshWorkspaceView() {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await refreshCase();
+      setNotice(bn ? "কেসের তথ্য হালনাগাদ হয়েছে।" : "Case information has been refreshed.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : (bn ? "তথ্য হালনাগাদ করা যায়নি।" : "Unable to refresh case information."));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function retryActiveCase() {
+    if (!activeId) return;
+    setDetailLoading(true);
+    setDetailError("");
+    try {
+      const [caseResult, auditResult] = await Promise.all([
+        apiRequest<{ data: CaseDetail }>("/api/v1/admin/cases/" + activeId),
+        apiRequest<{ data: AuditEvent[] }>("/api/v1/admin/cases/" + activeId + "/audit"),
+      ]);
+      setDetail(caseResult.data);
+      setAudit(auditResult.data);
+      setError("");
+    } catch (caught) {
+      const message = caught instanceof Error ? caught.message : "Unable to load case details.";
+      setDetailError(message);
+      setError(message);
+    } finally {
+      setDetailLoading(false);
+    }
   }
 
 
@@ -675,10 +722,19 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
   return <div className="admin-cases" data-active-segment={activeSegment}>
     <div className="dashboard-top admin-cases-heading">
       <div><span className="section-index">LLCA / CASE OPERATIONS</span><h2>{bn ? "মধ্যস্থতা কেস ব্যবস্থাপনা" : "Case Management"}</h2><p>{bn ? "কেস, পক্ষসমূহ, সম্মতি এবং মধ্যস্থতার প্রতিটি ধাপ এক জায়গা থেকে পরিচালনা করুন।" : "Manage case records, parties, consent and every stage of mediation from one workspace."}</p></div>
-      <button className="button button-outline" type="button" onClick={() => void refreshWorkspace()} disabled={busy}>{bn ? "তথ্য হালনাগাদ" : "Refresh data"} <span aria-hidden="true">↻</span></button>
+      <button className="button button-outline" type="button" onClick={() => void refreshWorkspaceView()} disabled={busy}>{bn ? "তথ্য হালনাগাদ" : "Refresh data"} <span aria-hidden="true">↻</span></button>
     </div>
 
-    <nav className="admin-case-tabs" role="tablist" aria-label={bn ? "কেস ব্যবস্থাপনা বিভাগ" : "Case management sections"}>
+    <nav className="admin-case-tabs" role="tablist" aria-label={bn ? "কেস ব্যবস্থাপনা বিভাগ" : "Case management sections"} onKeyDown={(event) => {
+      if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
+      const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("[role=tab]"));
+      const currentIndex = buttons.indexOf(event.target as HTMLButtonElement);
+      if (currentIndex < 0 || buttons.length === 0) return;
+      event.preventDefault();
+      const nextIndex = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : (currentIndex + (event.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length;
+      buttons[nextIndex]?.focus();
+      buttons[nextIndex]?.click();
+    }}>
       {CASE_MANAGEMENT_TABS.filter((tab) => tab.id === "case-register"
         ? permissions.includes("cases.view") || canManageCases || canFileCases
         : tab.id === "case-file"
@@ -687,9 +743,12 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
             ? canManageCases || canManageMediators
             : permissions.includes(tab.permission)).map((tab) => <button
               key={tab.id}
+              id={"case-tab-" + tab.id}
               type="button"
               role="tab"
+              aria-controls={tab.id}
               aria-selected={activeSegment === tab.id}
+              tabIndex={activeSegment === tab.id ? 0 : -1}
               className={activeSegment === tab.id ? "is-active" : ""}
               onClick={() => {
                 if (window.location.hash === "#" + tab.id) {
@@ -704,7 +763,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
     {error && <p className="form-error" role="alert">{error}</p>}
     {notice && <p className="form-success" role="status">{notice}</p>}
 
-    {canManageCases && <section id="case-organisations" className="admin-case-create admin-organisation-create">
+    {canManageCases && <section id="case-organisations" className="admin-case-create admin-organisation-create" role="tabpanel" aria-labelledby="case-tab-case-organisations" tabIndex={0}>
       <div>
         <span className="section-index">01 / ORGANISATION REGISTER</span>
         <h3>{bn ? "প্রতিষ্ঠান রেজিস্টার" : "Organisation register"}</h3>
@@ -738,7 +797,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
       </form>
     </section>}
 
-    {canFileCases && <section id="case-file" className="admin-case-create">
+    {canFileCases && <section id="case-file" className="admin-case-create" role="tabpanel" aria-labelledby="case-tab-case-file" tabIndex={0}>
       <div>
         <span className="section-index">02 / CREATE FROM SCREENED INTAKE</span>
         <h3>{bn ? "নতুন কেস তৈরি" : "Create a case from intake"}</h3>
@@ -800,7 +859,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
       </form>
     </section>}
 
-    <div id="case-register" className="admin-case-layout">
+    <div id="case-register" className="admin-case-layout" role="tabpanel" aria-labelledby="case-tab-case-register" tabIndex={0}>
       <aside className="admin-case-list">
         <div className="admin-case-list-heading"><div><span className="admin-case-eyebrow">{bn ? "কেস ডিরেক্টরি" : "CASE DIRECTORY"}</span><h3>{bn ? "কেস রেজিস্টার" : "Case register"}</h3></div><strong className="admin-case-total">{caseTotal}</strong></div>
         <p className="admin-case-list-caption">{bn ? "বিস্তারিত দেখতে একটি কেস নির্বাচন করুন।" : "Select a record to view its details and manage the case workflow."}</p>
@@ -824,7 +883,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
       </aside>
 
       <section className="admin-case-detail">
-        {!activeId ? <p>{bn ? "বিস্তারিত দেখতে একটি কেস নির্বাচন করুন।" : "Select a case to manage its parties, consent and procedure."}</p> : detailLoading || !detail ? <p>{bn ? "কেস বিস্তারিত লোড হচ্ছে…" : "Loading case details…"}</p> : <>
+        {!activeId ? <p>{bn ? "বিস্তারিত দেখতে একটি কেস নির্বাচন করুন।" : "Select a case to manage its parties, consent and procedure."}</p> : detailLoading ? <div className="admin-case-loading" role="status"><span className="admin-case-spinner" aria-hidden="true" />{bn ? "কেস বিস্তারিত লোড হচ্ছে…" : "Loading case details…"}</div> : !detail ? <div className="admin-case-load-error" role="alert"><strong>{bn ? "কেসের তথ্য লোড করা যায়নি" : "Case details are unavailable"}</strong><p>{detailError || (bn ? "সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।" : "Check the connection and try again.")}</p><button className="button button-outline" type="button" onClick={() => void retryActiveCase()}>{bn ? "আবার চেষ্টা করুন" : "Try again"}</button></div> : <>
           <div className="admin-case-detail-head">
             <div className="admin-case-detail-title-block">
               <div className="admin-case-reference-row"><span className="admin-case-eyebrow">{bn ? "কেস রেফারেন্স" : "CASE REFERENCE"}</span><strong>{detail.reference}</strong><span className={"admin-case-state status-" + stateClass(detail.status)}>{stateLabel(detail.status)}</span></div>
@@ -835,7 +894,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
               </div>
             </div>
           </div>
-          <section id="case-overview" className="admin-case-panel">
+          <section id="case-overview" className="admin-case-panel" aria-labelledby="case-tab-case-register">
             <h4>{bn ? "কেসের সারসংক্ষেপ" : "Case overview"}</h4>
             <p>{detail.summary || (bn ? "কেসের সারসংক্ষেপ দেওয়া হয়নি।" : "No case summary has been provided.")}</p>
             <div className="admin-case-metrics">
@@ -846,7 +905,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
               <article><span>{bn ? "নথি" : "Documents"}</span><strong>{detail.documents.length}</strong><small>{bn ? "কেস ফাইলে সংরক্ষিত" : "Stored in case file"}</small></article>
             </div>
           </section>
-          <section id="case-parties" className="admin-case-panel">
+          <section id="case-parties" className="admin-case-panel" role="tabpanel" aria-labelledby="case-tab-case-parties" tabIndex={0}>
             <h4>{bn ? "পক্ষসমূহ ও সম্মতি" : "Parties and consent"}</h4>
             {detail.parties.map((party) => <div className="admin-case-party admin-case-party-card" key={party.id}>
               <div><strong>{party.name}</strong><span>{party.organization ?? party.party_type} · {party.email ?? (bn ? "ইমেইল দেওয়া হয়নি" : "Email not supplied")} {party.phone ? " · " + party.phone : ""} {party.is_institution ? " · " + (bn ? "প্রাতিষ্ঠানিক পক্ষ" : "Institutional party") : ""}</span>
@@ -866,7 +925,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
             </div>)}
           </section>
 
-          <section id="case-registration" className="admin-case-panel">
+          <section id="case-registration" className="admin-case-panel" role="tabpanel" aria-labelledby="case-tab-case-registration" tabIndex={0}>
             <h4>{bn ? "নিবন্ধনের প্রস্তুতি" : "Registration readiness"}</h4>
             <div className="admin-case-inline-form">
               {detail.requires_institutional_consent ? <form onSubmit={recordInstitutionConsent}>
@@ -885,7 +944,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
             {!caseReadyToRegister && !detail.registered_at && <small className="form-error">{bn ? "নিবন্ধনের আগে কমপক্ষে দুই পক্ষের সম্মতি এবং প্রযোজ্য প্রাতিষ্ঠানিক অনুমোদন ও স্ক্যান করা নথি সম্পন্ন করুন।" : "Before registration, obtain consent from at least two required parties and complete any applicable institutional approval and scanned evidence."}</small>}
           </section>
 
-          <section id="case-invitations" className="admin-case-panel">
+          <section id="case-invitations" className="admin-case-panel" role="tabpanel" aria-labelledby="case-tab-case-invitations" tabIndex={0}>
             <h4>{bn ? "নিরাপদ Portal আমন্ত্রণ" : "Secure portal invitations"}</h4>
             {canManageCases || canManageMediators ? <form className="request-form admin-case-form" onSubmit={sendInvitation}>
               <label>{bn ? "সদস্যের ভূমিকা" : "Membership role"}
@@ -924,7 +983,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
             </div>
           </section>
 
-          <section id="case-mediators" className="admin-case-panel">
+          <section id="case-mediators" className="admin-case-panel" role="tabpanel" aria-labelledby="case-tab-case-mediators" tabIndex={0}>
             <h4>{bn ? "মধ্যস্থতাকারী নির্বাচন" : "Mediator appointment"}</h4>
             {detail.conflict_declarations.map((declaration) => <div key={declaration.mediator_user_id} className="admin-case-conflict">
               <strong>{declaration.mediator_name}: {stateLabel(declaration.declaration)}</strong>
@@ -943,7 +1002,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
             {detail.appointments.map((appointment) => <p key={appointment.id} className="admin-case-appointment"><strong>{appointment.mediator_name}</strong><span className={"admin-case-state status-" + stateClass(appointment.status)}>{stateLabel(appointment.status)}</span></p>)}
           </section>
 
-          <section id="case-commencement" className="admin-case-panel">
+          <section id="case-commencement" className="admin-case-panel" role="tabpanel" aria-labelledby="case-tab-case-commencement" tabIndex={0}>
             <h4>{bn ? "মধ্যস্থতা শুরু" : "Commence mediation"}</h4>
             {detail.mediation_started_at ? <div className="admin-case-outcome">
               <strong>{bn ? "মধ্যস্থতা শুরু হয়েছে" : "Mediation commenced"}</strong>
@@ -955,7 +1014,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
             </div>}
           </section>
 
-          <section id="case-hearings" className="admin-case-panel">
+          <section id="case-hearings" className="admin-case-panel" role="tabpanel" aria-labelledby="case-tab-case-hearings" tabIndex={0}>
             <h4>{bn ? "শুনানি ও সেশন" : "Hearings and sessions"}</h4>
             {detail.hearings.map((hearing) => <div className="admin-case-party admin-case-hearing-card" key={hearing.id}>
               <div><strong>{hearing.title}</strong><span>{new Date(hearing.starts_at).toLocaleString()} · {hearing.duration_minutes} min · {stateLabel(hearing.status)}</span><small>{hearing.venue_or_join_instructions}</small>
@@ -990,7 +1049,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
             </form>}
           </section>
 
-          <section id="case-closure" className="admin-case-panel">
+          <section id="case-closure" className="admin-case-panel" role="tabpanel" aria-labelledby="case-tab-case-closure" tabIndex={0}>
             <h4>{bn ? "কেসের ফলাফল ও সমাপ্তি" : "Case outcome and closure"}</h4>
             {detail.outcome ? <div className="admin-case-outcome">
               <strong>{stateLabel(detail.outcome.outcome_type)}</strong>
@@ -1018,7 +1077,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
             </form> : <p className="admin-case-muted">{bn ? "ফলাফল রেকর্ডের অনুমতি নেই।" : "You do not have permission to record the case outcome."}</p>}
           </section>
 
-          <section id="case-documents" className="admin-case-panel">
+          <section id="case-documents" className="admin-case-panel" role="tabpanel" aria-labelledby="case-tab-case-documents" tabIndex={0}>
             <h4>{bn ? "নথি ও audit history" : "Documents and audit history"}</h4>
             <div className="admin-case-member-list">
               {detail.documents.map((document) => <div key={document.id}>
