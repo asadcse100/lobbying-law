@@ -18,6 +18,11 @@ export default function MediationApplicationDownloads({ locale }: { locale: Loca
   const bn = locale === "bn";
   const [documents, setDocuments] = useState<PublicDocument[]>([]);
   const [loading, setLoading] = useState(true);
+  const requiredForms = [
+    { slot: "application_form", en: "One Party Form", bn: "এক পক্ষের আবেদন ফরম" },
+    { slot: "mediation_guidelines", en: "Multi Party Form", bn: "একাধিক পক্ষের আবেদন ফরম" },
+  ];
+  const missingForms = requiredForms.filter((form) => !documents.some((document) => document.slot === form.slot));
 
   useEffect(() => {
     let active = true;
@@ -64,26 +69,37 @@ export default function MediationApplicationDownloads({ locale }: { locale: Loca
             ? "অফিশিয়াল আবেদন ফরম বর্তমানে ডাউনলোডের জন্য প্রকাশিত নেই। অনুগ্রহ করে LLCA-এর সঙ্গে যোগাযোগ করুন।"
             : "The official application forms are not currently available for download. Please contact LLCA before submitting a manual application."}
         </p>
-      ) : documents.map((document) => {
-        const title = bn ? document.title_bn : document.title;
-        const description = bn ? document.description_bn : document.description;
-        return (
-          <a
-            className="mediation-download-card"
-            href={`/api/v1/public/mediation-application-documents/${document.id}/download`}
-            key={document.id}
-            aria-label={`${bn ? "ডাউনলোড করুন" : "Download"}: ${title}`}
-          >
-            <span className="mediation-download-pdf" aria-hidden="true">PDF</span>
-            <span className="mediation-download-copy">
-              <strong>{title}</strong>
-              {description && <small>{description}</small>}
-              <small>{document.original_filename}</small>
-            </span>
-            <span className="mediation-download-action">{bn ? "ডাউনলোড ↗" : "Download PDF ↗"}</span>
-          </a>
-        );
-      })}
+      ) : (
+        <>
+          {documents.map((document) => {
+            const title = bn ? document.title_bn : document.title;
+            const description = bn ? document.description_bn : document.description;
+            return (
+              <a
+                className="mediation-download-card"
+                href={`/api/v1/public/mediation-application-documents/${document.id}/download`}
+                key={document.id}
+                aria-label={`${bn ? "ডাউনলোড করুন" : "Download"}: ${title}`}
+              >
+                <span className="mediation-download-pdf" aria-hidden="true">PDF</span>
+                <span className="mediation-download-copy">
+                  <strong>{title}</strong>
+                  {description && <small>{description}</small>}
+                  <small>{document.original_filename}</small>
+                </span>
+                <span className="mediation-download-action">{bn ? "ডাউনলোড ↗" : "Download PDF ↗"}</span>
+              </a>
+            );
+          })}
+          {missingForms.length > 0 && (
+            <p className="mediation-download-empty" role="status">
+              {bn
+                ? `এই ফরমগুলো বর্তমানে প্রকাশিত নেই: ${missingForms.map((form) => form.bn).join(" ও ")}।`
+                : `These official forms are not currently published: ${missingForms.map((form) => form.en).join(", ")}.`}
+            </p>
+          )}
+        </>
+      )}
     </section>
   );
 }
