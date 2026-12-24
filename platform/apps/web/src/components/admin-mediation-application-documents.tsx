@@ -148,8 +148,8 @@ export default function AdminMediationApplicationDocuments({ locale }: { locale:
           <h3>{bn ? "মধ্যস্থতার আবেদন ডকুমেন্ট" : "Mediation application documents"}</h3>
           <p>
             {bn
-              ? "Apply for Mediation পেজে আবেদনকারীদের জন্য প্রদর্শিত দুটি PDF পরিচালনা করুন।"
-              : "Manage the two PDF downloads shown to applicants on the Apply for Mediation page."}
+              ? "Manual Apply পেজে আবেদনকারীদের জন্য প্রদর্শিত One Party ও Multi Party PDF পরিচালনা করুন।"
+              : "Manage the One Party and Multi Party PDF forms displayed on the Manual Apply page."}
           </p>
         </div>
       </div>
