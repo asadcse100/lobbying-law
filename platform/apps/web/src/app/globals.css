@@ -3764,3 +3764,22 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
   .admin-shell .admin-mediation-documents-grid{padding:16px}
   .admin-shell .intake-application-answers{grid-template-columns:1fr}
 }
+
+
+/* Trial: shorter fields for Settings > General only */
+.admin-shell .admin-settings-general-form>label{
+  grid-template-columns:minmax(100px,118px) minmax(0,250px)!important;
+  justify-content:start;
+}
+.admin-shell .admin-settings-general-form>label>:is(input,select,textarea){
+  width:100%;
+  max-width:250px;
+}
+@media(max-width:760px){
+  .admin-shell .admin-settings-general-form>label{
+    grid-template-columns:1fr!important;
+  }
+  .admin-shell .admin-settings-general-form>label>:is(input,select,textarea){
+    max-width:none;
+  }
+}
