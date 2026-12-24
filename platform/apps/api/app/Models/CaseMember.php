@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CaseMember extends Model
 {
@@ -34,5 +35,10 @@ class CaseMember extends Model
     public function party(): BelongsTo
     {
         return $this->belongsTo(CaseParty::class, 'case_party_id');
+    }
+
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(PortalInvitation::class, 'case_member_id');
     }
 }
