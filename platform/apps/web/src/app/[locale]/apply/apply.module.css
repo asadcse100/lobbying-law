@@ -1,0 +1,338 @@
+.page {
+  width: min(1160px, 100%);
+  margin: 0 auto;
+  padding: clamp(42px, 6vw, 72px) 7vw clamp(58px, 7vw, 88px);
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 28px;
+  color: #80633d;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color .18s ease;
+}
+
+.backLink:hover {
+  color: #263e52;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.backLink:focus-visible,
+.methodCard:focus-visible {
+  outline: 3px solid rgba(49, 95, 130, .35);
+  outline-offset: 4px;
+}
+
+.intro {
+  max-width: 820px;
+  margin: 0 0 34px;
+}
+
+.eyebrow {
+  display: inline-block;
+  color: #8c6b3e;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.intro h1 {
+  margin: 13px 0 12px;
+  color: #18364b;
+  font: 500 clamp(36px, 4.6vw, 54px)/1.12 Georgia, "Noto Serif Bengali", serif;
+  letter-spacing: -.025em;
+}
+
+.intro p {
+  max-width: 720px;
+  margin: 0;
+  color: #63727d;
+  font-size: 16px;
+  line-height: 1.85;
+}
+
+.methodGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.methodCard {
+  display: flex;
+  min-width: 0;
+  min-height: 380px;
+  flex-direction: column;
+  padding: clamp(22px, 3vw, 32px);
+  border: 1px solid #ded7c9;
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color .2s ease, transform .2s ease, background .2s ease;
+}
+
+.methodCard:hover {
+  transform: translateY(-3px);
+  border-color: #b38a4c;
+  background: #fffefa;
+}
+
+.methodCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.methodIndex {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid #d8c6a4;
+  border-radius: 50%;
+  background: #f7f2e8;
+  color: #8d6a39;
+  font: 600 18px/1 Georgia, "Noto Serif Bengali", serif;
+}
+
+.methodBadge {
+  padding: 7px 10px;
+  border: 1px solid #e7dfd0;
+  border-radius: 999px;
+  background: #faf8f3;
+  color: #7b6a53;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.methodCard h2 {
+  margin: 26px 0 10px;
+  color: #18364b;
+  font: 500 clamp(25px, 2.5vw, 32px)/1.2 Georgia, "Noto Serif Bengali", serif;
+}
+
+.methodCard > p {
+  min-height: 58px;
+  margin: 0;
+  color: #63727d;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.methodSteps {
+  display: grid;
+  gap: 11px;
+  margin: 23px 0 28px;
+  padding: 18px 0 0;
+  border-top: 1px solid #eee8dd;
+  list-style: none;
+  counter-reset: application-step;
+}
+
+.methodSteps li {
+  position: relative;
+  padding-left: 31px;
+  color: #405566;
+  font-size: 14px;
+  line-height: 1.65;
+  counter-increment: application-step;
+}
+
+.methodSteps li::before {
+  position: absolute;
+  top: 1px;
+  left: 0;
+  display: grid;
+  width: 21px;
+  height: 21px;
+  place-items: center;
+  border-radius: 50%;
+  background: #f3eee4;
+  color: #82633b;
+  content: counter(application-step);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.methodCta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 15px;
+  border-top: 1px solid #eee8dd;
+  color: #8c6837;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.methodCta span:last-child {
+  font-size: 21px;
+  line-height: 1;
+}
+
+.commonNote,
+.legalNote {
+  margin-top: 22px;
+  padding: 17px 19px;
+  border: 1px solid #e7dece;
+  border-left: 3px solid #b38a4c;
+  border-radius: 8px;
+  background: #faf7f0;
+  color: #5d6870;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.commonNote strong,
+.legalNote strong {
+  color: #263e52;
+}
+
+.stepsPanel {
+  margin: 0 0 22px;
+  padding: clamp(20px, 3vw, 28px);
+  border: 1px solid #e4ddd1;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.stepsPanel h2,
+.downloadPanel h2 {
+  margin: 0 0 9px;
+  color: #18364b;
+  font: 500 clamp(22px, 2.5vw, 28px)/1.25 Georgia, "Noto Serif Bengali", serif;
+}
+
+.stepsPanel > p,
+.downloadPanel > p {
+  margin: 0;
+  color: #63727d;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.stepsList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 22px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: manual-step;
+}
+
+.stepsList li {
+  position: relative;
+  min-height: 54px;
+  padding-left: 42px;
+  color: #4e606d;
+  font-size: 14px;
+  line-height: 1.7;
+  counter-increment: manual-step;
+}
+
+.stepsList li::before {
+  position: absolute;
+  top: 1px;
+  left: 0;
+  display: grid;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  border: 1px solid #ddcba9;
+  border-radius: 50%;
+  background: #f7f2e8;
+  color: #87663b;
+  content: counter(manual-step);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.stepsList li strong {
+  display: block;
+  margin-bottom: 2px;
+  color: #263e52;
+  font-size: 14px;
+}
+
+.manualLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, .92fr);
+  align-items: start;
+  gap: 22px;
+}
+
+.downloadPanel {
+  min-width: 0;
+  padding: clamp(20px, 3vw, 28px);
+  border: 1px solid #e4ddd1;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.downloadPanel :global(.mediation-downloads) {
+  margin-top: 20px;
+}
+
+.uploadColumn {
+  display: grid;
+  min-width: 0;
+  gap: 15px;
+}
+
+.uploadColumn :global(.mediation-upload-form) {
+  border-radius: 12px;
+}
+
+.legalNote {
+  margin-top: 0;
+}
+
+@media (max-width: 820px) {
+  .page {
+    padding-right: 6vw;
+    padding-left: 6vw;
+  }
+
+  .manualLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 650px) {
+  .page {
+    padding: 34px 5vw 56px;
+  }
+
+  .methodGrid,
+  .stepsList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .methodCard {
+    min-height: 0;
+    padding: 22px;
+  }
+
+  .methodCard > p {
+    min-height: 0;
+  }
+
+  .stepsPanel,
+  .downloadPanel {
+    padding: 20px 17px;
+  }
+
+  .stepsList {
+    gap: 13px;
+  }
+}
