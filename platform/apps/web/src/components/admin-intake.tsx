@@ -361,18 +361,18 @@ export default function AdminIntake({ locale }: { locale: Locale }) {
               <td><span className="status-pill">{statusLabel(item.status)}</span><select aria-label={"Update status for " + item.reference} value={item.status} disabled={busyId === item.id || item.status === "case_created"} onChange={(event) => void updateStatus(item.id, event.target.value)}>{statusOptions[queue].map((value) => <option value={value} key={value}>{statusLabel(value)}</option>)}</select></td>
               </tr>
               {isOnlineMediation && expandedId === item.id && <tr><td colSpan={6}>
-                <div style={{ padding: "18px", background: "#f7f5ef", border: "1px solid #d9d8d0" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: "12px", flexWrap: "wrap", marginBottom: "14px" }}>
+                <div className="intake-full-application">
+                  <div className="intake-full-application-head">
                     <strong>{bn ? "সম্পূর্ণ অনলাইন আবেদন" : "Full online application"} · {item.reference}</strong>
                     <span>{bn ? "পক্ষের সংখ্যা: " : "Parties: "}{item.party_count ?? "—"} · {String(item.language ?? "en").toUpperCase()}</span>
                   </div>
                   {applicationAnswers ? (
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))", gap: "12px" }}>
+                    <div className="intake-application-answers">
                       {Object.entries(applicationAnswers)
                         .filter(([key, value]) => key !== "website" && value !== "" && value !== null && value !== undefined && value !== false && (!Array.isArray(value) || value.length > 0))
-                        .map(([key, value]) => <div key={key} style={{ padding: "10px 12px", background: "#fff", border: "1px solid #e0ddd4", minWidth: 0 }}>
-                          <strong style={{ display: "block", marginBottom: "4px", fontSize: "13px" }}>{onlineAnswerLabel(key, bn)}</strong>
-                          <span style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: "14px" }}>{onlineAnswerValue(key, value, bn)}</span>
+                        .map(([key, value]) => <div className="intake-application-answer" key={key}>
+                          <strong>{onlineAnswerLabel(key, bn)}</strong>
+                          <span>{onlineAnswerValue(key, value, bn)}</span>
                         </div>)}
                     </div>
                   ) : <p>{bn ? "বিস্তারিত লোড হচ্ছে…" : "Loading application details…"}</p>}
