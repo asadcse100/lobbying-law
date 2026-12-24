@@ -127,7 +127,7 @@ export default function AdminWorkspaceShell({ locale, active, children }: { loca
   const [expandedGroups, setExpandedGroups] = useState<Record<NavGroupName, boolean>>({
     WORKSPACE: true, WEBSITE: true, ADMINISTRATION: true,
   });
-  const [openMenus, setOpenMenus] = useState<Set<Section>>(() => new Set(submenus[active] ? [active] : []));
+  const [openMenus, setOpenMenus] = useState<Partial<Record<Section, boolean>>>({});
   const [profileOpen, setProfileOpen] = useState(false);
   const theme = useSyncExternalStore(subscribeToAdminTheme, getAdminThemeSnapshot, getAdminThemeServerSnapshot);
 
@@ -164,23 +164,11 @@ export default function AdminWorkspaceShell({ locale, active, children }: { loca
   }
 
   function toggleMenu(section: Section) {
-    setOpenMenus((current) => {
-      const next = new Set(current);
-      if (next.has(section)) next.delete(section);
-      else next.add(section);
-      return next;
-    });
+    setOpenMenus((current) => ({
+      ...current,
+      [section]: !(current[section] ?? (active === section)),
+    }));
   }
-
-  useEffect(() => {
-    if (!submenus[active]) return;
-    setOpenMenus((current) => {
-      if (current.has(active)) return current;
-      const next = new Set(current);
-      next.add(active);
-      return next;
-    });
-  }, [active]);
 
   return <div className={"admin-shell " + (theme === "dark" ? "admin-theme-dark" : "admin-theme-light")}>
     <aside className={"admin-sidebar" + (sidebarCollapsed ? " is-collapsed" : "")}>
@@ -211,7 +199,7 @@ export default function AdminWorkspaceShell({ locale, active, children }: { loca
               {visible.map((item) => {
                 const section = item[0] as Section;
                 const childrenForItem = submenus[section]?.filter((link) => allowed.has(link.permission)) ?? [];
-                const menuExpanded = openMenus.has(section);
+                const menuExpanded = openMenus[section] ?? (active === section);
                 return <div key={section} className="admin-nav-entry">
                   <div className="admin-nav-item-row">
                     <Link href={"/" + locale + item[1]} className={"admin-nav-link" + (active === section ? " active" : "")} aria-current={active === section ? "page" : undefined} title={sidebarCollapsed ? (bn ? item[4] : item[3]) : undefined}>
