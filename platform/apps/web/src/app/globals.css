@@ -3350,3 +3350,90 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
 @media(max-width:900px){.admin-case-layout{grid-template-columns:1fr}.admin-case-list{position:relative;top:auto;max-height:none}.admin-case-choice-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.admin-cases>.admin-cases-heading{align-items:flex-start;flex-direction:column;gap:13px}.admin-cases-heading .button{width:100%}.admin-case-list,.admin-case-detail{padding:15px}.admin-case-choice-list{grid-template-columns:1fr}.admin-case-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-case-party-card{flex-direction:column;gap:10px}.admin-case-party-contact{grid-template-columns:1fr}.admin-case-member-list>div{align-items:flex-start;flex-direction:column}.admin-case-member-actions{width:100%;min-width:0;align-items:flex-start}.admin-case-detail-meta{gap:10px 16px}}
 @media(max-width:420px){.admin-case-metrics{gap:7px}.admin-case-metrics article{min-height:88px;padding:10px}.admin-case-metrics article>strong{font-size:21px}.admin-case-reference-row{gap:7px}.admin-case-detail-head h3{font-size:20px}}
+
+
+/* Case Management typography and usability baseline: 16px */
+.admin-cases{font-size:16px}
+.admin-cases p,
+.admin-cases small,
+.admin-cases label,
+.admin-cases input,
+.admin-cases select,
+.admin-cases textarea,
+.admin-cases button,
+.admin-cases a,
+.admin-cases summary,
+.admin-cases td,
+.admin-cases th,
+.admin-cases .admin-case-eyebrow,
+.admin-cases .admin-case-state,
+.admin-cases .admin-case-choice-top strong,
+.admin-cases .admin-case-choice-foot,
+.admin-cases .admin-case-detail-meta strong,
+.admin-cases .admin-case-detail-meta small,
+.admin-cases .admin-case-detail-meta em,
+.admin-cases .admin-case-metrics article>span,
+.admin-cases .admin-case-metrics article>small,
+.admin-cases .admin-case-member-actions,
+.admin-cases .admin-case-pagination{font-size:16px!important}
+.admin-cases .admin-case-metrics article>strong{font-size:28px}
+.admin-cases .admin-case-choice-title{font-size:16px}
+.admin-cases .admin-case-panel h4{font-size:18px}
+.admin-cases .admin-case-search input,
+.admin-cases .admin-case-party-contact input{min-height:46px;font-size:16px}
+.admin-cases .admin-case-tabs button{min-height:46px;padding:11px 15px;font-size:16px}
+.admin-cases .admin-case-choice{min-height:94px;padding:14px}
+.admin-cases .admin-case-choice-foot{line-height:1.4}
+.admin-cases .admin-case-metrics article{min-height:116px;padding:15px}
+.admin-cases .admin-case-member-list>div{gap:14px}
+.admin-cases .admin-case-member-actions button,
+.admin-cases .admin-hearing-actions button{min-height:36px;padding:5px 0;font-size:16px}
+.admin-cases .admin-case-state{padding:6px 10px;line-height:1.3}
+.admin-cases .admin-case-empty,
+.admin-cases .admin-case-load-error,
+.admin-cases .admin-case-loading{font-size:16px;line-height:1.7}
+.admin-case-loading{display:flex;align-items:center;gap:12px;padding:28px 14px;color:#61738a}
+.admin-case-spinner{width:18px;height:18px;flex:0 0 18px;border:2px solid #d8e1eb;border-top-color:#a9773f;border-radius:50%;animation:adminCaseSpin .75s linear infinite}
+@keyframes adminCaseSpin{to{transform:rotate(360deg)}}
+.admin-case-load-error{display:grid;justify-items:start;gap:10px;padding:22px;border:1px solid #ecd9d9;border-radius:10px;background:#fff8f8;color:#803d3d}
+.admin-case-load-error p{margin:0;color:#875b5b}
+.admin-case-load-error button{min-height:44px}
+.admin-cases :is(button,input,select,textarea,a,summary):focus-visible{outline:3px solid rgba(62,119,163,.35);outline-offset:2px}
+.admin-cases button:disabled{cursor:not-allowed;opacity:.55}
+.admin-cases .admin-case-tabs{scroll-padding-inline:12px}
+.admin-cases .admin-case-tabs button{scroll-margin-inline:12px}
+.admin-cases .admin-case-tabs button[aria-selected="true"]{font-weight:750}
+.admin-cases [role="tabpanel"]:focus{outline:none}
+.admin-cases .admin-case-detail-meta{gap:12px 28px}
+.admin-cases .admin-case-detail-meta>span{min-width:150px}
+.admin-cases .admin-case-detail-head{gap:16px}
+.admin-cases .admin-case-party-card>div>span,
+.admin-cases .admin-case-member-list>div>span:first-child small,
+.admin-cases .admin-case-hearing-card>div>span,
+.admin-cases .admin-case-hearing-card>div>small{font-size:16px!important;line-height:1.65}
+.admin-cases .admin-case-list-caption{font-size:16px}
+.admin-shell.admin-theme-dark .admin-case-loading{color:#b8c7d8}
+.admin-shell.admin-theme-dark .admin-case-load-error{background:#321f29;border-color:#633a46;color:#f1c8ce}
+.admin-shell.admin-theme-dark .admin-case-load-error p{color:#e0b8bf}
+.admin-shell.admin-theme-dark .admin-case-spinner{border-color:#3b5069;border-top-color:#d2aa70}
+@media(max-width:1150px){
+  .admin-cases .admin-case-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:900px){
+  .admin-cases .admin-case-list{position:relative;top:auto;max-height:none}
+  .admin-cases .admin-case-choice-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  .admin-cases .admin-case-tabs{top:0;margin-inline:-2px;padding:7px}
+  .admin-cases .admin-case-tabs button{min-height:44px;padding:9px 12px}
+  .admin-cases .admin-case-choice-list{grid-template-columns:1fr}
+  .admin-cases .admin-case-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-cases .admin-case-detail-meta>span{min-width:calc(50% - 12px)}
+  .admin-cases .admin-case-detail{padding:16px}
+}
+@media(max-width:420px){
+  .admin-cases .admin-case-metrics{grid-template-columns:1fr 1fr}
+  .admin-cases .admin-case-metrics article{min-height:105px}
+  .admin-cases .admin-case-detail-meta>span{min-width:100%}
+  .admin-cases .admin-case-tabs button{padding-inline:10px}
+}
