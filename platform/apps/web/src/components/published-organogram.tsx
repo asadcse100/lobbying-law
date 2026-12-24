@@ -18,17 +18,6 @@ type AssistantApiResponse = {
   data: OrganogramNode[];
 };
 
-function isBoardGovernanceNode(node: OrganogramNode): boolean {
-  const title = node.title.trim().toLowerCase();
-  const position = String(node.metadata?.position ?? "").trim().toLowerCase();
-  const department = String(node.metadata?.department ?? "").trim().toLowerCase();
-
-  return node.slug === "board-of-directors"
-    || title === "board of directors"
-    || title === "পরিচালনা পর্ষদ"
-    || (position === "board" && department.includes("governance"));
-}
-
 export default function PublishedOrganogram({ locale }: { locale: Locale }) {
   const bn = locale === "bn";
   const [items, setItems] = useState<OrganogramNode[]>([]);
@@ -102,8 +91,7 @@ export default function PublishedOrganogram({ locale }: { locale: Locale }) {
     }
 
     sortNodes(roots);
-    const displayedPositionCount = items.filter((item) => !isBoardGovernanceNode(item)).length;
-    return { roots, byParent, displayedPositionCount };
+    return { roots, byParent };
   }, [items]);
 
   function renderNode(node: OrganogramNode, ancestry: Set<string>): ReactNode {
@@ -114,7 +102,6 @@ export default function PublishedOrganogram({ locale }: { locale: Locale }) {
     const photo = typeof node.metadata?.photo_url === "string" ? node.metadata.photo_url : "";
     const position = typeof node.metadata?.position === "string" ? node.metadata.position : "";
     const department = typeof node.metadata?.department === "string" ? node.metadata.department : "";
-    const isBoardRoot = isBoardGovernanceNode(node);
     const tierLabel = ancestry.size === 0
       ? (bn ? "পরিচালনা পর্ষদ" : "BOARD GOVERNANCE")
       : ancestry.size === 1
@@ -124,13 +111,7 @@ export default function PublishedOrganogram({ locale }: { locale: Locale }) {
           : (bn ? "টিম ও কার্যক্রম" : "TEAMS & FUNCTIONS");
 
     return (
-      <div
-        className={
-          "organogram-branch organogram-level-" + Math.min(ancestry.size, 3) +
-          (isBoardRoot ? " organogram-board-root" : "")
-        }
-        key={node.id}
-      >
+      <div className={"organogram-branch organogram-level-" + Math.min(ancestry.size, 3)} key={node.id}>
         <div className="organogram-tier-label">
           <span>{String(ancestry.size + 1).padStart(2, "0")}</span>
           {tierLabel}
@@ -206,8 +187,8 @@ export default function PublishedOrganogram({ locale }: { locale: Locale }) {
           <strong>{bn ? "নেতৃত্ব, ব্যবস্থাপনা ও রিপোর্টিং কাঠামো" : "Governance, leadership & reporting structure"}</strong>
         </div>
         <div className="organogram-position-count">
-          <strong>{String(hierarchy.displayedPositionCount).padStart(2, "0")}</strong>
-          <span>{bn ? "প্রদর্শিত পদ" : "DISPLAYED POSITIONS"}</span>
+          <strong>{String(items.length).padStart(2, "0")}</strong>
+          <span>{bn ? "প্রকাশিত পদ" : "PUBLISHED POSITIONS"}</span>
         </div>
       </div>
       <div className="organogram-tier-legend" aria-label={bn ? "অর্গানোগ্রাম স্তর" : "Organogram levels"}>
