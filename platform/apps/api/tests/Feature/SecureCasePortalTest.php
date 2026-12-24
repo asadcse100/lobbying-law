@@ -66,6 +66,7 @@ class SecureCasePortalTest extends TestCase
             'mediation_case_id' => $case->id,
             'user_id' => $user?->id,
             'party_type' => $type,
+            'is_institution' => in_array($type, ['bank', 'finance_company', 'government'], true),
             'name' => $name,
             'email' => $email,
             'consent_required' => true,
@@ -207,7 +208,13 @@ class SecureCasePortalTest extends TestCase
     public function test_case_registration_requires_institution_consent_evidence(): void
     {
         $staff = $this->staff();
+        $borrower = $this->portalUser('evidence.borrower@example.test', 'borrower');
+        $bank = $this->portalUser('evidence.bank@example.test', 'bank_representative');
         $case = $this->caseRecord($staff);
+        $borrowerParty = $this->party($case, 'Evidence Borrower', $borrower->email, 'borrower', $borrower);
+        $bankParty = $this->party($case, 'Evidence Bank', $bank->email, 'bank', $bank);
+        $this->addPartyConsent($case, $borrowerParty, $borrower);
+        $this->addPartyConsent($case, $bankParty, $bank);
 
         $this->actingAs($staff)
             ->postJson('/api/v1/admin/cases/'.$case->id.'/institution-consent', [
@@ -1011,6 +1018,186 @@ class SecureCasePortalTest extends TestCase
         $this->assertDatabaseHas('case_parties', [
             'id' => $party->id,
             'email' => 'counterparty@example.test',
+        ]);
+    }
+
+    public function test_person_to_person_case_registers_without_institutional_consent_or_document(): void
+    {
+        $staff = $this->staff();
+        $personA = $this->portalUser('person.a@example.test', 'borrower');
+        $personB = $this->portalUser('person.b@example.test', 'borrower');
+        $case = $this->caseRecord($staff);
+        $partyA = $this->party($case, 'Person A', $personA->email, 'borrower', $personA);
+        $partyB = $this->party($case, 'Person B', $personB->email, 'borrower', $personB);
+
+        $this->assertFalse($case->requiresInstitutionalConsent());
+
+        $this->addPartyConsent($case, $partyA, $personA);
+        $this->addPartyConsent($case, $partyB, $personB);
+
+        $this->actingAs($staff)
+            ->postJson('/api/v1/admin/cases/'.$case->id.'/register')
+            ->assertOk()
+            ->assertJsonPath('data.status', 'registered');
+
+        $this->assertNotNull($case->fresh()->registered_at);
+        $this->assertDatabaseCount('case_documents', 0);
+    }
+
+    public function test_intake_officer_can_view_and_file_a_case_without_case_management_invitation_permission(): void
+    {
+        $intakeOfficer = User::query()->forceCreate([
+            'name' => 'Intake Officer',
+            'email' => 'intake.officer@example.test',
+            'password' => 'a-long-test-password',
+            'role' => 'intake_officer',
+            'is_active' => true,
+            'two_factor_secret' => 'test-secret',
+            'two_factor_confirmed_at' => now(),
+        ]);
+
+        $application = OnlineMediationApplication::query()->create([
+            'reference' => 'MED-2026-INTAKE001',
+            'applicant_type' => 'borrower',
+            'applicant_name' => 'Person Applicant',
+            'email' => 'person.applicant@example.test',
+            'phone' => '+8801700000101',
+            'counterparty_name' => 'Person Counterparty',
+            'dispute_category' => 'p2p',
+            'summary' => 'A personal dispute filed by the intake team.',
+            'party_count' => 2,
+            'language' => 'en',
+            'application_data' => [
+                'answers' => [
+                    'p0_type' => 'person',
+                    'p0_name' => 'Person Applicant',
+                    'p0_email' => 'person.applicant@example.test',
+                    'p0_phone' => '+8801700000101',
+                    'p1_type' => 'person',
+                    'p1_name' => 'Person Counterparty',
+                    'p1_email' => 'person.counterparty@example.test',
+                    'p1_phone' => '+8801700000102',
+                ],
+            ],
+            'status' => 'awaiting_mutual_consent',
+        ]);
+
+        $this->actingAs($intakeOfficer)
+            ->getJson('/api/v1/admin/cases')
+            ->assertOk();
+
+        $response = $this->postJson('/api/v1/admin/cases', [
+            'online_mediation_application_id' => $application->id,
+            'title' => 'Person Applicant vs Person Counterparty',
+        ])->assertCreated();
+
+        $caseId = $response->json('data.id');
+        $partyId = $response->json('data.parties.0.id');
+
+        $this->postJson('/api/v1/admin/cases/'.$caseId.'/invitations', [
+            'membership_role' => 'borrower',
+            'case_party_id' => $partyId,
+        ])->assertForbidden();
+
+        $this->assertDatabaseHas('mediation_cases', [
+            'id' => $caseId,
+            'online_mediation_application_id' => $application->id,
+            'status' => 'consent_pending',
+        ]);
+    }
+
+    public function test_duplicate_party_email_is_rejected_before_invitation(): void
+    {
+        Mail::fake();
+        $staff = $this->staff();
+        $sharedEmail = 'shared.party@example.test';
+        $case = $this->caseRecord($staff);
+        $first = $this->party($case, 'Borrower One', $sharedEmail, 'borrower');
+        $this->party($case, 'Borrower Two', $sharedEmail, 'borrower');
+
+        $this->actingAs($staff)
+            ->postJson('/api/v1/admin/cases/'.$case->id.'/invitations', [
+                'membership_role' => 'borrower',
+                'case_party_id' => $first->id,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['case_party_id']);
+
+        $this->assertDatabaseCount('portal_invitations', 0);
+        $this->assertDatabaseCount('case_members', 0);
+    }
+
+    public function test_pending_invitation_can_be_resent_without_revoking_case_membership(): void
+    {
+        Mail::fake();
+        $staff = $this->staff();
+        $user = $this->portalUser('pending.renew@example.test', 'borrower');
+        $case = $this->caseRecord($staff);
+        $party = $this->party($case, 'Pending Borrower', $user->email, 'borrower', $user);
+        $member = CaseMember::query()->create([
+            'mediation_case_id' => $case->id,
+            'user_id' => $user->id,
+            'case_party_id' => $party->id,
+            'membership_role' => 'borrower',
+            'access_level' => 'standard',
+            'invited_at' => now()->subDay(),
+        ]);
+        $oldInvitation = PortalInvitation::query()->create([
+            'mediation_case_id' => $case->id,
+            'case_member_id' => $member->id,
+            'created_by' => $staff->id,
+            'token_sha256' => hash('sha256', str_repeat('x', 64)),
+            'expires_at' => now()->subHour(),
+        ]);
+
+        $this->actingAs($staff)
+            ->postJson('/api/v1/admin/cases/'.$case->id.'/members/'.$member->id.'/resend-invitation')
+            ->assertOk()
+            ->assertJsonPath('data.email', $user->email);
+
+        $this->assertNotNull($oldInvitation->fresh()->revoked_at);
+        $this->assertNull($member->fresh()->revoked_at);
+        $this->assertNull($member->fresh()->accepted_at);
+        $this->assertDatabaseHas('portal_invitations', [
+            'case_member_id' => $member->id,
+            'accepted_at' => null,
+            'revoked_at' => null,
+        ]);
+    }
+
+    public function test_scheduled_hearing_can_be_rescheduled_and_audited(): void
+    {
+        $staff = $this->staff();
+        $case = $this->caseRecord($staff);
+        $case->forceFill(['status' => 'scheduled', 'registered_at' => now()])->save();
+        $hearing = \App\Models\CaseHearing::query()->create([
+            'mediation_case_id' => $case->id,
+            'created_by' => $staff->id,
+            'title' => 'Original hearing date',
+            'starts_at' => now()->addDay(),
+            'duration_minutes' => 60,
+            'channel' => 'in_person',
+            'status' => 'scheduled',
+        ]);
+
+        $this->actingAs($staff)
+            ->patchJson('/api/v1/admin/cases/'.$case->id.'/hearings/'.$hearing->id, [
+                'title' => 'Rescheduled hearing date',
+                'starts_at' => now()->addDays(4)->toIso8601String(),
+                'duration_minutes' => 90,
+                'channel' => 'video',
+                'venue_or_join_instructions' => 'Updated secure meeting link will follow.',
+                'internal_notes' => 'Rescheduled by case staff.',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.title', 'Rescheduled hearing date')
+            ->assertJsonPath('data.duration_minutes', 90)
+            ->assertJsonPath('data.channel', 'video');
+
+        $this->assertDatabaseHas('admin_audit_logs', [
+            'action' => 'case_hearing.rescheduled',
+            'subject_type' => 'MediationCase',
+            'subject_id' => $case->id,
         ]);
     }
 
