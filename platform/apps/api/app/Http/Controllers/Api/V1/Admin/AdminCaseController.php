@@ -1344,6 +1344,17 @@ class AdminCaseController extends Controller
     }
 
 
+    public function revokeMediatorMember(
+        Request $request,
+        MediationCase $case,
+        CaseMember $member,
+        CaseAuditRecorder $audit,
+    ): JsonResponse {
+        abort_unless($member->mediation_case_id === $case->id && $member->membership_role === 'mediator', 404);
+
+        return $this->revokeMember($request, $case, $member, $audit);
+    }
+
     public function revokeMember(
         Request $request,
         MediationCase $case,
