@@ -78,7 +78,7 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
       links: [
         { href: "/adr", label: bn ? "Mediation overview" : "Overview" },
         { href: "/bank-recovery-adr", label: t.bank },
-        { href: "/panels", label: "ADR Panel" },
+        { href: "/panels", label: bn ? "মধ্যস্থতাকারী প্যানেল" : "Mediator Panel" },
         { href: "/fee-quote", label: bn ? "ফি ও কোটেশন" : "Fees & quotation" },
         { href: "/apply", label: bn ? "মধ্যস্থতার জন্য আবেদন" : "Apply for Mediation" },
       ],
