@@ -3511,3 +3511,53 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
   .admin-cases .admin-case-inline-form,
   .admin-cases .portal-upload{padding:0}
 }
+
+
+/* Admin-wide form cleanup: flatten field wrappers while retaining section and data cards */
+.admin-shell .request-form,
+.admin-shell .admin-case-inline-form,
+.admin-shell .portal-upload,
+.admin-shell .admin-ai-card.admin-ai-form,
+.admin-shell .admin-mediation-document-card,
+.admin-shell .gateway-settings-card,
+.admin-shell .admin-cms-image-upload,
+.admin-shell .admin-profile-preferences{
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+.admin-shell .admin-mediation-document-card{
+  display:grid;
+  gap:12px;
+}
+.admin-shell .gateway-settings-card{
+  padding:20px 0!important;
+  border-bottom:1px solid #e3e9f0!important;
+}
+.admin-shell.admin-theme-dark .gateway-settings-card{
+  border-bottom-color:#34475f!important;
+}
+.admin-shell .request-form.admin-case-form{margin-top:12px}
+.admin-shell .admin-case-inline-form{margin-top:14px}
+.admin-shell .portal-upload{margin-top:17px}
+.admin-shell .admin-auth-card-area .request-form{
+  padding:20px!important;
+  background:#fff!important;
+  border:1px solid #e6ebf1!important;
+  border-radius:12px!important;
+  box-shadow:none!important;
+}
+@media(max-width:700px){
+  .admin-shell .request-form,
+  .admin-shell .admin-case-inline-form,
+  .admin-shell .portal-upload,
+  .admin-shell .admin-ai-card.admin-ai-form,
+  .admin-shell .admin-mediation-document-card,
+  .admin-shell .gateway-settings-card,
+  .admin-shell .admin-cms-image-upload,
+  .admin-shell .admin-profile-preferences{padding:0!important}
+  .admin-shell .gateway-settings-card{padding:16px 0!important}
+  .admin-shell .admin-auth-card-area .request-form{padding:18px!important}
+}
