@@ -159,7 +159,14 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
   useEffect(() => {
     let active = true;
     apiRequest<{ data: { user: { permissions: string[] } } }>("/api/v1/auth/me")
-      .then((result) => { if (active) setPermissions(result.data.user.permissions ?? []); })
+      .then((result) => {
+        if (!active) return;
+        const granted = result.data.user.permissions ?? [];
+        setPermissions(granted);
+        if (!granted.includes("cases.manage") && granted.includes("mediators.manage")) {
+          setInviteRole("mediator");
+        }
+      })
       .catch(() => { if (active) setPermissions([]); });
     return () => { active = false; };
   }, []);
@@ -378,7 +385,11 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
     if (!activeId || !window.confirm(bn ? "এই কেসে সদস্যের প্রবেশাধিকার প্রত্যাহার করবেন?" : "Revoke this member's access to the case?")) return;
     setBusy(true); setError(""); setNotice("");
     try {
-      await apiRequest("/api/v1/admin/cases/" + activeId + "/members/" + memberId, {
+      const memberRole = detail?.members.find((member) => member.id === memberId)?.role;
+      const revokePath = memberRole === "mediator"
+        ? "/api/v1/admin/cases/" + activeId + "/mediators/" + memberId
+        : "/api/v1/admin/cases/" + activeId + "/members/" + memberId;
+      await apiRequest(revokePath, {
         method: "DELETE",
         body: {},
         csrf: true,
@@ -782,11 +793,13 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
             {canManageCases || canManageMediators ? <form className="request-form admin-case-form" onSubmit={sendInvitation}>
               <label>{bn ? "সদস্যের ভূমিকা" : "Membership role"}
                 <select name="membership_role" value={inviteRole} onChange={(event) => setInviteRole(event.target.value)}>
-                  <option value="bank_representative">Bank representative</option>
-                  <option value="finance_company_representative">Finance company representative</option>
-                  <option value="borrower">Borrower</option>
-                  <option value="authorised_representative">Authorised representative</option>
-                  <option value="mediator" disabled={!detail.registered_at || detail.appointments.some((appointment) => ["proposed", "accepted"].includes(appointment.status))}>Mediator</option>
+                  {canManageCases && <>
+                    <option value="bank_representative">Bank representative</option>
+                    <option value="finance_company_representative">Finance company representative</option>
+                    <option value="borrower">Borrower</option>
+                    <option value="authorised_representative">Authorised representative</option>
+                  </>}
+                  {canManageMediators && <option value="mediator" disabled={!detail.registered_at || detail.appointments.some((appointment) => ["proposed", "accepted"].includes(appointment.status))}>Mediator</option>}
                 </select>
               </label>
               {inviteRole === "mediator" ? <>
@@ -808,7 +821,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
                   {member.revoked_at ? (bn ? "প্রত্যাহার" : "Revoked") : member.accepted_at ? (bn ? "গ্রহণ করেছেন" : "Accepted") : member.invitation_status === "expired" ? (bn ? "মেয়াদ শেষ" : "Expired") : (bn ? "অপেক্ষমাণ" : "Pending")}
                   {!member.accepted_at && !member.revoked_at && (member.invitation_status === "pending" || member.invitation_status === "expired" || member.invitation_status === "revoked") && (member.role === "mediator" ? canManageMediators : canManageCases) && <button className="text-link" type="button" disabled={busy} onClick={() => void resendInvitation(member)}>{bn ? "আমন্ত্রণ আবার পাঠান" : "Resend invitation"}</button>}
                   {member.invitation_expires_at && !member.accepted_at && !member.revoked_at && <small>{bn ? "মেয়াদ" : "Expires"}: {new Date(member.invitation_expires_at).toLocaleString()}</small>}
-                  {!member.revoked_at && canManageCases && <button className="text-link" type="button" disabled={busy} onClick={() => void revokeMember(member.id)}>{bn ? "প্রবেশাধিকার প্রত্যাহার" : "Revoke access"}</button>}
+                  {!member.revoked_at && (member.role === "mediator" ? canManageMediators : canManageCases) && <button className="text-link" type="button" disabled={busy} onClick={() => void revokeMember(member.id)}>{bn ? "প্রবেশাধিকার প্রত্যাহার" : "Revoke access"}</button>}
                 </span>
               </div>)}
             </div>
