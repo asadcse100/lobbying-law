@@ -4803,3 +4803,96 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
     font-size: 13px;
   }
 }
+
+
+/* Footer professional login dropdown */
+.footer-professional-dropdown {
+  width: 100%;
+  max-width: 260px;
+  margin-top: 8px;
+}
+
+.footer-professional-dropdown > summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 13px;
+  border: 1px solid rgba(216, 191, 145, .48);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .07);
+  color: #f3e5c8;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  list-style: none;
+  transition: background .18s ease, border-color .18s ease;
+}
+
+.footer-professional-dropdown > summary::-webkit-details-marker {
+  display: none;
+}
+
+.footer-professional-dropdown > summary::marker {
+  content: "";
+}
+
+.footer-professional-dropdown > summary:hover,
+.footer-professional-dropdown[open] > summary {
+  border-color: rgba(216, 191, 145, .82);
+  background: rgba(216, 191, 145, .14);
+}
+
+.footer-professional-dropdown > summary:focus-visible {
+  outline: 3px solid rgba(216, 191, 145, .55);
+  outline-offset: 3px;
+}
+
+.footer-professional-chevron {
+  flex: 0 0 auto;
+  color: #e3c891;
+  font-size: 18px;
+  line-height: 1;
+  transition: transform .18s ease;
+}
+
+.footer-professional-dropdown[open] .footer-professional-chevron {
+  transform: rotate(180deg);
+}
+
+.footer-professional-menu {
+  display: grid;
+  gap: 2px;
+  margin-top: 8px;
+  padding: 7px;
+  border: 1px solid rgba(216, 191, 145, .24);
+  border-radius: 8px;
+  background: rgba(7, 25, 38, .72);
+}
+
+.footer-professional-menu a {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 5px;
+  color: #dce5e9;
+  font-size: 14px;
+  line-height: 1.55;
+  text-decoration: none;
+  transition: background .18s ease, color .18s ease;
+}
+
+.footer-professional-menu a:hover {
+  background: rgba(216, 191, 145, .13);
+  color: #f3d8a8;
+}
+
+.footer-professional-menu a:focus-visible {
+  outline: 2px solid rgba(216, 191, 145, .7);
+  outline-offset: 2px;
+}
