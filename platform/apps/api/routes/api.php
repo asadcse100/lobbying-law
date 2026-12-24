@@ -167,6 +167,8 @@ Route::prefix('v1')->group(function (): void {
                 ->middleware('permission:mediators.manage');
             Route::post('/cases/{case}/members/{member}/resend-mediator-invitation', [AdminCaseController::class, 'resendInvitation'])
                 ->middleware('permission:mediators.manage');
+            Route::delete('/cases/{case}/mediators/{member}', [AdminCaseController::class, 'revokeMediatorMember'])
+                ->middleware('permission:mediators.manage');
             Route::post('/cases/{case}/mediator-appointments', [AdminCaseController::class, 'appointMediator'])
                 ->middleware('permission:mediators.manage');
 
