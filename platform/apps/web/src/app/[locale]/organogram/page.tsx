@@ -8,7 +8,7 @@ export default async function OrganogramPage({ params }: { params: Promise<{ loc
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const bn = locale === "bn";
-  return <div className="inner-page">
+  return <div className="inner-page organogram-page">
     <section className="inner-hero">
       <span className="section-index">THE COMPANY / GOVERNANCE</span>
       <h1>{bn ? "কোম্পানির অর্গানোগ্রাম" : "Company Organogram"}</h1>
