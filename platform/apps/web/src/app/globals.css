@@ -5316,3 +5316,125 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
     padding-bottom: 20px;
   }
 }
+
+
+/* Organogram glass finish: translucent surfaces with a proportionate board card. */
+.organogram-page .organogram-visual {
+  border: 1px solid rgba(255, 255, 255, .72);
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(255, 255, 255, .62), transparent 38%),
+    radial-gradient(ellipse at 92% 12%, rgba(195, 164, 113, .17), transparent 32%),
+    linear-gradient(145deg, rgba(250, 252, 253, .76), rgba(224, 234, 238, .62) 52%, rgba(249, 246, 238, .70));
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  backdrop-filter: blur(28px) saturate(165%);
+  box-shadow:
+    0 24px 64px rgba(19, 43, 61, .11),
+    0 4px 16px rgba(19, 43, 61, .045),
+    inset 0 1px 0 rgba(255, 255, 255, .94);
+}
+
+.organogram-page .organogram-visual::before {
+  opacity: .14;
+  background-image:
+    linear-gradient(rgba(21, 55, 77, .055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(21, 55, 77, .055) 1px, transparent 1px);
+}
+
+.organogram-page .organogram-card {
+  border: 1px solid rgba(255, 255, 255, .78);
+  border-left: 3px solid rgba(107, 156, 154, .65);
+  background: linear-gradient(138deg, rgba(255, 255, 255, .78), rgba(239, 246, 248, .58));
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  backdrop-filter: blur(22px) saturate(155%);
+  box-shadow:
+    0 14px 32px rgba(28, 51, 67, .09),
+    0 3px 10px rgba(28, 51, 67, .035),
+    inset 0 1px 0 rgba(255, 255, 255, .95);
+}
+
+.organogram-page .organogram-level-0 > .organogram-card {
+  width: min(100%, 460px);
+  min-height: 146px;
+  margin-inline: auto;
+  padding: 26px 30px;
+  border: 1px solid rgba(238, 218, 183, .66);
+  border-top: 3px solid rgba(220, 190, 139, .92);
+  border-left: 1px solid rgba(238, 218, 183, .55);
+  border-radius: 18px;
+  background:
+    linear-gradient(132deg, rgba(13, 39, 60, .86), rgba(25, 66, 87, .76)),
+    rgba(20, 52, 74, .78);
+  -webkit-backdrop-filter: blur(26px) saturate(145%);
+  backdrop-filter: blur(26px) saturate(145%);
+  box-shadow:
+    0 18px 42px rgba(12, 34, 51, .19),
+    0 4px 14px rgba(12, 34, 51, .08),
+    inset 0 1px 0 rgba(255, 255, 255, .17);
+}
+
+.organogram-page .organogram-level-0 > .organogram-card::before {
+  border-color: rgba(235, 213, 178, .24);
+}
+
+.organogram-page .organogram-level-0 .organogram-card h3 {
+  color: #fff;
+  font-size: clamp(21px, 1.8vw, 27px);
+}
+
+.organogram-page .organogram-level-0 .organogram-card strong {
+  color: #f0dfc1;
+}
+
+.organogram-page .organogram-level-0 .organogram-card p,
+.organogram-page .organogram-level-0 .organogram-bio {
+  color: #d8e4ea;
+}
+
+.organogram-page .organogram-level-0 .organogram-department {
+  color: #ead1a4;
+}
+
+.organogram-page .organogram-level-1 > .organogram-card {
+  border: 1px solid rgba(255, 255, 255, .82);
+  border-top: 3px solid rgba(75, 119, 147, .78);
+  background: linear-gradient(138deg, rgba(255, 255, 255, .84), rgba(231, 241, 246, .62));
+  box-shadow:
+    0 15px 34px rgba(28, 51, 67, .095),
+    inset 0 1px 0 rgba(255, 255, 255, .96);
+}
+
+.organogram-page .organogram-level-2 > .organogram-card,
+.organogram-page .organogram-level-3 > .organogram-card {
+  border: 1px solid rgba(255, 255, 255, .82);
+  border-top: 3px solid rgba(105, 157, 153, .78);
+  background: linear-gradient(142deg, rgba(255, 255, 255, .82), rgba(231, 242, 240, .62));
+  box-shadow:
+    0 13px 30px rgba(28, 51, 67, .085),
+    inset 0 1px 0 rgba(255, 255, 255, .96);
+}
+
+.organogram-page .organogram-card p,
+.organogram-page .organogram-bio {
+  color: #465d6c;
+}
+
+@media (max-width: 650px) {
+  .organogram-page .organogram-level-0 > .organogram-card {
+    width: min(100%, 460px);
+    min-height: 0;
+    padding: 23px 18px;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .organogram-page .organogram-visual,
+  .organogram-page .organogram-card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #f5f7f7;
+  }
+
+  .organogram-page .organogram-level-0 > .organogram-card {
+    background: #173b56;
+  }
+}
