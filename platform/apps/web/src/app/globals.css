@@ -3190,3 +3190,14 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
     padding:28px 4vw!important;
   }
 }
+
+
+/* Case management workflow navigation, search and paging */
+.admin-case-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:12px 0}
+.admin-case-search input{min-width:0;width:100%;padding:10px 12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:400 max(10px,var(--site-font-min,12px)) var(--sans)}
+.admin-case-pagination{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid #eceae4;color:var(--muted);font-size:max(8px,var(--site-font-min,12px))}
+.admin-case-pagination .text-link{padding:4px 0;background:none;border:0;color:var(--navy);font:600 max(8px,var(--site-font-min,12px)) var(--sans);cursor:pointer}
+.admin-case-pagination .text-link:disabled{opacity:.35;cursor:not-allowed}
+.admin-case-panel[id],#case-register,#case-file,#case-organisations{scroll-margin-top:96px}
+.admin-case-panel:target{outline:1px solid #d5c29f;outline-offset:8px}
+@media(max-width:700px){.admin-case-search{grid-template-columns:1fr}.admin-case-pagination{flex-wrap:wrap}}
