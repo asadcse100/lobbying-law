@@ -4317,3 +4317,9 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
     width:100%;
   }
 }
+
+
+/* Case creation: keep the primary intake and summary fields full-row */
+.admin-shell .admin-cases .request-form:has(select[name="intake_source"])>label{
+  grid-column:1/-1;
+}
