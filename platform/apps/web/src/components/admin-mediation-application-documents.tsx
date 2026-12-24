@@ -20,10 +20,10 @@ type DocumentConfig = {
 const DEFAULT_DOCUMENTS: DocumentConfig[] = [
   {
     slot: "application_form",
-    title: "Mediation Application Form",
-    title_bn: "মধ্যস্থতার আবেদন ফরম",
-    description: "",
-    description_bn: "",
+    title: "Mediation Application Form for One Party",
+    title_bn: "এক পক্ষের জন্য মধ্যস্থতার আবেদন ফরম",
+    description: "For an application submitted by one requesting party.",
+    description_bn: "একজন আবেদনকারীর পক্ষ থেকে জমা দেওয়া আবেদনের জন্য।",
     is_active: false,
     file_name: null,
     size_bytes: null,
@@ -31,10 +31,10 @@ const DEFAULT_DOCUMENTS: DocumentConfig[] = [
   },
   {
     slot: "mediation_guidelines",
-    title: "Mediation Guidelines",
-    title_bn: "মধ্যস্থতা নির্দেশিকা",
-    description: "",
-    description_bn: "",
+    title: "Mediation Application Form for Multi Party",
+    title_bn: "একাধিক পক্ষের জন্য মধ্যস্থতার আবেদন ফরম",
+    description: "For an application submitted jointly by two or more requesting parties.",
+    description_bn: "দুই বা ততোধিক আবেদনকারী যৌথভাবে আবেদন করলে এই ফরম ব্যবহার করুন।"
     is_active: false,
     file_name: null,
     size_bytes: null,
@@ -168,13 +168,13 @@ export default function AdminMediationApplicationDocuments({ locale }: { locale:
             >
               <h4>
                 {document.slot === "application_form"
-                  ? (bn ? "১. আবেদন ফরম" : "1. Application form")
+                  ? (bn ? "১. এক পক্ষের আবেদন ফরম" : "1. One-party application form")
                   : (bn ? "২. একাধিক পক্ষের আবেদন ফরম" : "2. Multi-party application form")}
               </h4>
               <p>
                 {document.slot === "application_form"
-                  ? (bn ? "আবেদনকারীরা যে ফরমটি পূরণ বা পর্যালোচনা করবেন।" : "The form applicants should review or complete.")
-                  : (bn ? "মধ্যস্থতার প্রক্রিয়া ও নিয়মাবলির PDF।" : "PDF explaining the mediation process and guidelines.")}
+                  ? (bn ? "একজন আবেদনকারী নিজের পক্ষ থেকে আবেদন জমা দিলে এই ফরম ব্যবহার করুন।" : "Use this form when one requesting party is submitting the application.")
+                  : (bn ? "দুই বা ততোধিক আবেদনকারী যৌথভাবে আবেদন জমা দিলে এই ফরম ব্যবহার করুন।" : "Use this form when two or more requesting parties are submitting the application jointly.")}
               </p>
 
               {document.file_name && (
