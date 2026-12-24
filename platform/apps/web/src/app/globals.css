@@ -3045,3 +3045,148 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
   .site-shell:has(.portal-page) .header-actions .header-language-button{order:0;flex:0 0 auto;width:auto}
   .site-shell:has(.portal-page) .header-actions .header-signout-button{order:1;flex:0 0 auto;width:auto}
 }
+
+
+/* Client portal theme aligned with the secure document vault page */
+.portal-documents-theme{
+  min-height:calc(100vh - 84px);
+  background:var(--paper);
+  color:var(--ink);
+}
+.portal-documents-theme .portal-workspace-section{
+  min-height:calc(100vh - 84px);
+  padding:clamp(42px,6vw,76px) clamp(24px,7vw,110px)!important;
+  background:transparent;
+}
+.portal-documents-theme .portal-workspace{
+  max-width:1320px;
+}
+.portal-documents-theme .portal-workspace-head,
+.portal-documents-theme .portal-case-directory,
+.portal-documents-theme .portal-case-detail,
+.portal-documents-theme .portal-empty,
+.portal-documents-theme .portal-state{
+  border:1px solid #e3e9f0;
+  border-radius:14px;
+  background:#fff;
+  box-shadow:0 6px 20px rgba(27,44,65,.045);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+.portal-documents-theme .portal-workspace-head{
+  margin-bottom:22px;
+  padding:22px 24px;
+}
+.portal-documents-theme .portal-workspace-head h2{
+  color:var(--navy);
+  font:500 clamp(30px,3.5vw,43px)/1.15 var(--serif);
+}
+.portal-documents-theme .portal-workspace-head p{
+  color:var(--muted);
+  font-size:16px;
+  line-height:1.8;
+}
+.portal-documents-theme .portal-case-directory{
+  padding:20px;
+}
+.portal-documents-theme .portal-case-directory-head{
+  border-bottom:1px solid #edf0f4;
+}
+.portal-documents-theme .portal-case-directory-head h3,
+.portal-documents-theme .portal-case-title h3{
+  color:var(--navy);
+}
+.portal-documents-theme .portal-case-detail{
+  padding:clamp(22px,2.6vw,36px);
+}
+.portal-documents-theme .portal-case-title{
+  border-bottom:1px solid #edf0f4;
+}
+.portal-documents-theme .portal-case-choice{
+  border:1px solid #e3e9f0;
+  border-left:3px solid transparent;
+  border-radius:9px;
+  background:#f8fafc;
+  box-shadow:none;
+}
+.portal-documents-theme .portal-case-choice:hover{
+  border-color:#d9c49b;
+  background:#fff;
+  box-shadow:0 4px 14px rgba(27,44,65,.045);
+}
+.portal-documents-theme .portal-case-choice.active{
+  border-color:#d9c49b;
+  border-left-color:var(--gold);
+  background:#fbf8f1;
+  box-shadow:0 5px 16px rgba(27,44,65,.055);
+}
+.portal-documents-theme .portal-progress-card,
+.portal-documents-theme .portal-activity-card{
+  border:1px solid #e3e9f0;
+  border-radius:12px;
+  background:#fff;
+  box-shadow:0 6px 20px rgba(27,44,65,.035);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+.portal-documents-theme .portal-section{
+  border-color:#edf0f4;
+}
+.portal-documents-theme .portal-parties>div,
+.portal-documents-theme .portal-record-list article{
+  border:1px solid #e3e9f0;
+  border-radius:9px;
+  background:#f8fafc;
+}
+.portal-documents-theme .portal-action-panel{
+  border:1px solid #e8ddc9;
+  border-left:3px solid var(--gold);
+  border-radius:10px;
+  background:#fbf8f1;
+  box-shadow:none;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+.portal-documents-theme .portal-notice-line{
+  border:1px solid #e8ddc9;
+  border-left:3px solid var(--gold);
+  border-radius:9px;
+  background:#fbf8f1;
+  color:#65563d;
+}
+.portal-documents-theme .portal-upload{
+  border:1px dashed #cbd5df;
+  border-radius:10px;
+  background:#f8fafc;
+}
+.portal-documents-theme .portal-upload input,
+.portal-documents-theme .portal-upload select,
+.portal-documents-theme .portal-field textarea{
+  border:1px solid #dce3eb;
+  border-radius:8px;
+  background:#fff;
+}
+.portal-documents-theme .portal-empty,
+.portal-documents-theme .portal-state{
+  padding:clamp(28px,4vw,42px);
+}
+.portal-documents-theme .portal-workspace-actions .button,
+.portal-documents-theme .portal-actions .button{
+  border-radius:8px;
+}
+@media(max-width:760px){
+  .portal-documents-theme .portal-workspace-section{
+    padding:36px 5vw!important;
+  }
+  .portal-documents-theme .portal-workspace-head{
+    padding:20px;
+  }
+  .portal-documents-theme .portal-case-detail{
+    padding:19px;
+  }
+}
+@media(max-width:520px){
+  .portal-documents-theme .portal-workspace-section{
+    padding:28px 4vw!important;
+  }
+}
