@@ -646,7 +646,8 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
     }
   }
 
-  const stateLabel = (value: string) => value.replaceAll("_", " ");
+  const stateLabel = (value: string) => value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+  const stateClass = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const activePartyRole = (party: Party) => {
     if (party.party_type === "bank") return "bank_representative";
     if (party.party_type === "finance_company") return "finance_company_representative";
@@ -672,9 +673,9 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
   if (loading) return <div className="auth-card"><p>{bn ? "কেস ব্যবস্থাপনা লোড হচ্ছে…" : "Loading case management…"}</p></div>;
 
   return <div className="admin-cases" data-active-segment={activeSegment}>
-    <div className="dashboard-top">
-      <div><span className="section-index">LLCA / FORMAL CASE MANAGEMENT</span><h2>{bn ? "মধ্যস্থতা কেস ব্যবস্থাপনা" : "Mediation case management"}</h2><p>{bn ? "কেবল যাচাইকৃত mutual-consent intake থেকে formal case registration শুরু করুন।" : "Create formal cases only from screened intake and verified mutual-consent records."}</p></div>
-      <button className="button button-outline" type="button" onClick={() => void refreshWorkspace()}>{bn ? "রিফ্রেশ" : "Refresh"} ↻</button>
+    <div className="dashboard-top admin-cases-heading">
+      <div><span className="section-index">LLCA / CASE OPERATIONS</span><h2>{bn ? "মধ্যস্থতা কেস ব্যবস্থাপনা" : "Case Management"}</h2><p>{bn ? "কেস, পক্ষসমূহ, সম্মতি এবং মধ্যস্থতার প্রতিটি ধাপ এক জায়গা থেকে পরিচালনা করুন।" : "Manage case records, parties, consent and every stage of mediation from one workspace."}</p></div>
+      <button className="button button-outline" type="button" onClick={() => void refreshWorkspace()} disabled={busy}>{bn ? "তথ্য হালনাগাদ" : "Refresh data"} <span aria-hidden="true">↻</span></button>
     </div>
 
     <nav className="admin-case-tabs" role="tablist" aria-label={bn ? "কেস ব্যবস্থাপনা বিভাগ" : "Case management sections"}>
@@ -801,15 +802,20 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
 
     <div id="case-register" className="admin-case-layout">
       <aside className="admin-case-list">
-        <h3>{bn ? "কেস তালিকা" : "Case register"} <small>{caseTotal}</small></h3>
+        <div className="admin-case-list-heading"><div><span className="admin-case-eyebrow">{bn ? "কেস ডিরেক্টরি" : "CASE DIRECTORY"}</span><h3>{bn ? "কেস রেজিস্টার" : "Case register"}</h3></div><strong className="admin-case-total">{caseTotal}</strong></div>
+        <p className="admin-case-list-caption">{bn ? "বিস্তারিত দেখতে একটি কেস নির্বাচন করুন।" : "Select a record to view its details and manage the case workflow."}</p>
         <form className="admin-case-search" onSubmit={(event) => { event.preventDefault(); setCasePage(1); setCaseQuery(caseSearch); void loadWorkspace({ casePage: 1, caseQuery: caseSearch }); }}>
-          <input value={caseSearch} onChange={(event) => setCaseSearch(event.target.value)} placeholder={bn ? "Reference / শিরোনাম খুঁজুন" : "Search reference or title"} />
+          <input value={caseSearch} onChange={(event) => setCaseSearch(event.target.value)} placeholder={bn ? "রেফারেন্স বা শিরোনাম খুঁজুন" : "Search by reference or title"} aria-label={bn ? "কেস খুঁজুন" : "Search cases"} />
           <button className="button button-outline button-small" type="submit">{bn ? "খুঁজুন" : "Search"}</button>
         </form>
-        {cases.map((item) => <button key={item.id} type="button" className={activeId === item.id ? "admin-case-choice active" : "admin-case-choice"} onClick={() => { setDetail(null); setDetailLoading(true); setActiveId(item.id); }}>
-          <strong>{item.reference}</strong><span>{item.title}</span><small>{stateLabel(item.status)}</small>
-        </button>)}
-        {cases.length === 0 && <p>{bn ? "এখনো কোনো কেস তৈরি হয়নি।" : "No formal cases have been created yet."}</p>}
+        <div className="admin-case-choice-list">
+          {cases.map((item) => <button key={item.id} type="button" aria-pressed={activeId === item.id} className={activeId === item.id ? "admin-case-choice active" : "admin-case-choice"} onClick={() => { setDetail(null); setDetailLoading(true); setActiveId(item.id); }}>
+            <span className="admin-case-choice-top"><strong>{item.reference}</strong><small className={"admin-case-state status-" + stateClass(item.status)}>{stateLabel(item.status)}</small></span>
+            <span className="admin-case-choice-title">{item.title}</span>
+            <span className="admin-case-choice-foot">{activeId === item.id ? (bn ? "নির্বাচিত কেস" : "Selected case") : (bn ? "বিস্তারিত দেখুন" : "View details")} <span aria-hidden="true">›</span></span>
+          </button>)}
+        </div>
+        {cases.length === 0 && <div className="admin-case-empty">{bn ? "এখনো কোনো কেস তৈরি হয়নি।" : "No formal cases found. Create a draft from an eligible intake request."}</div>}
         <div className="admin-case-pagination">
           <button type="button" className="text-link" disabled={casePage <= 1} onClick={() => { const page = casePage - 1; setCasePage(page); void loadWorkspace({ casePage: page }); }}>{bn ? "আগের" : "Previous"}</button>
           <span>{casePage} / {caseLastPage}</span>
@@ -820,26 +826,29 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
       <section className="admin-case-detail">
         {!activeId ? <p>{bn ? "বিস্তারিত দেখতে একটি কেস নির্বাচন করুন।" : "Select a case to manage its parties, consent and procedure."}</p> : detailLoading || !detail ? <p>{bn ? "কেস বিস্তারিত লোড হচ্ছে…" : "Loading case details…"}</p> : <>
           <div className="admin-case-detail-head">
-            <div><span className="section-index">{detail.reference}</span><h3>{detail.title}</h3><span className="status-pill">{stateLabel(detail.status)}</span>
-              {detail.source_intake_reference && <small className="admin-case-muted">{bn ? "মূল আবেদন" : "Source intake"}: {detail.source_intake_reference} · {detail.source_intake_type === "online_mediation_application" ? (bn ? "অনলাইন আবেদন" : "Online application") : "ADR request"}</small>}
+            <div className="admin-case-detail-title-block">
+              <div className="admin-case-reference-row"><span className="admin-case-eyebrow">{bn ? "কেস রেফারেন্স" : "CASE REFERENCE"}</span><strong>{detail.reference}</strong><span className={"admin-case-state status-" + stateClass(detail.status)}>{stateLabel(detail.status)}</span></div>
+              <h3>{detail.title}</h3>
+              <div className="admin-case-detail-meta">
+                {detail.source_intake_reference && <span><small>{bn ? "মূল আবেদন" : "SOURCE INTAKE"}</small><strong>{detail.source_intake_reference}</strong><em>{detail.source_intake_type === "online_mediation_application" ? (bn ? "অনলাইন আবেদন" : "Online application") : "ADR request"}</em></span>}
+                <span><small>{bn ? "নিবন্ধনের তারিখ" : "REGISTRATION"}</small><strong>{detail.registered_at ? new Date(detail.registered_at).toLocaleDateString() : (bn ? "এখনো নিবন্ধিত নয়" : "Not registered")}</strong></span>
+              </div>
             </div>
-            <small>{detail.registered_at ? (bn ? "নিবন্ধিত" : "Registered") + ": " + new Date(detail.registered_at).toLocaleDateString() : (bn ? "এখনো নিবন্ধিত নয়" : "Not registered")}</small>
           </div>
           <section id="case-overview" className="admin-case-panel">
             <h4>{bn ? "কেসের সারসংক্ষেপ" : "Case overview"}</h4>
             <p>{detail.summary || (bn ? "কেসের সারসংক্ষেপ দেওয়া হয়নি।" : "No case summary has been provided.")}</p>
-            <div className="admin-case-member-list">
-              <div><span><strong>{bn ? "পক্ষসমূহ" : "Parties"}</strong></span><span>{detail.parties.length}</span></div>
-              <div><span><strong>{bn ? "সম্মতি সম্পন্ন" : "Consents granted"}</strong></span><span>{requiredParties.filter((party) => party.latest_consent?.decision === "granted").length} / {requiredParties.length}</span></div>
-              <div><span><strong>{bn ? "আমন্ত্রণ" : "Invitations"}</strong></span><span>{detail.members.length}</span></div>
-              <div><span><strong>{bn ? "শুনানি" : "Hearings"}</strong></span><span>{detail.hearings.length}</span></div>
-              <div><span><strong>{bn ? "নথি" : "Documents"}</strong></span><span>{detail.documents.length}</span></div>
+            <div className="admin-case-metrics">
+              <article><span>{bn ? "পক্ষসমূহ" : "Parties"}</span><strong>{detail.parties.length}</strong><small>{bn ? "কেসে যুক্ত" : "Linked to this case"}</small></article>
+              <article><span>{bn ? "সম্মতি" : "Consents"}</span><strong>{requiredParties.filter((party) => party.latest_consent?.decision === "granted").length}<small> / {requiredParties.length}</small></strong><small>{allPartyConsentsGranted ? (bn ? "সব প্রয়োজনীয় সম্মতি পাওয়া গেছে" : "All required consents received") : (bn ? "সম্মতি সম্পন্ন হয়নি" : "Awaiting required consent")}</small></article>
+              <article><span>{bn ? "আমন্ত্রণ" : "Portal access"}</span><strong>{detail.members.length}</strong><small>{detail.members.filter((member) => member.accepted_at !== null && member.revoked_at === null).length} {bn ? "সক্রিয়" : "accepted"}</small></article>
+              <article><span>{bn ? "শুনানি" : "Hearings"}</span><strong>{detail.hearings.length}</strong><small>{detail.hearings.filter((hearing) => hearing.status === "scheduled").length} {bn ? "নির্ধারিত" : "scheduled"}</small></article>
+              <article><span>{bn ? "নথি" : "Documents"}</span><strong>{detail.documents.length}</strong><small>{bn ? "কেস ফাইলে সংরক্ষিত" : "Stored in case file"}</small></article>
             </div>
-            <p className="admin-case-muted">{bn ? "কাজের ধাপগুলো বাম পাশের Case Management Sub-menu থেকে নির্বাচন করুন।" : "Choose a task from the Case Management sub-menu to work on one part of this case at a time."}</p>
           </section>
           <section id="case-parties" className="admin-case-panel">
             <h4>{bn ? "পক্ষসমূহ ও সম্মতি" : "Parties and consent"}</h4>
-            {detail.parties.map((party) => <div className="admin-case-party" key={party.id}>
+            {detail.parties.map((party) => <div className="admin-case-party admin-case-party-card" key={party.id}>
               <div><strong>{party.name}</strong><span>{party.organization ?? party.party_type} · {party.email ?? (bn ? "ইমেইল দেওয়া হয়নি" : "Email not supplied")} {party.phone ? " · " + party.phone : ""} {party.is_institution ? " · " + (bn ? "প্রাতিষ্ঠানিক পক্ষ" : "Institutional party") : ""}</span>
                 {party.email && detail.parties.some((other) => other.id !== party.id && other.email?.toLowerCase() === party.email?.toLowerCase()) && <small className="form-error">{bn ? "এই ইমেইল অন্য পক্ষের সঙ্গেও ব্যবহার হয়েছে। আলাদা ইমেইল দিন।" : "Duplicate email: assign a separate email to each party before inviting them."}</small>}
                 {party.latest_consent && <details className="admin-consent-evidence">
@@ -931,7 +940,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
               </label>
               <button className="button button-outline" type="submit" disabled={busy || mediatorCandidates.length === 0}>{bn ? "নিয়োগ প্রস্তাব পাঠান" : "Propose appointment"} ↗</button>
             </form>}
-            {detail.appointments.map((appointment) => <p key={appointment.id} className="admin-case-muted">{appointment.mediator_name} · {stateLabel(appointment.status)}</p>)}
+            {detail.appointments.map((appointment) => <p key={appointment.id} className="admin-case-appointment"><strong>{appointment.mediator_name}</strong><span className={"admin-case-state status-" + stateClass(appointment.status)}>{stateLabel(appointment.status)}</span></p>)}
           </section>
 
           <section id="case-commencement" className="admin-case-panel">
@@ -948,7 +957,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
 
           <section id="case-hearings" className="admin-case-panel">
             <h4>{bn ? "শুনানি ও সেশন" : "Hearings and sessions"}</h4>
-            {detail.hearings.map((hearing) => <div className="admin-case-party" key={hearing.id}>
+            {detail.hearings.map((hearing) => <div className="admin-case-party admin-case-hearing-card" key={hearing.id}>
               <div><strong>{hearing.title}</strong><span>{new Date(hearing.starts_at).toLocaleString()} · {hearing.duration_minutes} min · {stateLabel(hearing.status)}</span><small>{hearing.venue_or_join_instructions}</small>
                 {hearing.status === "scheduled" && canManageHearings && <div className="admin-hearing-actions">
                   <button className="text-link" type="button" disabled={busy} onClick={() => setEditingHearingId(editingHearingId === hearing.id ? null : hearing.id)}>{bn ? "সময় পরিবর্তন" : "Reschedule"}</button>
