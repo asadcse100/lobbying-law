@@ -55,6 +55,17 @@ const groups = [
 ] as const;
 
 const submenus: Partial<Record<Section, { href: string; en: string; bn: string; permission: string }[]>> = {
+  cases: [
+    { href: "/admin/cases#case-register", en: "Case Register", bn: "কেস রেজিস্টার", permission: "cases.view" },
+    { href: "/admin/cases#case-file", en: "File a Case", bn: "নতুন কেস ফাইল", permission: "cases.file" },
+    { href: "/admin/cases#case-parties", en: "Parties & Consent", bn: "পক্ষসমূহ ও সম্মতি", permission: "cases.view" },
+    { href: "/admin/cases#case-invitations", en: "Invitations & Access", bn: "আমন্ত্রণ ও প্রবেশাধিকার", permission: "cases.manage" },
+    { href: "/admin/cases#case-registration", en: "Registration", bn: "কেস নিবন্ধন", permission: "cases.manage" },
+    { href: "/admin/cases#case-mediators", en: "Mediator Appointment", bn: "মধ্যস্থতাকারী নিয়োগ", permission: "mediators.manage" },
+    { href: "/admin/cases#case-hearings", en: "Hearings & Sessions", bn: "শুনানি ও সেশন", permission: "calendar.manage" },
+    { href: "/admin/cases#case-documents", en: "Documents & Audit", bn: "নথি ও অডিট", permission: "cases.documents.manage" },
+    { href: "/admin/cases#case-closure", en: "Outcome & Closure", bn: "ফলাফল ও সমাপ্তি", permission: "cases.manage" },
+  ],
   intake: [
     { href: "/admin/intake", en: "Mediation requests & fee quotes", bn: "মধ্যস্থতা ও ফি অনুরোধ", permission: "intake.view" },
     { href: "/admin/applications", en: "Professional applications", bn: "পেশাগত আবেদন", permission: "intake.view" },
@@ -172,7 +183,11 @@ export default function AdminWorkspaceShell({ locale, active, children }: { loca
 
       <nav className="admin-nav-groups" aria-label={bn ? "প্রশাসনিক মেনু" : "Administration navigation"}>
         {groups.map((group) => {
-          const visible = group.items.filter((item) => item[0] === "cms" ? (allowed.has("cms.pages.manage") || allowed.has("cms.content.manage")) : allowed.has(item[5]));
+          const visible = group.items.filter((item) => item[0] === "cms"
+            ? (allowed.has("cms.pages.manage") || allowed.has("cms.content.manage"))
+            : item[0] === "cases"
+              ? (allowed.has("cases.view") || allowed.has("cases.file") || allowed.has("cases.manage"))
+              : allowed.has(item[5]));
           if (!visible.length) return null;
           const expanded = expandedGroups[group.name as NavGroupName];
           return <section key={group.name} className={"admin-nav-group" + (expanded ? " is-expanded" : "")}>
