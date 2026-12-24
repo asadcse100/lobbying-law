@@ -5139,3 +5139,68 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
     font-size: 14px;
   }
 }
+
+
+/* Organogram hierarchy sizing: allocate columns according to actual child count. */
+.organogram-page .organogram-children {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  min-width: 0;
+}
+
+.organogram-page .organogram-children:not(:has(> .organogram-branch:nth-child(2))) {
+  grid-template-columns: minmax(0, min(100%, 560px));
+  justify-content: center;
+}
+
+.organogram-page .organogram-children:not(:has(> .organogram-branch:nth-child(2)))::after {
+  display: none;
+}
+
+.organogram-page .organogram-children:has(> .organogram-branch:nth-child(2)):not(:has(> .organogram-branch:nth-child(3))) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.organogram-page .organogram-children:has(> .organogram-branch:nth-child(2)):not(:has(> .organogram-branch:nth-child(3)))::after {
+  left: 25%;
+  right: 25%;
+}
+
+.organogram-page .organogram-children > .organogram-branch {
+  width: 100%;
+  min-width: 0;
+}
+
+.organogram-page .organogram-card {
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.organogram-page .organogram-card h3,
+.organogram-page .organogram-card strong,
+.organogram-page .organogram-card p,
+.organogram-page .organogram-bio {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+@media (max-width: 650px) {
+  .organogram-page .organogram-children,
+  .organogram-page .organogram-children:has(> .organogram-branch:nth-child(2)) {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 100%;
+    gap: 16px;
+    padding-top: 43px;
+  }
+
+  .organogram-page .organogram-children::after {
+    display: none !important;
+  }
+
+  .organogram-page .organogram-children:not(:has(> .organogram-branch:nth-child(2))) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
