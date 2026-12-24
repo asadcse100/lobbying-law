@@ -3766,28 +3766,24 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
 }
 
 
-/* Settings > General: balanced two-column rows with fluid field widths */
+/* Settings > General: balanced field sizing and responsive alignment */
 .admin-shell .admin-settings-general-form{
   grid-template-columns:repeat(2,minmax(0,1fr));
   column-gap:24px;
-  row-gap:18px;
+  row-gap:20px;
 }
 .admin-shell .admin-settings-general-form>label{
-  grid-template-columns:minmax(100px,116px) minmax(0,1fr)!important;
-  column-gap:12px;
+  grid-template-columns:minmax(118px,132px) minmax(0,360px)!important;
+  column-gap:14px;
   align-items:center;
 }
 .admin-shell .admin-settings-general-form>label>:is(input,select,textarea){
   width:100%;
-  max-width:330px;
-  min-width:0;
+  max-width:360px;
 }
 @media(max-width:1180px){
   .admin-shell .admin-settings-general-form{
     grid-template-columns:minmax(0,1fr);
-  }
-  .admin-shell .admin-settings-general-form>label>:is(input,select,textarea){
-    max-width:380px;
   }
 }
 @media(max-width:760px){
