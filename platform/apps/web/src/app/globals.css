@@ -3564,14 +3564,14 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
 
 
 /* Unified admin form system based on Settings > General */
-.admin-shell .admin-management-form{
+.admin-shell .admin-management-form:not(.admin-settings-general-form){
   display:grid!important;
   grid-template-columns:repeat(2,minmax(0,1fr))!important;
   align-items:start;
   gap:16px!important;
   padding:21px 22px!important;
 }
-.admin-shell .admin-management-form>label{
+.admin-shell .admin-management-form:not(.admin-settings-general-form)>label{
   display:grid!important;
   grid-template-columns:minmax(0,1fr)!important;
   align-items:stretch!important;
@@ -3582,7 +3582,7 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
   font-weight:600;
   line-height:1.45;
 }
-.admin-shell .admin-management-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea),
+.admin-shell .admin-management-form:not(.admin-settings-general-form) :is(input:not([type=checkbox]):not([type=radio]),select,textarea),
 .admin-shell .request-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea),
 .admin-shell .admin-case-party-contact :is(input,select,textarea),
 .admin-shell .admin-case-inline-form :is(input,select,textarea),
@@ -3601,7 +3601,7 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
   font:400 16px/1.45 var(--sans);
   box-shadow:none;
 }
-.admin-shell .admin-management-form textarea,
+.admin-shell .admin-management-form:not(.admin-settings-general-form) textarea,
 .admin-shell .request-form textarea,
 .admin-shell .portal-upload textarea,
 .admin-shell .admin-ai-form textarea,
@@ -3609,7 +3609,7 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
   min-height:108px;
   resize:vertical;
 }
-.admin-shell .admin-management-form .admin-form-wide,
+.admin-shell .admin-management-form:not(.admin-settings-general-form) .admin-form-wide,
 .admin-shell .admin-management-form> :is(.admin-management-actions,.admin-profile-preferences,.admin-cms-image-upload,.legal-cms-review-note),
 .admin-shell .request-form> :is(.form-grid,.admin-case-search,.form-success,.form-error,small,button),
 .admin-shell .admin-ai-form> :is(h2,p,.admin-ai-actions),
@@ -3617,7 +3617,7 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
 .admin-shell .gateway-settings-card> :is(.gateway-settings-card-head,.gateway-settings-note,.gateway-endpoint,.gateway-credential-fields,.gateway-callbacks,.gateway-warning,.gateway-ready){
   grid-column:1/-1;
 }
-.admin-shell .admin-management-form .admin-form-wide{
+.admin-shell .admin-management-form:not(.admin-settings-general-form) .admin-form-wide{
   display:grid!important;
   grid-template-columns:minmax(0,1fr)!important;
 }
@@ -3693,7 +3693,7 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
 .admin-shell .admin-mediation-document-card>p{grid-column:1/-1}
 .admin-shell .gateway-settings-card{padding:20px 0!important;background:transparent!important;border:0!important;border-bottom:1px solid #e3e9f0!important;border-radius:0!important;box-shadow:none!important}
 .admin-shell .admin-cms-image-upload{padding:0!important;background:transparent!important;border:0!important;border-radius:0!important}
-.admin-shell.admin-theme-dark .admin-management-form>label,
+.admin-shell.admin-theme-dark .admin-management-form:not(.admin-settings-general-form)>label,
 .admin-shell.admin-theme-dark .request-form>label,
 .admin-shell.admin-theme-dark .admin-case-party-contact>label,
 .admin-shell.admin-theme-dark .admin-case-inline-form form>label,
@@ -3752,7 +3752,7 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
 .admin-shell.admin-theme-dark .intake-application-answer strong{color:#e4edf7}
 .admin-shell.admin-theme-dark .intake-application-answer span{color:#bdcadd}
 @media(max-width:760px){
-  .admin-shell .admin-management-form,
+  .admin-shell .admin-management-form:not(.admin-settings-general-form),
   .admin-shell .request-form,
   .admin-shell .admin-case-party-contact,
   .admin-shell .admin-case-inline-form form,
@@ -3760,7 +3760,7 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
   .admin-shell .admin-ai-form,
   .admin-shell .admin-mediation-document-card,
   .admin-shell .gateway-settings-card{grid-template-columns:1fr}
-  .admin-shell .admin-management-form{padding:18px!important}
+  .admin-shell .admin-management-form:not(.admin-settings-general-form){padding:18px!important}
   .admin-shell .admin-mediation-documents-grid{padding:16px}
   .admin-shell .intake-application-answers{grid-template-columns:1fr}
 }
