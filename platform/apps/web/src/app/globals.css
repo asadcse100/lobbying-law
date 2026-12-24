@@ -5520,3 +5520,87 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
     font-size: 12px;
   }
 }
+
+
+/* Team page presentation: hero-free roster, four cards per desktop row, larger portraits. */
+.team-page .people-card-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+  align-items: stretch;
+}
+
+.team-page .people-card {
+  min-height: 370px;
+  padding: 24px 22px;
+}
+
+.team-page .people-card-top {
+  min-height: 120px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.team-page .people-card-avatar {
+  width: 112px;
+  height: 112px;
+  flex: 0 0 112px;
+}
+
+.team-page .people-linkedin-static {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  color: #0a66c2;
+  border-color: rgba(10, 102, 194, .24);
+  background: rgba(10, 102, 194, .055);
+}
+
+.team-page .people-linkedin-static svg {
+  width: 19px;
+  height: 19px;
+}
+
+.team-page .people-card-copy h3 {
+  font-size: clamp(18px, 1.35vw, 21px);
+  line-height: 1.35;
+}
+
+.team-page .people-card-position {
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.team-page .people-card-bio {
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+@media (max-width: 1199px) {
+  .team-page .people-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+@media (max-width: 640px) {
+  .team-page .people-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .team-page .people-card {
+    min-height: 0;
+    padding: 22px;
+  }
+
+  .team-page .people-card-top {
+    min-height: 100px;
+    margin-bottom: 14px;
+  }
+
+  .team-page .people-card-avatar {
+    width: 96px;
+    height: 96px;
+    flex-basis: 96px;
+  }
+}
