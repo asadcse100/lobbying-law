@@ -5438,3 +5438,85 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
     background: #173b56;
   }
 }
+
+
+/* Organogram readability only: improve text contrast and type scale without changing layout or card surfaces. */
+.organogram-page .organogram-card h3 {
+  color: #17364b;
+  font-size: clamp(21px, 1.55vw, 24px);
+  font-weight: 600;
+  line-height: 1.38;
+}
+
+.organogram-page .organogram-card strong {
+  color: #294b60;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.65;
+}
+
+.organogram-page .organogram-card p,
+.organogram-page .organogram-bio {
+  color: #344f60;
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.organogram-page .organogram-department {
+  color: #294b60;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.65;
+}
+
+.organogram-page .organogram-level-0 .organogram-card h3 {
+  color: #fff;
+}
+
+.organogram-page .organogram-level-0 .organogram-card strong {
+  color: #f3e3c8;
+}
+
+.organogram-page .organogram-level-0 .organogram-card p,
+.organogram-page .organogram-level-0 .organogram-bio {
+  color: #edf3f6;
+}
+
+.organogram-page .organogram-tier-label {
+  color: #405766;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.65;
+}
+
+.organogram-page .organogram-tier-legend > span {
+  color: #405766;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.organogram-page .organogram-visual-foot {
+  color: #405766;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+@media (max-width: 650px) {
+  .organogram-page .organogram-card h3 {
+    font-size: 21px;
+  }
+
+  .organogram-page .organogram-card strong {
+    font-size: 15px;
+  }
+
+  .organogram-page .organogram-card p,
+  .organogram-page .organogram-bio {
+    font-size: 15px;
+    line-height: 1.8;
+  }
+
+  .organogram-page .organogram-department {
+    font-size: 12px;
+  }
+}
