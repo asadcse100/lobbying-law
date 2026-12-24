@@ -41,7 +41,12 @@ export default function ProfessionalTeamDirectory({ locale }: { locale: Locale }
         {members.map(([name, role, photo]) => (
           <article className="people-card" key={name}>
             <div className="people-card-top">
-              <PeopleAvatar name={name} src={"/images/team/" + photo} />
+              <PeopleAvatar name={name} src={"/images/team/" + photo} size={112} sizes="112px" />
+              <span className="people-linkedin people-linkedin-static" aria-label="LinkedIn" title="LinkedIn">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5.2 8.4H2.5V21h2.7V8.4ZM3.85 2.5a1.58 1.58 0 1 0 0 3.16 1.58 1.58 0 0 0 0-3.16ZM21.5 13.75c0-3.8-2.03-5.57-4.75-5.57a4.1 4.1 0 0 0-3.7 2.04V8.4h-2.7V21h2.7v-6.22c0-1.64.31-3.23 2.35-3.23 2.01 0 2.03 1.87 2.03 3.34V21h2.7l1.37-7.25Z" />
+                </svg>
+              </span>
             </div>
             <div className="people-card-copy">
               <h3>{name}</h3>
