@@ -5604,3 +5604,79 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
     flex-basis: 96px;
   }
 }
+
+
+/* Organogram card text: stronger contrast and readable type inside every published profile. */
+.organogram-page .organogram-branch .organogram-card .organogram-card-copy h3 {
+  color: #102b3d !important;
+  font-size: clamp(22px, 1.65vw, 25px) !important;
+  font-weight: 700 !important;
+  line-height: 1.38 !important;
+  opacity: 1 !important;
+}
+
+.organogram-page .organogram-branch .organogram-card .organogram-card-copy > strong {
+  color: #1d3d52 !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 1.7 !important;
+  opacity: 1 !important;
+}
+
+.organogram-page .organogram-branch .organogram-card .organogram-card-copy > p,
+.organogram-page .organogram-branch .organogram-card .organogram-bio,
+.organogram-page .organogram-branch .organogram-card .organogram-bio p,
+.organogram-page .organogram-branch .organogram-card .organogram-bio li,
+.organogram-page .organogram-branch .organogram-card .organogram-bio span,
+.organogram-page .organogram-branch .organogram-card .organogram-bio a {
+  color: #263f50 !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  line-height: 1.85 !important;
+  opacity: 1 !important;
+}
+
+.organogram-page .organogram-branch .organogram-card .organogram-card-copy > .organogram-department {
+  color: #76501e !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  line-height: 1.7 !important;
+  letter-spacing: .055em;
+  opacity: 1 !important;
+}
+
+/* The governance/root card has a dark glass surface, so retain clear light text there. */
+.organogram-page .organogram-level-0 .organogram-card .organogram-card-copy h3 {
+  color: #ffffff !important;
+}
+
+.organogram-page .organogram-level-0 .organogram-card .organogram-card-copy > strong {
+  color: #f5e4c6 !important;
+}
+
+.organogram-page .organogram-level-0 .organogram-card .organogram-card-copy > p,
+.organogram-page .organogram-level-0 .organogram-card .organogram-bio,
+.organogram-page .organogram-level-0 .organogram-card .organogram-bio p,
+.organogram-page .organogram-level-0 .organogram-card .organogram-bio li,
+.organogram-page .organogram-level-0 .organogram-card .organogram-bio span,
+.organogram-page .organogram-level-0 .organogram-card .organogram-bio a {
+  color: #f1f5f8 !important;
+}
+
+.organogram-page .organogram-level-0 .organogram-card .organogram-card-copy > .organogram-department {
+  color: #f3d7a5 !important;
+}
+
+@media (max-width: 650px) {
+  .organogram-page .organogram-branch .organogram-card .organogram-card-copy h3 {
+    font-size: 22px !important;
+  }
+
+  .organogram-page .organogram-branch .organogram-card .organogram-card-copy > strong,
+  .organogram-page .organogram-branch .organogram-card .organogram-card-copy > p,
+  .organogram-page .organogram-branch .organogram-card .organogram-bio,
+  .organogram-page .organogram-branch .organogram-card .organogram-bio p,
+  .organogram-page .organogram-branch .organogram-card .organogram-bio li {
+    font-size: 16px !important;
+  }
+}
