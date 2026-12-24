@@ -34,7 +34,7 @@ const DEFAULT_DOCUMENTS: DocumentConfig[] = [
     title: "Mediation Application Form for Multi Party",
     title_bn: "একাধিক পক্ষের জন্য মধ্যস্থতার আবেদন ফরম",
     description: "For an application submitted jointly by two or more requesting parties.",
-    description_bn: "দুই বা ততোধিক আবেদনকারী যৌথভাবে আবেদন করলে এই ফরম ব্যবহার করুন।"
+    description_bn: "দুই বা ততোধিক আবেদনকারী যৌথভাবে আবেদন করলে এই ফরম ব্যবহার করুন।",
     is_active: false,
     file_name: null,
     size_bytes: null,
