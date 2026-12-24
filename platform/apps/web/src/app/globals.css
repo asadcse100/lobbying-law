@@ -5711,3 +5711,37 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
     background: #f5f7f7;
   }
 }
+
+
+/* Organogram cards: keep the glass finish tinted; do not use white card surfaces. */
+.organogram-page .organogram-level-0 > .organogram-card {
+  background:
+    radial-gradient(ellipse at 14% 0%, rgba(235, 245, 250, .46), transparent 58%),
+    linear-gradient(138deg, rgba(177, 202, 216, .94), rgba(137, 170, 189, .90));
+  border-color: rgba(81, 119, 143, .48);
+  border-top-color: rgba(78, 112, 133, .82);
+}
+
+.organogram-page .organogram-level-1 > .organogram-card {
+  background:
+    radial-gradient(ellipse at 14% 0%, rgba(239, 247, 251, .42), transparent 58%),
+    linear-gradient(138deg, rgba(204, 224, 235, .94), rgba(172, 202, 218, .90));
+  border-color: rgba(91, 132, 155, .38);
+  border-top-color: rgba(75, 119, 147, .82);
+}
+
+.organogram-page .organogram-level-2 > .organogram-card {
+  background:
+    radial-gradient(ellipse at 14% 0%, rgba(240, 249, 245, .40), transparent 58%),
+    linear-gradient(142deg, rgba(199, 224, 215, .94), rgba(163, 199, 187, .90));
+  border-color: rgba(84, 137, 121, .38);
+  border-top-color: rgba(80, 139, 125, .84);
+}
+
+.organogram-page .organogram-level-3 > .organogram-card {
+  background:
+    radial-gradient(ellipse at 14% 0%, rgba(250, 242, 222, .40), transparent 58%),
+    linear-gradient(142deg, rgba(231, 214, 177, .95), rgba(204, 181, 137, .91));
+  border-color: rgba(153, 120, 69, .38);
+  border-top-color: rgba(157, 119, 61, .84);
+}
