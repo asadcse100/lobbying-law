@@ -103,15 +103,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <svg viewBox="0 0 680 224" role="img" aria-label={bn ? "Mediation, Lobbying ও Legal—এক প্রতিষ্ঠানের তিনটি সেবা-পিলার" : "Mediation, Lobbying and Legal: three service pillars under one firm"}>
             <path d="M42 69 L340 13 L638 69" fill="none" stroke="#b38a4c" strokeWidth="5" strokeLinecap="round" />
             <text x="340" y="49" textAnchor="middle" fill="#8b6b3e" fontSize="15" fontWeight="700" letterSpacing="3">ONE UMBRELLA</text>
-            <rect x="36" y="83" width="194" height="106" rx="5" fill="#24577b" />
-            <rect x="243" y="83" width="194" height="106" rx="5" fill="#29265e" />
-            <rect x="450" y="83" width="194" height="106" rx="5" fill="#77315f" />
-            <text x="133" y="116" textAnchor="middle" fill="#e6d0a5" fontSize="12" fontWeight="700" letterSpacing="2">PILLAR 01</text>
-            <text x="133" y="151" textAnchor="middle" fill="#ffffff" fontSize="23" fontWeight="600">Mediation</text>
+            <rect x="36" y="83" width="194" height="106" rx="5" fill="rgba(249,250,250,.42)" stroke="rgba(255,255,255,.84)" strokeWidth="1.5" />
+            <rect x="243" y="83" width="194" height="106" rx="5" fill="rgba(249,250,250,.42)" stroke="rgba(255,255,255,.84)" strokeWidth="1.5" />
+            <rect x="450" y="83" width="194" height="106" rx="5" fill="rgba(249,250,250,.42)" stroke="rgba(255,255,255,.84)" strokeWidth="1.5" />
+            <text x="133" y="116" textAnchor="middle" fill="#8b6b3e" fontSize="12" fontWeight="700" letterSpacing="2">PILLAR 01</text>
+            <text x="133" y="151" textAnchor="middle" fill="#203b4d" fontSize="23" fontWeight="600">Mediation</text>
             <text x="340" y="116" textAnchor="middle" fill="#e6d0a5" fontSize="12" fontWeight="700" letterSpacing="2">PILLAR 02</text>
-            <text x="340" y="151" textAnchor="middle" fill="#ffffff" fontSize="23" fontWeight="600">Lobbying</text>
+            <text x="340" y="151" textAnchor="middle" fill="#203b4d" fontSize="23" fontWeight="600">Lobbying</text>
             <text x="547" y="116" textAnchor="middle" fill="#e6d0a5" fontSize="12" fontWeight="700" letterSpacing="2">PILLAR 03</text>
-            <text x="547" y="151" textAnchor="middle" fill="#ffffff" fontSize="23" fontWeight="600">Legal</text>
+            <text x="547" y="151" textAnchor="middle" fill="#203b4d" fontSize="23" fontWeight="600">Legal</text>
             <text x="340" y="216" textAnchor="middle" fill="#667680" fontSize="11" fontWeight="700" letterSpacing="2">ONE FIRM · ONE FILE · ONE POINT OF CONTACT</text>
           </svg>
         </div>
