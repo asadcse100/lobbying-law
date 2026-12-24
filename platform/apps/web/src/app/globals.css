@@ -4323,3 +4323,53 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
 .admin-shell .admin-cases .request-form:has(select[name="intake_source"])>label{
   grid-column:1/-1;
 }
+
+
+/* Case Management field surfaces: soft royal blue in light mode, flat in dark mode */
+.admin-shell .admin-cases .request-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea),
+.admin-shell .admin-cases .admin-case-party-contact :is(input:not([type=checkbox]):not([type=radio]),select,textarea),
+.admin-shell .admin-cases .admin-case-inline-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea),
+.admin-shell .admin-cases .portal-upload :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+  background-color:#f0f5ff!important;
+  border-color:#c7d6f0!important;
+  color:#263b5a!important;
+  box-shadow:none!important;
+  filter:none!important;
+  background-image:none;
+  transition:border-color .18s,background-color .18s;
+}
+.admin-shell .admin-cases .request-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea)::placeholder,
+.admin-shell .admin-cases .admin-case-party-contact :is(input,textarea)::placeholder,
+.admin-shell .admin-cases .admin-case-inline-form :is(input,textarea)::placeholder,
+.admin-shell .admin-cases .portal-upload :is(input:not([type=checkbox]):not([type=radio]),textarea)::placeholder{
+  color:#7588a8;
+  opacity:1;
+}
+.admin-shell .admin-cases .request-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus,
+.admin-shell .admin-cases .admin-case-party-contact :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus,
+.admin-shell .admin-cases .admin-case-inline-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus,
+.admin-shell .admin-cases .portal-upload :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus{
+  background-color:#f7f9ff!important;
+  border-color:#5278c7!important;
+  box-shadow:0 0 0 3px rgba(65,105,225,.13)!important;
+  outline:0;
+}
+.admin-shell.admin-theme-dark .admin-cases .request-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea),
+.admin-shell.admin-theme-dark .admin-cases .admin-case-party-contact :is(input:not([type=checkbox]):not([type=radio]),select,textarea),
+.admin-shell.admin-theme-dark .admin-cases .admin-case-inline-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea),
+.admin-shell.admin-theme-dark .admin-cases .portal-upload :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+  background-color:#0d1929!important;
+  border-color:#35475e!important;
+  color:#e2ebf6!important;
+  box-shadow:none!important;
+  filter:none!important;
+  background-image:none;
+}
+.admin-shell.admin-theme-dark .admin-cases .request-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-party-contact :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-inline-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus,
+.admin-shell.admin-theme-dark .admin-cases .portal-upload :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus{
+  border-color:#7398d0!important;
+  box-shadow:0 0 0 3px rgba(115,152,208,.18)!important;
+  outline:0;
+}
