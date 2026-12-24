@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, KeyboardEvent } from "react";
 import { usePathname } from "next/navigation";
 import type { Locale } from "@/lib/locale";
 import { apiRequest } from "@/lib/api-client";
@@ -57,6 +57,24 @@ export default function MediationAssistantWidget({ locale }: { locale: Locale })
   const privacyNotice = bn
     ? "ব্যক্তিগত নাম, ফোন, ইমেইল, ঋণ/ব্যাংক হিসাব, কেস নম্বর বা গোপন বিরোধের তথ্য দেবেন না। এটি আইনি পরামর্শ নয়।"
     : "Do not share names, phone numbers, email addresses, loan or bank account details, case references or confidential dispute facts. This is not legal advice.";
+
+  function handleQuestionKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    // Enter sends the question; Shift+Enter keeps the textarea multiline.
+    // Do not interrupt Bengali or other IME composition.
+    if (
+      event.key !== "Enter" ||
+      event.shiftKey ||
+      event.nativeEvent.isComposing ||
+      event.nativeEvent.keyCode === 229
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    if (!pending && input.trim()) {
+      event.currentTarget.form?.requestSubmit();
+    }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -146,6 +164,7 @@ export default function MediationAssistantWidget({ locale }: { locale: Locale })
               id="mediation-ai-question"
               value={input}
               onChange={(event) => setInput(event.target.value)}
+              onKeyDown={handleQuestionKeyDown}
               placeholder={bn ? "Mediation সম্পর্কে প্রশ্ন লিখুন…" : "Ask about mediation…"}
               maxLength={1200}
               rows={2}
