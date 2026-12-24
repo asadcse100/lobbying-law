@@ -91,31 +91,7 @@ export default function PublishedOrganogram({ locale }: { locale: Locale }) {
     }
 
     sortNodes(roots);
-
-    const isBoardGovernanceNode = (node: OrganogramNode) => {
-      const title = node.title.toLowerCase();
-      const position = String(node.metadata?.position ?? "").trim().toLowerCase();
-      const department = String(node.metadata?.department ?? "").trim().toLowerCase();
-      return node.slug === "board-of-directors"
-        || title.includes("board of directors")
-        || title.includes("পরিচালনা পর্ষদ")
-        || (position === "board" && department.includes("governance"));
-    };
-
-    // Keep the Board node and its reporting relationships in the data model,
-    // but omit its oversized visual card and promote its direct reports.
-    const visibleRoots = roots.flatMap((node) => {
-      if (!isBoardGovernanceNode(node)) {
-        return [{ node, ancestry: new Set<string>() }];
-      }
-      return (byParent.get(node.slug) ?? []).map((child) => ({
-        node: child,
-        ancestry: new Set<string>([node.slug]),
-      }));
-    });
-
-    const visiblePositionCount = items.length - roots.filter(isBoardGovernanceNode).length;
-    return { roots, byParent, visibleRoots, visiblePositionCount };
+    return { roots, byParent };
   }, [items]);
 
   function renderNode(node: OrganogramNode, ancestry: Set<string>): ReactNode {
@@ -211,18 +187,18 @@ export default function PublishedOrganogram({ locale }: { locale: Locale }) {
           <strong>{bn ? "নেতৃত্ব, ব্যবস্থাপনা ও রিপোর্টিং কাঠামো" : "Governance, leadership & reporting structure"}</strong>
         </div>
         <div className="organogram-position-count">
-          <strong>{String(hierarchy.visiblePositionCount).padStart(2, "0")}</strong>
-          <span>{bn ? "প্রদর্শিত পদ" : "DISPLAYED POSITIONS"}</span>
+          <strong>{String(items.length).padStart(2, "0")}</strong>
+          <span>{bn ? "প্রকাশিত পদ" : "PUBLISHED POSITIONS"}</span>
         </div>
       </div>
       <div className="organogram-tier-legend" aria-label={bn ? "অর্গানোগ্রাম স্তর" : "Organogram levels"}>
+        <span><i className="organogram-legend-board" />{bn ? "পরিচালনা পর্ষদ" : "Board governance"}</span>
         <span><i className="organogram-legend-executive" />{bn ? "নির্বাহী নেতৃত্ব" : "Executive leadership"}</span>
-        <span><i className="organogram-legend-department" />{bn ? "বিভাগীয় নেতৃত্ব" : "Functional departments"}</span>
-        <span><i className="organogram-legend-board" />{bn ? "টিম ও কার্যক্রম" : "Teams & functions"}</span>
+        <span><i className="organogram-legend-department" />{bn ? "বিভাগসমূহ" : "Departments"}</span>
       </div>
       <div className="organogram-tree" role="group" aria-label={bn ? "প্রকাশিত সাংগঠনিক কাঠামো" : "Published organisational structure"}>
         <div className="organogram-root-list">
-          {hierarchy.visibleRoots.map(({ node, ancestry }) => renderNode(node, ancestry))}
+          {hierarchy.roots.map((node) => renderNode(node, new Set()))}
         </div>
       </div>
       <div className="organogram-visual-foot">
