@@ -187,7 +187,7 @@ export default function AdminWorkspaceShell({ locale, active, children }: { loca
           const visible = group.items.filter((item) => item[0] === "cms"
             ? (allowed.has("cms.pages.manage") || allowed.has("cms.content.manage"))
             : item[0] === "cases"
-              ? (allowed.has("cases.view") || allowed.has("cases.file") || allowed.has("cases.manage"))
+              ? (allowed.has("cases.view") || allowed.has("cases.file") || allowed.has("cases.manage") || allowed.has("mediators.manage"))
               : allowed.has(item[5]));
           if (!visible.length) return null;
           const expanded = expandedGroups[group.name as NavGroupName];
