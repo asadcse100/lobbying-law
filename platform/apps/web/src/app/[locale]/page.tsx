@@ -66,7 +66,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     ["04", "One report", "A consolidated progress and outcome report for the client."]
   ];
 
-  return <>
+  return <div className="homepage">
     <section className="hero-section">
       <div className="hero-copy">
         <div className="eyebrow"><span className="eyebrow-line" />{t.eyebrow}</div>
@@ -160,5 +160,5 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <Link className="text-link" href={"/"+locale+"/case-studies"}>{bn ? "যাচাইকৃত Case Studies দেখুন" : "Explore approved case studies"} ↗</Link>
     </section>
 
-  </>;
+  </div>;
 }
