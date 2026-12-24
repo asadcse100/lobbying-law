@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import type { Locale } from "@/lib/locale";
 import { apiRequest, apiUrl } from "@/lib/api-client";
@@ -74,8 +74,37 @@ type CaseDetail = CaseRow & {
   outcome: { outcome_type: string; outcome_summary: string; agreement_reference: string | null; recorded_by: string | null; closed_at: string } | null;
 };
 
+const CASE_MANAGEMENT_SEGMENTS = new Set([
+  "case-register",
+  "case-file",
+  "case-organisations",
+  "case-parties",
+  "case-registration",
+  "case-invitations",
+  "case-mediators",
+  "case-commencement",
+  "case-hearings",
+  "case-documents",
+  "case-closure",
+]);
+
+function subscribeToCaseSegment(onChange: () => void) {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
+
+function getCaseSegmentSnapshot() {
+  const segment = window.location.hash.replace(/^#/, "");
+  return CASE_MANAGEMENT_SEGMENTS.has(segment) ? segment : "case-register";
+}
+
+function getCaseSegmentServerSnapshot() {
+  return "case-register";
+}
+
 export default function AdminCaseManagement({ locale }: { locale: Locale }) {
   const bn = locale === "bn";
+  const activeSegment = useSyncExternalStore(subscribeToCaseSegment, getCaseSegmentSnapshot, getCaseSegmentServerSnapshot);
   const [cases, setCases] = useState<CaseRow[]>([]);
   const [intake, setIntake] = useState<IntakeRequest[]>([]);
   const [organizations, setOrganizations] = useState<Organization[]>([]);
@@ -623,7 +652,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
 
   if (loading) return <div className="auth-card"><p>{bn ? "কেস ব্যবস্থাপনা লোড হচ্ছে…" : "Loading case management…"}</p></div>;
 
-  return <div className="admin-cases">
+  return <div className="admin-cases" data-active-segment={activeSegment}>
     <div className="dashboard-top">
       <div><span className="section-index">LLCA / FORMAL CASE MANAGEMENT</span><h2>{bn ? "মধ্যস্থতা কেস ব্যবস্থাপনা" : "Mediation case management"}</h2><p>{bn ? "কেবল যাচাইকৃত mutual-consent intake থেকে formal case registration শুরু করুন।" : "Create formal cases only from screened intake and verified mutual-consent records."}</p></div>
       <button className="button button-outline" type="button" onClick={() => void refreshWorkspace()}>{bn ? "রিফ্রেশ" : "Refresh"} ↻</button>
@@ -754,6 +783,18 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
             </div>
             <small>{detail.registered_at ? (bn ? "নিবন্ধিত" : "Registered") + ": " + new Date(detail.registered_at).toLocaleDateString() : (bn ? "এখনো নিবন্ধিত নয়" : "Not registered")}</small>
           </div>
+          <section id="case-overview" className="admin-case-panel">
+            <h4>{bn ? "কেসের সারসংক্ষেপ" : "Case overview"}</h4>
+            <p>{detail.summary || (bn ? "কেসের সারসংক্ষেপ দেওয়া হয়নি।" : "No case summary has been provided.")}</p>
+            <div className="admin-case-member-list">
+              <div><span><strong>{bn ? "পক্ষসমূহ" : "Parties"}</strong></span><span>{detail.parties.length}</span></div>
+              <div><span><strong>{bn ? "সম্মতি সম্পন্ন" : "Consents granted"}</strong></span><span>{requiredParties.filter((party) => party.latest_consent?.decision === "granted").length} / {requiredParties.length}</span></div>
+              <div><span><strong>{bn ? "আমন্ত্রণ" : "Invitations"}</strong></span><span>{detail.members.length}</span></div>
+              <div><span><strong>{bn ? "শুনানি" : "Hearings"}</strong></span><span>{detail.hearings.length}</span></div>
+              <div><span><strong>{bn ? "নথি" : "Documents"}</strong></span><span>{detail.documents.length}</span></div>
+            </div>
+            <p className="admin-case-muted">{bn ? "কাজের ধাপগুলো বাম পাশের Case Management Sub-menu থেকে নির্বাচন করুন।" : "Choose a task from the Case Management sub-menu to work on one part of this case at a time."}</p>
+          </section>
           <section id="case-parties" className="admin-case-panel">
             <h4>{bn ? "পক্ষসমূহ ও সম্মতি" : "Parties and consent"}</h4>
             {detail.parties.map((party) => <div className="admin-case-party" key={party.id}>
@@ -772,7 +813,11 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
               </div>
               <span className={party.latest_consent?.decision === "granted" ? "consent-state granted" : "consent-state"}>{party.latest_consent ? stateLabel(party.latest_consent.decision) : (bn ? "সম্মতি নেই" : "No consent")}</span>
             </div>)}
-            <div id="case-registration" className="admin-case-inline-form">
+          </section>
+
+          <section id="case-registration" className="admin-case-panel">
+            <h4>{bn ? "নিবন্ধনের প্রস্তুতি" : "Registration readiness"}</h4>
+            <div className="admin-case-inline-form">
               {detail.requires_institutional_consent ? <form onSubmit={recordInstitutionConsent}>
                 <label>{bn ? "প্রতিষ্ঠানের লিখিত সম্মতি reference" : "Institution written-consent reference"}
                   <input name="confirmation_reference" required minLength={3} maxLength={120} disabled={!canManageCases || Boolean(detail.registered_at)} defaultValue={detail.institution_consent_reference ?? ""} />
@@ -782,6 +827,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
               <div>
                 <small>{bn ? "পক্ষসমূহের সম্মতি" : "Party consent"}: {allPartyConsentsGranted ? (bn ? "সবাই সম্মতি দিয়েছেন" : "All required parties consented") : (bn ? "অসম্পূর্ণ" : "Incomplete")}</small>
                 <small>{bn ? "প্রাতিষ্ঠানিক অনুমোদন" : "Institutional approval"}: {!detail.requires_institutional_consent ? (bn ? "প্রয়োজন নেই" : "Not required") : institutionalApprovalComplete ? (bn ? "সম্পন্ন" : "Complete") : (bn ? "অপেক্ষমাণ" : "Pending")}</small>
+                {!canManageCases && <small>{bn ? "নিবন্ধনের সিদ্ধান্ত Case Manager বা Admin নেবেন।" : "A Case Manager or Admin must complete case registration."}</small>}
                 <button className="button" type="button" onClick={() => void registerCase()} disabled={!canManageCases || busy || Boolean(detail.registered_at) || !caseReadyToRegister}>{bn ? "কেস নিবন্ধন" : "Register case"} ↗</button>
               </div>
             </div>
