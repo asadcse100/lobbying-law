@@ -3449,3 +3449,14 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
 .admin-shell.admin-theme-dark .admin-case-filter-row label{color:#b7c6d8}
 .admin-shell.admin-theme-dark .admin-case-filter-row select{background:#101c2d;border-color:#354a63;color:#e1eaf4}
 .admin-shell.admin-theme-dark .admin-case-clear-filter{color:#d6b17c}
+
+
+.admin-case-empty-state{display:grid;justify-items:start;gap:12px;min-height:260px;align-content:center;padding:28px;border:1px dashed #d8e1e9;border-radius:12px;background:#fafbfd;color:#314861}
+.admin-case-empty-state>span{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#edf2f7;color:#9a7448;font-size:25px}
+.admin-case-empty-state>strong{color:#203750;font-size:19px}
+.admin-case-empty-state>p{max-width:420px;margin:0;color:#728196;font-size:16px;line-height:1.7}
+.admin-case-empty-state .button{min-height:46px}
+.admin-shell.admin-theme-dark .admin-case-empty-state{border-color:#40556d;background:#192b42;color:#dce7f2}
+.admin-shell.admin-theme-dark .admin-case-empty-state>span{background:#263a53;color:#d6b17c}
+.admin-shell.admin-theme-dark .admin-case-empty-state>strong{color:#e4edf7}
+.admin-shell.admin-theme-dark .admin-case-empty-state>p{color:#a8b9cc}
