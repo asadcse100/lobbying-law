@@ -44,7 +44,16 @@ class User extends Authenticatable
     public function hasPermissionTo(string $permission): bool
     {
         if ($this->role === 'super_admin') return true;
-        return $this->roleDefinition()->whereHas('permissions', fn ($query) => $query->where('permissions.code', $permission))->exists();
+
+        if ($permission === 'cases.file') {
+            return $this->roleDefinition()
+                ->whereHas('permissions', fn ($query) => $query->whereIn('permissions.code', ['cases.file', 'cases.manage']))
+                ->exists();
+        }
+
+        return $this->roleDefinition()
+            ->whereHas('permissions', fn ($query) => $query->where('permissions.code', $permission))
+            ->exists();
     }
 
     public function caseMemberships(): HasMany
