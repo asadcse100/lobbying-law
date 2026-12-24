@@ -336,3 +336,23 @@
     gap: 13px;
   }
 }
+
+.downloadHelp {
+  margin: 18px 0 0;
+  padding-top: 15px;
+  border-top: 1px solid #eee8dd;
+  color: #687782;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.downloadPanel :global(.mediation-download-empty) {
+  margin: 18px 0 0;
+  padding: 13px 15px;
+  border: 1px solid #e7dece;
+  border-radius: 8px;
+  background: #faf7f0;
+  color: #6b5b43;
+  font-size: 14px;
+  line-height: 1.75;
+}
