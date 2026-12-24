@@ -4375,9 +4375,12 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
 }
 
 
-/* Dark Mode Case File: remove the outer card and shadow behind the form fields */
-.admin-shell.admin-theme-dark .admin-cases #case-file.admin-case-create{
+/* Dark Mode Case File: remove only the inner form card; retain the main case card */
+.admin-shell.admin-theme-dark .admin-cases #case-file>form.request-form{
+  padding:0!important;
   background:transparent!important;
   border:0!important;
+  border-radius:0!important;
   box-shadow:none!important;
+  filter:none!important;
 }
