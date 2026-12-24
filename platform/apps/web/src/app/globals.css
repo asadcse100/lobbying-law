@@ -3222,3 +3222,16 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
 .admin-cases[data-active-segment="case-documents"] #case-documents,
 .admin-cases[data-active-segment="case-closure"] #case-closure{display:block}
 .admin-cases #case-overview{scroll-margin-top:96px}
+
+/* Case Management workspace tabs */
+.admin-case-tabs{position:sticky;top:0;z-index:12;display:flex;align-items:center;gap:5px;overflow-x:auto;margin:0 0 22px;padding:9px;background:#fff;border:1px solid #e3e9ef;border-radius:12px;box-shadow:0 5px 18px rgba(25,42,62,.05);scrollbar-width:thin}
+.admin-case-tabs button{flex:0 0 auto;min-height:39px;padding:9px 13px;border:1px solid transparent;border-radius:8px;background:transparent;color:#53657a;font:600 12px/1.25 var(--sans);white-space:nowrap;cursor:pointer;transition:background .16s,color .16s,border-color .16s}
+.admin-case-tabs button:hover{background:#f3f6f9;color:#1d334c}
+.admin-case-tabs button.is-active{background:#edf2f7;border-color:#d7e0e9;color:#142b45;box-shadow:inset 0 -2px 0 #b47a3d}
+.admin-case-tabs button:focus-visible{outline:2px solid #b47a3d;outline-offset:2px}
+.admin-cases [id^="case-"]{scroll-margin-top:86px}
+.admin-shell.admin-theme-dark .admin-case-tabs{background:#142238;border-color:#30445e}
+.admin-shell.admin-theme-dark .admin-case-tabs button{color:#b5c3d4}
+.admin-shell.admin-theme-dark .admin-case-tabs button:hover{background:#20334c;color:#f0f5fb}
+.admin-shell.admin-theme-dark .admin-case-tabs button.is-active{background:#263a53;border-color:#415873;color:#fff;box-shadow:inset 0 -2px 0 #c49a60}
+@media(max-width:700px){.admin-case-tabs{top:0;margin:0 -2px 17px;padding:7px;border-radius:9px}.admin-case-tabs button{min-height:38px;padding:8px 11px;font-size:11px}}
