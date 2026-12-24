@@ -4094,3 +4094,226 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
     font-size:18px;
   }
 }
+
+
+/* Case Management forms: match Settings > General field alignment */
+.admin-shell .admin-cases .request-form{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:start;
+  column-gap:24px!important;
+  row-gap:20px!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+.admin-shell .admin-cases .request-form>label,
+.admin-shell .admin-cases .request-form>.form-grid>label{
+  display:grid!important;
+  grid-template-columns:minmax(118px,132px) minmax(0,430px)!important;
+  align-items:center!important;
+  column-gap:14px!important;
+  row-gap:0!important;
+  min-width:0;
+  color:#354b63!important;
+  font-size:max(13px,var(--site-font-min,12px))!important;
+  font-weight:600!important;
+  line-height:1.45;
+}
+.admin-shell .admin-cases .request-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea),
+.admin-shell .admin-cases .admin-case-party-contact :is(input,select,textarea),
+.admin-shell .admin-cases .admin-case-inline-form :is(input,select,textarea),
+.admin-shell .admin-cases .portal-upload :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+  width:100%;
+  max-width:430px;
+  min-width:0;
+  min-height:47px;
+  padding:11px 13px;
+  border:1px solid #dce3eb;
+  border-radius:9px;
+  background:#fff;
+  color:#27384d;
+  font:400 max(14px,var(--site-font-min,12px))/1.45 var(--sans);
+  box-shadow:none;
+}
+.admin-shell .admin-cases .request-form textarea{
+  min-height:100px;
+  resize:vertical;
+}
+.admin-shell .admin-cases .request-form>.form-grid{
+  display:grid;
+  grid-column:1/-1;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px 24px;
+  min-width:0;
+}
+.admin-shell .admin-cases .request-form>.admin-case-search,
+.admin-shell .admin-cases .request-form>.form-success,
+.admin-shell .admin-cases .request-form>.form-error,
+.admin-shell .admin-cases .request-form>.admin-case-pagination,
+.admin-shell .admin-cases .request-form>small,
+.admin-shell .admin-cases .request-form>button{
+  grid-column:1/-1;
+}
+.admin-shell .admin-cases .request-form>button{
+  justify-self:start;
+  width:auto;
+  min-width:180px;
+  margin-top:2px;
+}
+.admin-shell .admin-cases .request-form>.admin-case-pagination{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding-top:5px;
+  border-top:1px solid #e8edf2;
+}
+
+/* Party contact: one clean horizontal field row at a time */
+.admin-shell .admin-cases .admin-case-party-contact{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:13px!important;
+  align-items:start!important;
+  padding-top:14px;
+}
+.admin-shell .admin-cases .admin-case-party-contact>label,
+.admin-shell .admin-cases form.admin-case-inline-form>label,
+.admin-shell .admin-cases .admin-case-inline-form>form>label{
+  display:grid!important;
+  grid-template-columns:minmax(118px,132px) minmax(0,430px)!important;
+  align-items:center!important;
+  column-gap:14px!important;
+  row-gap:0!important;
+  min-width:0;
+  color:#354b63!important;
+  font-size:max(13px,var(--site-font-min,12px))!important;
+  font-weight:600!important;
+  line-height:1.45;
+}
+.admin-shell .admin-cases .admin-case-party-contact>button,
+.admin-shell .admin-cases form.admin-case-inline-form>button,
+.admin-shell .admin-cases .admin-case-inline-form>form>button{
+  justify-self:start;
+  width:auto;
+  min-width:170px;
+  margin-top:2px;
+}
+
+/* Inline mediator/institution forms retain their surrounding case panel */
+.admin-shell .admin-cases form.admin-case-inline-form,
+.admin-shell .admin-cases .admin-case-inline-form>form{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:14px!important;
+  min-width:0;
+}
+.admin-shell .admin-cases form.admin-case-inline-form{
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.admin-shell .admin-cases .admin-case-inline-form>form{
+  grid-column:1/-1;
+}
+.admin-shell .admin-cases .admin-case-inline-form>form>button{
+  grid-column:1/-1;
+}
+
+/* Document upload controls use the same field dimensions without altering document cards */
+.admin-shell .admin-cases .portal-upload{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:16px!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.admin-shell .admin-cases .portal-upload>label{
+  display:grid!important;
+  grid-template-columns:minmax(118px,132px) minmax(0,430px)!important;
+  align-items:center!important;
+  column-gap:14px!important;
+  row-gap:0!important;
+  color:#354b63!important;
+  font-size:max(13px,var(--site-font-min,12px))!important;
+  font-weight:600!important;
+}
+.admin-shell .admin-cases .portal-upload>.form-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px 24px;
+}
+.admin-shell .admin-cases .portal-upload>.form-grid>select{
+  max-width:430px;
+}
+.admin-shell .admin-cases .portal-upload>button{
+  justify-self:start;
+  width:auto;
+  min-width:170px;
+}
+
+/* Case form dark theme */
+.admin-shell.admin-theme-dark .admin-cases .request-form>label,
+.admin-shell.admin-theme-dark .admin-cases .request-form>.form-grid>label,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-party-contact>label,
+.admin-shell.admin-theme-dark .admin-cases form.admin-case-inline-form>label,
+.admin-shell.admin-theme-dark .admin-cases .admin-case-inline-form>form>label,
+.admin-shell.admin-theme-dark .admin-cases .portal-upload>label{
+  color:#c8d5e4!important;
+}
+.admin-shell.admin-theme-dark .admin-cases .request-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea),
+.admin-shell.admin-theme-dark .admin-cases .admin-case-party-contact :is(input,select,textarea),
+.admin-shell.admin-theme-dark .admin-cases .admin-case-inline-form :is(input,select,textarea),
+.admin-shell.admin-theme-dark .admin-cases .portal-upload :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+  background:#0d1929!important;
+  border-color:#35475e!important;
+  color:#e2ebf6!important;
+}
+.admin-shell.admin-theme-dark .admin-cases .request-form>.admin-case-pagination{
+  border-color:#30445e;
+}
+@media(max-width:1180px){
+  .admin-shell .admin-cases .admin-case-create{
+    grid-template-columns:minmax(0,1fr);
+  }
+  .admin-shell .admin-cases .request-form{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  .admin-shell .admin-cases .request-form>.form-grid,
+  .admin-shell .admin-cases .portal-upload>.form-grid{
+    grid-template-columns:minmax(0,1fr);
+  }
+  .admin-shell .admin-cases .request-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea),
+  .admin-shell .admin-cases .admin-case-party-contact :is(input,select,textarea),
+  .admin-shell .admin-cases .admin-case-inline-form :is(input,select,textarea),
+  .admin-shell .admin-cases .portal-upload :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+    max-width:460px;
+  }
+}
+@media(max-width:760px){
+  .admin-shell .admin-cases .request-form>label,
+  .admin-shell .admin-cases .request-form>.form-grid>label,
+  .admin-shell .admin-cases .admin-case-party-contact>label,
+  .admin-shell .admin-cases form.admin-case-inline-form>label,
+  .admin-shell .admin-cases .admin-case-inline-form>form>label,
+  .admin-shell .admin-cases .portal-upload>label{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:7px!important;
+  }
+  .admin-shell .admin-cases .request-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea),
+  .admin-shell .admin-cases .admin-case-party-contact :is(input,select,textarea),
+  .admin-shell .admin-cases .admin-case-inline-form :is(input,select,textarea),
+  .admin-shell .admin-cases .portal-upload :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+    max-width:100%;
+  }
+  .admin-shell .admin-cases .request-form>button,
+  .admin-shell .admin-cases .portal-upload>button{
+    width:100%;
+  }
+}
