@@ -172,6 +172,16 @@ export default function AdminWorkspaceShell({ locale, active, children }: { loca
     });
   }
 
+  useEffect(() => {
+    if (!submenus[active]) return;
+    setOpenMenus((current) => {
+      if (current.has(active)) return current;
+      const next = new Set(current);
+      next.add(active);
+      return next;
+    });
+  }, [active]);
+
   return <div className={"admin-shell " + (theme === "dark" ? "admin-theme-dark" : "admin-theme-light")}>
     <aside className={"admin-sidebar" + (sidebarCollapsed ? " is-collapsed" : "")}>
       <div className="admin-brand-row">
@@ -251,7 +261,7 @@ export default function AdminWorkspaceShell({ locale, active, children }: { loca
           </div>
         </div>
       </header>
-      <main className="admin-content">{children}</main>
+      <main key={active} className="admin-content">{children}</main>
       <footer className="admin-footer">Lobbying and The Law · {bn ? "অনুমোদিত কর্মীদের জন্য সংরক্ষিত" : "Restricted staff workspace"}</footer>
     </div>
   </div>;
