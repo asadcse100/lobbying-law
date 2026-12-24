@@ -310,7 +310,10 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
     const values = Object.fromEntries(new FormData(form).entries());
     setBusy(true); setError(""); setNotice("");
     try {
-      await apiRequest("/api/v1/admin/cases/" + activeId + "/invitations", {
+      const invitationPath = inviteRole === "mediator"
+        ? "/api/v1/admin/cases/" + activeId + "/mediator-invitations"
+        : "/api/v1/admin/cases/" + activeId + "/invitations";
+      await apiRequest(invitationPath, {
         method: "POST",
         body: {
           membership_role: inviteRole,
@@ -330,6 +333,23 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
     }
   }
 
+
+  async function resendInvitation(member: Member) {
+    if (!activeId) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const endpoint = member.role === "mediator"
+        ? "/api/v1/admin/cases/" + activeId + "/members/" + member.id + "/resend-mediator-invitation"
+        : "/api/v1/admin/cases/" + activeId + "/members/" + member.id + "/resend-invitation";
+      await apiRequest(endpoint, { method: "POST", body: {}, csrf: true });
+      setNotice(bn ? "নতুন ৭২ ঘণ্টার আমন্ত্রণ পাঠানো হয়েছে।" : "A fresh 72-hour invitation has been sent.");
+      await refreshCase();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to resend the invitation.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function revokeMember(memberId: number) {
     if (!activeId || !window.confirm(bn ? "এই কেসে সদস্যের প্রবেশাধিকার প্রত্যাহার করবেন?" : "Revoke this member's access to the case?")) return;
@@ -447,6 +467,39 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
 
 
 
+  async function rescheduleHearing(event: FormEvent<HTMLFormElement>, hearingId: number) {
+    event.preventDefault();
+    if (!activeId) return;
+    const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await apiRequest("/api/v1/admin/cases/" + activeId + "/hearings/" + hearingId, {
+        method: "PATCH",
+        body: {
+          title: values.title,
+          starts_at: values.starts_at,
+          duration_minutes: Number(values.duration_minutes),
+          channel: values.channel,
+          venue_or_join_instructions: values.venue_or_join_instructions || undefined,
+          internal_notes: values.internal_notes || undefined,
+        },
+        csrf: true,
+      });
+      setEditingHearingId(null);
+      setNotice(bn ? "শুনানির সময়সূচি পরিবর্তন করা হয়েছে।" : "Hearing has been rescheduled.");
+      await refreshCase();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to reschedule the hearing.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function toLocalDateTime(value: string) {
+    const date = new Date(value);
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+  }
+
   async function updateHearingStatus(hearingId: number, status: "completed" | "cancelled") {
     if (!activeId) return;
     setBusy(true); setError(""); setNotice("");
@@ -524,6 +577,15 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
     && member.revoked_at === null
     && detail?.conflict_declarations.some((declaration) => declaration.mediator_user_id === member.user_id && declaration.declaration === "no_conflict"),
   );
+
+  const requiredParties = detail?.parties.filter((party) => party.consent_required) ?? [];
+  const allPartyConsentsGranted = requiredParties.length >= 2 && requiredParties.every((party) => party.latest_consent?.decision === "granted");
+  const institutionEvidencePresent = detail?.documents.some((document) =>
+    document.document_type === "institution_consent" && document.visibility === "staff_only" && document.scan_status === "clean",
+  ) ?? false;
+  const institutionalApprovalComplete = !detail?.requires_institutional_consent
+    || Boolean(detail.institution_consent_at && detail.institution_consent_reference && institutionEvidencePresent);
+  const caseReadyToRegister = Boolean(detail && !detail.registered_at && allPartyConsentsGranted && institutionalApprovalComplete);
 
   if (loading) return <div className="auth-card"><p>{bn ? "কেস ব্যবস্থাপনা লোড হচ্ছে…" : "Loading case management…"}</p></div>;
 
