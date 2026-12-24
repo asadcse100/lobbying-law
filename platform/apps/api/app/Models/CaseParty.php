@@ -9,13 +9,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class CaseParty extends Model
 {
     protected $fillable = [
-        'mediation_case_id', 'organization_id', 'user_id', 'party_type',
+        'mediation_case_id', 'organization_id', 'user_id', 'party_type', 'is_institution',
         'name', 'email', 'phone', 'consent_required',
     ];
 
     protected function casts(): array
     {
-        return ['consent_required' => 'boolean'];
+        return ['consent_required' => 'boolean', 'is_institution' => 'boolean'];
     }
 
     public function mediationCase(): BelongsTo
