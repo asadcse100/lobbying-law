@@ -22,6 +22,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -30,6 +31,20 @@ class AdminCaseController extends Controller
 {
     public function eligibleIntakeRequests(Request $request): JsonResponse
     {
+        // This endpoint unions legacy ADR requests with online applications. The
+        // online-application link is introduced by the 2026-12-23 migration.
+        // Return an actionable deployment error instead of leaking a SQL 500
+        // when code is deployed before its database migrations.
+        if (
+            ! Schema::hasTable('online_mediation_applications')
+            || ! Schema::hasColumn('mediation_cases', 'online_mediation_application_id')
+        ) {
+            return response()->json([
+                'message' => 'The Case Management database schema is not up to date. Run php artisan migrate --force from platform/apps/api, then reload this page.',
+                'code' => 'CASE_INTAKE_SCHEMA_NOT_MIGRATED',
+            ], 503);
+        }
+
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:120'],
         ]);
