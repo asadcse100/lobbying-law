@@ -86,8 +86,10 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
     {
       title: bn ? "ক্যাপাবিলিটিজ" : "Capabilities",
       links: [
+        { href: "/adr", label: "LLCA" },
         { href: "/ll-cure", label: "LL-CURE" },
         { href: "/lobbying", label: "Lobbying" },
+        { href: "/resources", label: "Law" },
       ],
     },
     {
