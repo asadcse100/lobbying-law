@@ -3795,3 +3795,240 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
     max-width:460px;
   }
 }
+
+
+/* Settings page only: apply the General field layout consistently to every settings panel */
+.admin-shell .admin-settings-page .admin-management-form{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:start;
+  gap:18px!important;
+  padding:23px!important;
+}
+.admin-shell .admin-settings-page .admin-management-form>label{
+  display:grid!important;
+  grid-template-columns:minmax(118px,132px) minmax(0,430px)!important;
+  align-items:center!important;
+  column-gap:14px!important;
+  row-gap:0!important;
+  min-width:0;
+  color:#354b63;
+  font-size:max(13px,var(--site-font-min,12px))!important;
+  font-weight:600;
+  line-height:1.45;
+}
+.admin-shell .admin-settings-page .admin-management-form>label>:is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+  width:100%;
+  max-width:430px;
+  min-width:0;
+}
+.admin-shell .admin-settings-page .admin-management-form>label>textarea{
+  min-height:90px;
+  resize:vertical;
+}
+
+/* Mediation document forms use the same horizontal label/control rows */
+.admin-shell .admin-settings-page .admin-mediation-document-fields{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:14px;
+}
+.admin-shell .admin-settings-page .admin-mediation-document-fields>label:not(.admin-mediation-document-toggle){
+  display:grid!important;
+  grid-template-columns:minmax(118px,132px) minmax(0,430px)!important;
+  align-items:center;
+  column-gap:14px;
+  row-gap:0;
+  min-width:0;
+  color:#354b63;
+  font-size:max(13px,var(--site-font-min,12px));
+  font-weight:600;
+  line-height:1.45;
+}
+.admin-shell .admin-settings-page .admin-mediation-document-fields>label:not(.admin-mediation-document-toggle)>:is(input:not([type=checkbox]),textarea){
+  width:100%;
+  max-width:430px;
+  min-width:0;
+  min-height:47px;
+  padding:11px 13px;
+  border:1px solid #dce3eb;
+  border-radius:9px;
+  background:#fff;
+  color:#27384d;
+  font:400 max(14px,var(--site-font-min,12px))/1.45 var(--sans);
+}
+.admin-shell .admin-settings-page .admin-mediation-document-fields>label:not(.admin-mediation-document-toggle)>textarea{
+  min-height:90px;
+}
+.admin-shell .admin-settings-page .admin-mediation-document-toggle{
+  display:flex!important;
+  align-items:center;
+  gap:9px!important;
+  color:#354b63;
+  font-size:max(13px,var(--site-font-min,12px));
+  font-weight:600;
+}
+.admin-shell .admin-settings-page .admin-mediation-document-toggle input{
+  width:17px;
+  height:17px;
+  min-height:17px;
+  flex:0 0 17px;
+}
+
+/* Payment gateways: horizontal labels with the same 430px control measure */
+.admin-shell .admin-settings-page .gateway-settings-card{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px;
+}
+.admin-shell .admin-settings-page .gateway-field{
+  display:grid;
+  grid-template-columns:minmax(118px,132px) minmax(0,430px);
+  align-items:center;
+  column-gap:14px;
+  min-width:0;
+  color:#354b63;
+  font-size:max(13px,var(--site-font-min,12px));
+  font-weight:600;
+  line-height:1.45;
+}
+.admin-shell .admin-settings-page .gateway-field>:is(input,select,textarea){
+  width:100%;
+  max-width:430px;
+  min-width:0;
+  min-height:47px;
+  padding:11px 13px;
+  border:1px solid #dce3eb;
+  border-radius:9px;
+  background:#fff;
+  color:#27384d;
+  font:400 max(14px,var(--site-font-min,12px))/1.45 var(--sans);
+}
+.admin-shell .admin-settings-page .gateway-credential-fields{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px 18px;
+}
+.admin-shell .admin-settings-page .gateway-credential-row{
+  display:grid;
+  gap:8px;
+  min-width:0;
+}
+.admin-shell .admin-settings-page .gateway-toggle,
+.admin-shell .admin-settings-page .gateway-clear-field{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-height:47px;
+  padding:10px 13px;
+  border:1px solid #dce3eb;
+  border-radius:9px;
+  background:#f8fafc;
+  color:#354b63;
+  font-size:max(13px,var(--site-font-min,12px));
+  font-weight:600;
+  line-height:1.45;
+}
+.admin-shell .admin-settings-page .gateway-toggle input,
+.admin-shell .admin-settings-page .gateway-clear-field input{
+  width:17px;
+  height:17px;
+  min-height:17px;
+  flex:0 0 17px;
+  accent-color:#315f82;
+}
+.admin-shell .admin-settings-page .gateway-endpoint,
+.admin-shell .admin-settings-page .gateway-callbacks{
+  min-width:0;
+}
+.admin-shell .admin-settings-page .gateway-endpoint{
+  display:grid;
+  gap:7px;
+  padding:12px 14px;
+  border:1px solid #dce3eb;
+  border-radius:9px;
+  background:#f8fafc;
+}
+.admin-shell .admin-settings-page .gateway-endpoint code,
+.admin-shell .admin-settings-page .gateway-callbacks code{
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+.admin-shell .admin-settings-page .gateway-callbacks{
+  display:grid;
+  gap:8px;
+}
+.admin-shell .admin-settings-page .gateway-callbacks>div{
+  display:grid;
+  grid-template-columns:110px minmax(0,1fr);
+  gap:12px;
+  align-items:start;
+  padding:10px 12px;
+  border-radius:8px;
+  background:#f8fafc;
+}
+
+/* Settings page dark theme */
+.admin-shell.admin-theme-dark .admin-settings-page .admin-management-form>label,
+.admin-shell.admin-theme-dark .admin-settings-page .admin-mediation-document-fields>label,
+.admin-shell.admin-theme-dark .admin-settings-page .gateway-field,
+.admin-shell.admin-theme-dark .admin-settings-page .gateway-toggle,
+.admin-shell.admin-theme-dark .admin-settings-page .gateway-clear-field{
+  color:#c8d5e4;
+}
+.admin-shell.admin-theme-dark .admin-settings-page .admin-management-form>label>:is(input:not([type=checkbox]):not([type=radio]),select,textarea),
+.admin-shell.admin-theme-dark .admin-settings-page .admin-mediation-document-fields>label:not(.admin-mediation-document-toggle)>:is(input:not([type=checkbox]),textarea),
+.admin-shell.admin-theme-dark .admin-settings-page .gateway-field>:is(input,select,textarea){
+  background:#0d1929!important;
+  border-color:#35475e!important;
+  color:#e2ebf6!important;
+}
+.admin-shell.admin-theme-dark .admin-settings-page .gateway-toggle,
+.admin-shell.admin-theme-dark .admin-settings-page .gateway-clear-field,
+.admin-shell.admin-theme-dark .admin-settings-page .gateway-endpoint,
+.admin-shell.admin-theme-dark .admin-settings-page .gateway-callbacks>div{
+  background:#17263a;
+  border-color:#35475e;
+  color:#c8d5e4;
+}
+.admin-shell.admin-theme-dark .admin-settings-page .gateway-endpoint small,
+.admin-shell.admin-theme-dark .admin-settings-page .gateway-callbacks small{
+  color:#9eb0c5;
+}
+.admin-shell.admin-theme-dark .admin-settings-page .gateway-endpoint code,
+.admin-shell.admin-theme-dark .admin-settings-page .gateway-callbacks code{
+  color:#d2e0ef;
+}
+
+@media(max-width:1180px){
+  .admin-shell .admin-settings-page .admin-management-form{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  .admin-shell .admin-settings-page .admin-management-form>label>:is(input:not([type=checkbox]):not([type=radio]),select,textarea),
+  .admin-shell .admin-settings-page .admin-mediation-document-fields>label:not(.admin-mediation-document-toggle)>:is(input:not([type=checkbox]),textarea),
+  .admin-shell .admin-settings-page .gateway-field>:is(input,select,textarea){
+    max-width:460px;
+  }
+}
+@media(max-width:760px){
+  .admin-shell .admin-settings-page .admin-management-form{
+    grid-template-columns:minmax(0,1fr)!important;
+    padding:18px!important;
+  }
+  .admin-shell .admin-settings-page .admin-management-form>label,
+  .admin-shell .admin-settings-page .admin-mediation-document-fields>label:not(.admin-mediation-document-toggle),
+  .admin-shell .admin-settings-page .gateway-field{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:7px!important;
+  }
+  .admin-shell .admin-settings-page .admin-mediation-documents-grid{
+    grid-template-columns:minmax(0,1fr);
+    padding:16px;
+  }
+  .admin-shell .admin-settings-page .gateway-credential-fields{
+    grid-template-columns:minmax(0,1fr);
+  }
+  .admin-shell .admin-settings-page .gateway-callbacks>div{
+    grid-template-columns:minmax(0,1fr);
+    gap:4px;
+  }
+}
