@@ -775,7 +775,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
             <div id="case-registration" className="admin-case-inline-form">
               {detail.requires_institutional_consent ? <form onSubmit={recordInstitutionConsent}>
                 <label>{bn ? "প্রতিষ্ঠানের লিখিত সম্মতি reference" : "Institution written-consent reference"}
-                  <input name="confirmation_reference" required minLength={3} maxLength={120} defaultValue={detail.institution_consent_reference ?? ""} />
+                  <input name="confirmation_reference" required minLength={3} maxLength={120} disabled={!canManageCases || Boolean(detail.registered_at)} defaultValue={detail.institution_consent_reference ?? ""} />
                 </label>
                 <button className="button button-outline" type="submit" disabled={!canManageCases || busy || Boolean(detail.registered_at)}>{bn ? "প্রতিষ্ঠানের সম্মতি রেকর্ড" : "Record institutional consent"}</button>
               </form> : <p className="admin-case-muted">{bn ? "এই কেসে কোনো প্রাতিষ্ঠানিক পক্ষ নেই; Institutional Consent প্রয়োজন নেই।" : "No institutional party is involved. Institutional consent is not required for this case."}</p>}
