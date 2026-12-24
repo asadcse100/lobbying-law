@@ -8,7 +8,7 @@ export default async function PortalPage({ params }: { params: Promise<{ locale:
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
-  return <div className="inner-page portal-page">
+  return <div className="inner-page portal-documents-theme">
     <section className="section-block portal-workspace-section">
       <PortalWorkspace locale={locale} />
     </section>
