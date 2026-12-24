@@ -328,6 +328,7 @@ class AdminCaseController extends Controller
                     'contact_locked' => $party->user_id !== null || $case->members()->where('case_party_id', $party->id)->whereNull('revoked_at')->exists(),
                     'party_type' => $party->party_type,
                     'is_institution' => $party->is_institution,
+                    'consent_required' => $party->consent_required,
                     'organization' => $party->organization?->name,
                     'latest_consent' => $party->consents->first()
                         ? [
