@@ -58,10 +58,13 @@ const submenus: Partial<Record<Section, { href: string; en: string; bn: string; 
   cases: [
     { href: "/admin/cases#case-register", en: "Case Register", bn: "কেস রেজিস্টার", permission: "cases.view" },
     { href: "/admin/cases#case-file", en: "File a Case", bn: "নতুন কেস ফাইল", permission: "cases.file" },
+    { href: "/admin/cases#case-organisations", en: "Organisation Register", bn: "প্রতিষ্ঠান রেজিস্টার", permission: "cases.manage" },
     { href: "/admin/cases#case-parties", en: "Parties & Consent", bn: "পক্ষসমূহ ও সম্মতি", permission: "cases.view" },
     { href: "/admin/cases#case-invitations", en: "Invitations & Access", bn: "আমন্ত্রণ ও প্রবেশাধিকার", permission: "cases.manage" },
     { href: "/admin/cases#case-registration", en: "Registration", bn: "কেস নিবন্ধন", permission: "cases.manage" },
+    { href: "/admin/cases#case-invitations", en: "Mediator Invitations", bn: "মধ্যস্থতাকারী আমন্ত্রণ", permission: "mediators.manage" },
     { href: "/admin/cases#case-mediators", en: "Mediator Appointment", bn: "মধ্যস্থতাকারী নিয়োগ", permission: "mediators.manage" },
+    { href: "/admin/cases#case-commencement", en: "Commence Mediation", bn: "মধ্যস্থতা শুরু", permission: "cases.manage" },
     { href: "/admin/cases#case-hearings", en: "Hearings & Sessions", bn: "শুনানি ও সেশন", permission: "calendar.manage" },
     { href: "/admin/cases#case-documents", en: "Documents & Audit", bn: "নথি ও অডিট", permission: "cases.documents.manage" },
     { href: "/admin/cases#case-closure", en: "Outcome & Closure", bn: "ফলাফল ও সমাপ্তি", permission: "cases.manage" },
