@@ -219,7 +219,16 @@ export default function AdminWorkspaceShell({ locale, active, children }: { loca
                     </Link>
                     {childrenForItem.length > 0 && <button type="button" className="admin-nav-expand" onClick={() => toggleMenu(section)} aria-label={menuExpanded ? "Collapse submenu" : "Expand submenu"} aria-expanded={menuExpanded} title={menuExpanded ? "Collapse submenu" : "Expand submenu"}>{menuExpanded ? "⌄" : "›"}</button>}
                   </div>
-                  {menuExpanded && childrenForItem.length > 0 && <div className="admin-nav-subitems">{childrenForItem.map((link) => <Link key={`${link.href}:${link.permission}`} href={"/" + locale + link.href}>{bn ? link.bn : link.en}</Link>)}</div>}
+                  {menuExpanded && childrenForItem.length > 0 && <div className="admin-nav-subitems">{childrenForItem.map((link) => <Link key={`${link.href}:${link.permission}`} href={"/" + locale + link.href} onClick={(event) => {
+                    const target = new URL(event.currentTarget.href);
+                    if (target.pathname !== window.location.pathname || !target.hash) return;
+                    event.preventDefault();
+                    if (window.location.hash === target.hash) {
+                      document.getElementById(decodeURIComponent(target.hash.slice(1)))?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    } else {
+                      window.location.hash = target.hash;
+                    }
+                  }}>{bn ? link.bn : link.en}</Link>)}</div>}
                 </div>;
               })}
             </div>}
