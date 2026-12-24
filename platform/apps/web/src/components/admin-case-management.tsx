@@ -135,9 +135,9 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
       apiRequest<{ data: Paginator<Organization> }>("/api/v1/admin/organizations?" + query(nextOrganisationPage, nextOrganisationQuery)),
     ]);
 
-    const caseData = caseResult.data.data;
-    const intakeData = intakeResult.data.data;
-    const organisationData = orgResult.data.data;
+    const caseData = caseResult.data;
+    const intakeData = intakeResult.data;
+    const organisationData = orgResult.data;
     setCases(caseData.data);
     setCaseLastPage(caseData.last_page);
     setCaseTotal(caseData.total);
