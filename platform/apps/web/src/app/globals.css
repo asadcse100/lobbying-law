@@ -5204,3 +5204,115 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* Organogram: compact institutional heading in place of a full hero banner. */
+.organogram-page > .organogram-main-section {
+  padding: clamp(34px, 4.2vw, 58px) clamp(24px, 6vw, 92px) clamp(54px, 6vw, 82px);
+}
+
+.organogram-page .organogram-page-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(260px, .85fr);
+  align-items: end;
+  gap: clamp(26px, 5vw, 72px);
+  width: min(100%, 1320px);
+  margin: 0 auto 28px;
+  padding: 0 0 24px;
+  border-bottom: 1px solid rgba(30, 55, 72, .16);
+}
+
+.organogram-page .organogram-page-heading-title {
+  display: grid;
+  gap: 10px;
+}
+
+.organogram-page .organogram-page-heading .section-index {
+  color: #927348;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .15em;
+  line-height: 1.6;
+}
+
+.organogram-page .organogram-page-heading h1 {
+  margin: 0;
+  color: #17364b;
+  font: 500 clamp(34px, 4.1vw, 52px)/1.12 var(--serif);
+  letter-spacing: -.025em;
+}
+
+.organogram-page .organogram-page-heading > p {
+  max-width: 470px;
+  margin: 0 0 3px auto;
+  padding-left: 20px;
+  border-left: 2px solid rgba(179, 138, 76, .68);
+  color: #4b606d;
+  font-size: 16px;
+  line-height: 1.85;
+}
+
+.organogram-page .organogram-visual {
+  border-color: rgba(38, 63, 79, .16);
+  border-radius: 18px;
+  box-shadow: 0 18px 48px rgba(19, 43, 61, .095), inset 0 1px 0 rgba(255, 255, 255, .96);
+}
+
+.organogram-page .organogram-visual-head {
+  padding-bottom: 19px;
+}
+
+.organogram-page .organogram-tier-legend {
+  padding-top: 15px;
+  padding-bottom: 2px;
+}
+
+.organogram-page .organogram-tree {
+  padding-top: 24px;
+  padding-bottom: 28px;
+}
+
+@media (max-width: 850px) {
+  .organogram-page .organogram-page-heading {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 13px;
+    margin-bottom: 22px;
+  }
+
+  .organogram-page .organogram-page-heading > p {
+    margin: 0;
+    padding-left: 14px;
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 650px) {
+  .organogram-page > .organogram-main-section {
+    padding: 30px 16px 46px;
+  }
+
+  .organogram-page .organogram-page-heading {
+    gap: 10px;
+    margin-bottom: 18px;
+    padding-bottom: 17px;
+  }
+
+  .organogram-page .organogram-page-heading h1 {
+    font-size: clamp(30px, 8vw, 39px);
+  }
+
+  .organogram-page .organogram-page-heading > p {
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+  .organogram-page .organogram-visual {
+    border-radius: 14px;
+  }
+
+  .organogram-page .organogram-tree {
+    padding-top: 18px;
+    padding-bottom: 20px;
+  }
+}
