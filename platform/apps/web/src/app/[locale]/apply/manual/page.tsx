@@ -38,17 +38,15 @@ export default async function ManualApplyPage({ params }: { params: Promise<{ lo
         {bn ? "আবেদনের পদ্ধতি নির্বাচন" : "Back to application options"}
       </Link>
 
-      <section className={styles.stepsPanel} aria-labelledby="manual-steps-heading">
-        <h2 id="manual-steps-heading">{bn ? "কীভাবে আবেদন করবেন" : "How to apply"}</h2>
-        <p>
-          {bn
-            ? "নিচের ধাপগুলো অনুসরণ করে আপনার আবেদন প্রস্তুত ও জমা দিন।"
-            : "Follow these steps to prepare and submit your manual application."}
-        </p>
-        <ol className={styles.stepsList}>
-          {steps.map(([title, description]) => (
-            <li key={title}>
-              <strong>{title}</cale={locale} />
+      <div className={styles.manualLayout}>
+        <section className={styles.downloadPanel} aria-labelledby="manual-download-heading">
+          <h2 id="manual-download-heading">{bn ? "আবেদন ফরম ডাউনলোড করুন" : "Download an application form"}</h2>
+          <p>
+            {bn
+              ? "আপনার আবেদনকারীর ধরন অনুযায়ী সঠিক ফরমটি ডাউনলোড করুন।"
+              : "Download the form that matches how many applicants are submitting the request together."}
+          </p>
+          <MediationApplicationDownloads locale={locale} />
           <p className={styles.downloadHelp}>
             {bn
               ? "এক পক্ষের ফরম এবং একাধিক পক্ষের ফরম—দুটিই আলাদা PDF। পূরণ করা ফরম আপলোডের সময় একই ধরন নির্বাচন করুন।"
