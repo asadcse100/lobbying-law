@@ -13,16 +13,6 @@ export default async function ApplyPage({ params }: { params: Promise<{ locale: 
 
   return (
     <div className="inner-page">
-      <section className="inner-hero">
-        <span className="section-index">MEDIATION / INITIAL REQUEST</span>
-        <h1>{bn ? "মধ্যস্থতার জন্য আবেদন" : "Apply for Mediation"}</h1>
-        <p>
-          {bn
-            ? "এই পেজেই ধাপে ধাপে অনলাইনে আবেদন পূরণ ও জমা দিন। PDF ডাউনলোড বা আপলোড করার প্রয়োজন নেই।"
-            : "Complete and submit your mediation request online in five guided steps. No PDF download or upload is required."}
-        </p>
-      </section>
-
       <section className="section-block">
         <MediationOnlineApplication locale={locale} />
       </section>
