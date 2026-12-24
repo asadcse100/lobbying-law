@@ -65,6 +65,16 @@ export default function SiteFooter({ locale }: { locale: Locale }) {
           <a href="https://wa.me/8809699800155" target="_blank" rel="noreferrer">WhatsApp ↗</a>
           <Link href={"/" + locale + "/contact"}>{bn ? "যোগাযোগ ফর্ম" : "Contact form"}</Link>
           <span className="footer-contact-note">{bn ? "অফিস: ঢাকা, বাংলাদেশ" : "Dhaka office, Bangladesh"}</span>
+          <details className="footer-professional-dropdown">
+            <summary>
+              <span>{bn ? "পেশাগত লগইন" : "Professional Login"}</span>
+              <span className="footer-professional-chevron" aria-hidden="true">⌄</span>
+            </summary>
+            <div className="footer-professional-menu">
+              <Link href={"/" + locale + "/mediator/login"}>{bn ? "মধ্যস্থতাকারী লগইন" : "Mediator Login"} <span aria-hidden="true">↗</span></Link>
+              <Link href={"/" + locale + "/partner/login"}>{bn ? "পার্টনার লগইন" : "Partner Login"} <span aria-hidden="true">↗</span></Link>
+            </div>
+          </details>
         </div>
       </div>
 
