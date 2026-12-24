@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   title: { default: "Lobbying and The Law | Mediation, Legal & Advisory", template: "%s | Lobbying and The Law" },
   description: "Institutional mediation, legal intelligence, business recovery and strategic advisory services in Bangladesh.",
   applicationName: "Lobbying and The Law",
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }] },
   robots: { index: true, follow: true },
 };
 
