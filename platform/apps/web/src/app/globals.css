@@ -4533,3 +4533,273 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
     max-width:100%;
   }
 }
+
+
+/* Homepage readability: scoped typography, contrast and spacing */
+.homepage {
+  --home-body: #405462;
+  --home-muted: #526673;
+}
+
+.homepage p {
+  color: var(--home-body);
+  font-size: 16px;
+  line-height: 1.85;
+}
+
+.homepage .eyebrow,
+.homepage .section-index {
+  color: #765a35;
+  font-size: 12px;
+  letter-spacing: .12em;
+  line-height: 1.6;
+}
+
+.homepage .hero-overline {
+  color: #405767;
+  font-size: 13px;
+  letter-spacing: .11em;
+  line-height: 1.65;
+}
+
+.homepage .hero-intro {
+  max-width: 600px;
+  color: #3e5260;
+  font-size: 18px;
+  line-height: 1.9;
+}
+
+.homepage .hero-note {
+  color: #465b68;
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.homepage .home-hero-caption strong {
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: .08em;
+}
+
+.homepage .home-hero-seal small {
+  font-size: 10px;
+  letter-spacing: .12em;
+}
+
+.homepage .trust-band strong {
+  color: #203b4d;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.homepage .trust-band span {
+  color: #485e6b;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.homepage .trust-band > a {
+  color: #76552d;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.homepage .section-heading h2,
+.homepage .coverage-intro h2,
+.homepage .track-record-heading h2 {
+  line-height: 1.22;
+}
+
+.homepage .section-heading > p {
+  color: #485d6a;
+  font-size: 17px;
+  line-height: 1.9;
+}
+
+.homepage .programme-card h3 {
+  font-size: 30px;
+  line-height: 1.25;
+}
+
+.homepage .programme-card p {
+  max-width: 34ch;
+  color: #435764;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.homepage .card-index {
+  color: #76572f;
+  font-size: 12px;
+  letter-spacing: .11em;
+  line-height: 1.6;
+}
+
+.homepage .bank-feature-copy > p {
+  color: #e0e7eb;
+  font-size: 17px;
+  line-height: 1.9;
+}
+
+.homepage .bank-feature-aside > span {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.homepage .bank-feature-aside p,
+.homepage .bank-feature-aside small {
+  color: #e0e7eb;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.homepage .text-link {
+  font-size: 14px;
+  line-height: 1.7;
+  letter-spacing: .02em;
+}
+
+.homepage .process-step > span {
+  font-size: 13px;
+}
+
+.homepage .process-step h3 {
+  font-size: 21px;
+  line-height: 1.35;
+}
+
+.homepage .process-step p {
+  color: #485b68;
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.homepage .about-strip h2,
+.homepage .closing-cta h2 {
+  line-height: 1.24;
+}
+
+.homepage .about-strip p,
+.homepage .closing-cta p {
+  color: #405462;
+  font-size: 17px;
+  line-height: 1.9;
+}
+
+.homepage .coverage-intro p {
+  color: #485d6a;
+  font-size: 17px;
+  line-height: 1.9;
+}
+
+.homepage .practice-area-card h3 {
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.homepage .practice-area-card p {
+  color: #435764;
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.homepage .practice-area-top {
+  font-size: 12px;
+  letter-spacing: .12em;
+}
+
+.homepage .practice-tag {
+  font-size: 11px;
+  letter-spacing: .05em;
+}
+
+.homepage .client-sector-card h3 {
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.homepage .client-sector-card p {
+  color: #485d6a;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.homepage .one-file-step h3 {
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.homepage .one-file-step p {
+  color: #485d6a;
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.homepage .track-record-card span {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.homepage .track-record-card small {
+  color: #d1dce1;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.homepage .track-record-note {
+  color: #d1dce1;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.homepage .pillars-visual svg text {
+  font-family: Arial, sans-serif;
+}
+
+@media (max-width: 850px) {
+  .homepage .hero-intro,
+  .homepage .section-heading > p,
+  .homepage .coverage-intro p,
+  .homepage .bank-feature-copy > p,
+  .homepage .about-strip p,
+  .homepage .closing-cta p {
+    font-size: 16px;
+  }
+
+  .homepage .programme-card p,
+  .homepage .practice-area-card p,
+  .homepage .client-sector-card p,
+  .homepage .one-file-step p,
+  .homepage .process-step p {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 520px) {
+  .homepage .hero-intro {
+    font-size: 16px;
+    line-height: 1.85;
+  }
+
+  .homepage .section-heading > p,
+  .homepage .coverage-intro p,
+  .homepage .bank-feature-copy > p,
+  .homepage .about-strip p,
+  .homepage .closing-cta p {
+    font-size: 15px;
+  }
+
+  .homepage .programme-card p,
+  .homepage .practice-area-card p,
+  .homepage .client-sector-card p,
+  .homepage .one-file-step p,
+  .homepage .process-step p {
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .homepage .track-record-card small,
+  .homepage .track-record-note {
+    font-size: 13px;
+  }
+}
