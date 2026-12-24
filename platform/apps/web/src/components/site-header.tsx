@@ -113,11 +113,11 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
       ],
     },
     {
-      title: bn ? "আবেদন ও অংশগ্রহণ" : "Applications",
+      title: bn ? "ক্যারিয়ার" : "Careers",
       links: [
-        { href: "/partners", label: bn ? "পার্টনার হিসেবে আবেদন" : "Partner application" },
-        { href: "/mediators/apply", label: bn ? "মধ্যস্থতাকারী হিসেবে আবেদন" : "Apply as a Mediator" },
-        { href: "/advisors/apply", label: bn ? "উপদেষ্টা হিসেবে আবেদন" : "Apply as an Advisor" },
+        { href: "/partners", label: bn ? "অ্যাসোসিয়েট পার্টনার" : "Associate Partner" },
+        { href: "/mediators/apply", label: bn ? "মধ্যস্থতাকারী হিসেবে যোগ দিন" : "Join as a Mediator" },
+        { href: "/advisors/apply", label: bn ? "উপদেষ্টা হিসেবে যোগ দিন" : "Join as an Advisor" },
         { href: "/ma-capital-advisor", label: "M&A and Capital Advisor" },
         { href: "/payments", label: bn ? "ফি পেমেন্ট" : "Pay an invoice" },
       ],
