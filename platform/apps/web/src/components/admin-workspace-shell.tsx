@@ -198,7 +198,7 @@ export default function AdminWorkspaceShell({ locale, active, children }: { loca
             {expanded && <div className="admin-nav">
               {visible.map((item) => {
                 const section = item[0] as Section;
-                const childrenForItem = submenus[section]?.filter((link) => allowed.has(link.permission)) ?? [];
+                const childrenForItem = section === "cases" ? [] : (submenus[section]?.filter((link) => allowed.has(link.permission)) ?? []);
                 const menuExpanded = openMenus[section] ?? (active === section);
                 return <div key={section} className="admin-nav-entry">
                   <div className="admin-nav-item-row">
