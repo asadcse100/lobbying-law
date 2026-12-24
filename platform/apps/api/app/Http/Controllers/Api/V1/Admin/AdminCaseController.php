@@ -409,7 +409,7 @@ class AdminCaseController extends Controller
 
         $normalizedEmail = filled($data['email'] ?? null) ? mb_strtolower(trim((string) $data['email'])) : null;
         if ($normalizedEmail !== null && $case->parties()
-            ->whereKeyNot($party->id)
+            ->where('id', '<>', $party->id)
             ->whereRaw('LOWER(email) = ?', [$normalizedEmail])
             ->exists()) {
             throw ValidationException::withMessages([
@@ -505,7 +505,7 @@ class AdminCaseController extends Controller
             $name = $party->name;
             $email = mb_strtolower($party->email);
             if ($case->parties()
-                ->whereKeyNot($party->id)
+                ->where('id', '<>', $party->id)
                 ->whereRaw('LOWER(email) = ?', [$email])
                 ->exists()) {
                 throw ValidationException::withMessages([
@@ -695,7 +695,7 @@ class AdminCaseController extends Controller
                     $message->to($result['email'])->subject('Renewed LLCA portal invitation — '.$case->reference);
                 },
             );
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             $result['invitation']->forceFill(['revoked_at' => now()])->save();
             report($exception);
 
