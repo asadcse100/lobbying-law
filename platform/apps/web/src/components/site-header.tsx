@@ -163,23 +163,6 @@ export default function SiteHeader({ locale }: { locale: Locale }) {
           <Link className="button button-small header-apply-button" href={"/" + locale + "/apply"}>{bn ? "মধ্যস্থতার জন্য আবেদন" : "Apply for Mediation"} ↗</Link>
           {authChecked && !isAuthenticated && <>
             <Link className="button button-outline button-small header-client-login" href={"/" + locale + "/client/login"}>{bn ? "ক্লায়েন্ট লগইন" : "Client Login"} ↗</Link>
-            <details
-              className="header-professional-dropdown"
-              onMouseLeave={(event) => { event.currentTarget.open = false; }}
-              onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-                  event.currentTarget.open = false;
-                }
-              }}
-            >
-              <summary className="button button-outline button-small header-professional-trigger" aria-label={bn ? "পেশাগত পোর্টাল লগইন" : "Professional portal sign in"}>
-                Professional Login <span aria-hidden="true">⌄</span>
-              </summary>
-              <div className="header-professional-menu">
-                <Link href={"/" + locale + "/mediator/login"}>{bn ? "মধ্যস্থতাকারী লগইন" : "Mediator Login"} <span aria-hidden="true">↗</span></Link>
-                <Link href={"/" + locale + "/partner/login"}>{bn ? "পার্টনার লগইন" : "Partner Login"} <span aria-hidden="true">↗</span></Link>
-              </div>
-            </details>
           </>}
           {authChecked && isAuthenticated && <>
             <Link className="button button-outline button-small header-language-button" href={languageHref} aria-label={bn ? "Switch language to English" : "বাংলায় পরিবর্তন করুন"}>{bn ? "English" : "বাংলা"} ⇄</Link>
