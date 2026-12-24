@@ -3561,3 +3561,206 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
   .admin-shell .gateway-settings-card{padding:16px 0!important}
   .admin-shell .admin-auth-card-area .request-form{padding:18px!important}
 }
+
+
+/* Unified admin form system based on Settings > General */
+.admin-shell .admin-management-form{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:start;
+  gap:16px!important;
+  padding:21px 22px!important;
+}
+.admin-shell .admin-management-form>label{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  align-items:stretch!important;
+  gap:7px!important;
+  min-width:0;
+  color:#354b63;
+  font-size:16px!important;
+  font-weight:600;
+  line-height:1.45;
+}
+.admin-shell .admin-management-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea),
+.admin-shell .request-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea),
+.admin-shell .admin-case-party-contact :is(input,select,textarea),
+.admin-shell .admin-case-inline-form :is(input,select,textarea),
+.admin-shell .portal-upload :is(input:not([type=checkbox]),select,textarea),
+.admin-shell .admin-ai-form :is(input:not([type=checkbox]),select,textarea),
+.admin-shell .admin-mediation-document-card :is(input:not([type=checkbox]),select,textarea),
+.admin-shell .gateway-settings-card :is(input:not([type=checkbox]),select,textarea){
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  padding:10px 12px;
+  border:1px solid #d6e0e9;
+  border-radius:7px;
+  background:#fff;
+  color:#26384d;
+  font:400 16px/1.45 var(--sans);
+  box-shadow:none;
+}
+.admin-shell .admin-management-form textarea,
+.admin-shell .request-form textarea,
+.admin-shell .portal-upload textarea,
+.admin-shell .admin-ai-form textarea,
+.admin-shell .admin-mediation-document-card textarea{
+  min-height:108px;
+  resize:vertical;
+}
+.admin-shell .admin-management-form .admin-form-wide,
+.admin-shell .admin-management-form> :is(.admin-management-actions,.admin-profile-preferences,.admin-cms-image-upload,.legal-cms-review-note),
+.admin-shell .request-form> :is(.form-grid,.admin-case-search,.form-success,.form-error,small,button),
+.admin-shell .admin-ai-form> :is(h2,p,.admin-ai-actions),
+.admin-shell .admin-mediation-document-card> :is(h4,p,.admin-mediation-document-fields,.admin-mediation-file-current,.admin-mediation-document-actions,.admin-mediation-document-help),
+.admin-shell .gateway-settings-card> :is(.gateway-settings-card-head,.gateway-settings-note,.gateway-endpoint,.gateway-credential-fields,.gateway-callbacks,.gateway-warning,.gateway-ready){
+  grid-column:1/-1;
+}
+.admin-shell .admin-management-form .admin-form-wide{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+}
+.admin-shell .admin-management-actions{
+  padding:0 22px 20px;
+}
+.admin-shell .request-form,
+.admin-shell .admin-case-party-contact,
+.admin-shell .admin-case-inline-form form,
+.admin-shell .portal-upload,
+.admin-shell .admin-ai-form,
+.admin-shell .admin-mediation-document-card,
+.admin-shell .gateway-settings-card{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;
+  gap:16px;
+}
+.admin-shell .request-form{padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.admin-shell .request-form>label,
+.admin-shell .admin-case-party-contact>label,
+.admin-shell .admin-case-inline-form form>label,
+.admin-shell .portal-upload>label,
+.admin-shell .admin-ai-form>label,
+.admin-shell .admin-mediation-document-card>label,
+.admin-shell .gateway-settings-card>label{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-items:stretch;
+  gap:7px;
+  min-width:0;
+  color:#354b63;
+  font-size:16px;
+  font-weight:600;
+}
+.admin-shell .request-form>.form-grid,
+.admin-shell .request-form>.admin-case-search,
+.admin-shell .request-form>button,
+.admin-shell .request-form>p,
+.admin-shell .request-form>small,
+.admin-shell .admin-case-party-contact>button,
+.admin-shell .admin-case-inline-form form>button,
+.admin-shell .portal-upload>.form-grid,
+.admin-shell .portal-upload>button,
+.admin-shell .admin-ai-form>h2,
+.admin-shell .admin-ai-form>p,
+.admin-shell .admin-ai-form>.admin-ai-actions,
+.admin-shell .admin-mediation-document-card>h4,
+.admin-shell .admin-mediation-document-card>p,
+.admin-shell .admin-mediation-document-card>.admin-mediation-document-fields,
+.admin-shell .admin-mediation-document-card>.admin-mediation-file-current,
+.admin-shell .admin-mediation-document-card>.admin-mediation-document-actions,
+.admin-shell .admin-mediation-document-card>.admin-mediation-document-help,
+.admin-shell .gateway-settings-card>.gateway-settings-card-head,
+.admin-shell .gateway-settings-card>.gateway-settings-note,
+.admin-shell .gateway-settings-card>.gateway-endpoint,
+.admin-shell .gateway-settings-card>.gateway-credential-fields,
+.admin-shell .gateway-settings-card>.gateway-callbacks,
+.admin-shell .gateway-settings-card>.gateway-warning,
+.admin-shell .gateway-settings-card>.gateway-ready{
+  grid-column:1/-1;
+}
+.admin-shell .admin-case-party-contact{grid-template-columns:repeat(2,minmax(0,1fr));}
+.admin-shell .admin-case-party-contact>button{justify-self:start}
+.admin-shell .admin-case-inline-form form{grid-template-columns:repeat(2,minmax(0,1fr))}
+.admin-shell .admin-case-inline-form form>button{justify-self:start}
+.admin-shell .admin-ai-form>h2{margin:0 0 2px;color:#20354d;font:700 18px/1.4 var(--sans)}
+.admin-shell .admin-ai-form .admin-ai-check{display:flex;align-items:center;gap:9px;font-size:16px}
+.admin-shell .admin-ai-form .admin-ai-check input{width:17px;height:17px;min-height:17px}
+.admin-shell .admin-mediation-documents-grid{padding:20px 22px}
+.admin-shell .admin-mediation-document-card{padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.admin-shell .admin-mediation-document-card h4,
+.admin-shell .admin-mediation-document-card>p{grid-column:1/-1}
+.admin-shell .gateway-settings-card{padding:20px 0!important;background:transparent!important;border:0!important;border-bottom:1px solid #e3e9f0!important;border-radius:0!important;box-shadow:none!important}
+.admin-shell .admin-cms-image-upload{padding:0!important;background:transparent!important;border:0!important;border-radius:0!important}
+.admin-shell.admin-theme-dark .admin-management-form>label,
+.admin-shell.admin-theme-dark .request-form>label,
+.admin-shell.admin-theme-dark .admin-case-party-contact>label,
+.admin-shell.admin-theme-dark .admin-case-inline-form form>label,
+.admin-shell.admin-theme-dark .portal-upload>label,
+.admin-shell.admin-theme-dark .admin-ai-form>label,
+.admin-shell.admin-theme-dark .admin-mediation-document-card>label,
+.admin-shell.admin-theme-dark .gateway-settings-card>label{color:#c8d5e4}
+.admin-shell.admin-theme-dark .admin-ai-form>h2{color:#e2ebf6}
+.admin-shell.admin-theme-dark .gateway-settings-card{border-bottom-color:#34475f!important}
+.admin-shell.admin-theme-dark .admin-mediation-file-current{background:#1a3429;border-color:#315b46;color:#b9e3c8}
+.admin-shell .intake-full-application{
+  padding:18px;
+  background:#f7f5ef;
+  border:1px solid #d9d8d0;
+  border-radius:10px;
+  color:#26384d;
+}
+.admin-shell .intake-full-application-head{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:14px;
+  color:#26384d;
+}
+.admin-shell .intake-application-answers{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:12px;
+}
+.admin-shell .intake-application-answer{
+  display:grid;
+  align-content:start;
+  gap:4px;
+  min-width:0;
+  padding:10px 12px;
+  background:#fff;
+  border:1px solid #e0ddd4;
+  border-radius:7px;
+  color:#26384d;
+}
+.admin-shell .intake-application-answer strong{font-size:14px;color:#26384d}
+.admin-shell .intake-application-answer span{font-size:16px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;color:#46586c}
+.admin-shell.admin-theme-dark .intake-full-application{
+  background:#17263a;
+  border-color:#354a63;
+  color:#e2ebf6;
+}
+.admin-shell.admin-theme-dark .intake-full-application-head{color:#e2ebf6}
+.admin-shell.admin-theme-dark .intake-full-application-head span{color:#aebed1}
+.admin-shell.admin-theme-dark .intake-application-answer{
+  background:#0d1929;
+  border-color:#35475e;
+  color:#e2ebf6;
+}
+.admin-shell.admin-theme-dark .intake-application-answer strong{color:#e4edf7}
+.admin-shell.admin-theme-dark .intake-application-answer span{color:#bdcadd}
+@media(max-width:760px){
+  .admin-shell .admin-management-form,
+  .admin-shell .request-form,
+  .admin-shell .admin-case-party-contact,
+  .admin-shell .admin-case-inline-form form,
+  .admin-shell .portal-upload,
+  .admin-shell .admin-ai-form,
+  .admin-shell .admin-mediation-document-card,
+  .admin-shell .gateway-settings-card{grid-template-columns:1fr}
+  .admin-shell .admin-management-form{padding:18px!important}
+  .admin-shell .admin-mediation-documents-grid{padding:16px}
+  .admin-shell .intake-application-answers{grid-template-columns:1fr}
+}
