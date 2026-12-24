@@ -141,25 +141,41 @@ Route::prefix('v1')->group(function (): void {
                 Route::patch('/fee-quotes/{id}/status', [AdminIntakeController::class, 'updateFeeQuoteStatus'])->middleware('permission:intake.manage');
             });
 
-            Route::middleware('permission:cases.manage')->group(function (): void {
+            Route::middleware('permission:cases.view')->group(function (): void {
                 Route::get('/organizations', [AdminCaseController::class, 'organizations']);
-                Route::post('/organizations', [AdminCaseController::class, 'createOrganization']);
                 Route::get('/cases/eligible-intake-requests', [AdminCaseController::class, 'eligibleIntakeRequests']);
                 Route::get('/cases', [AdminCaseController::class, 'index']);
-                Route::post('/cases', [AdminCaseController::class, 'store']);
                 Route::get('/cases/{case}', [AdminCaseController::class, 'show']);
-                Route::patch('/cases/{case}/parties/{party}/contact', [AdminCaseController::class, 'updatePartyContact']);
                 Route::get('/cases/{case}/audit', [AdminCaseController::class, 'auditTrail']);
-                Route::post('/cases/{case}/documents', [AdminCaseController::class, 'uploadDocument']);
-                Route::get('/cases/{case}/documents/{document}/download', [AdminCaseController::class, 'downloadDocument']);
+            });
+
+            Route::post('/cases', [AdminCaseController::class, 'store'])->middleware('permission:cases.file');
+
+            Route::middleware('permission:cases.manage')->group(function (): void {
+                Route::post('/organizations', [AdminCaseController::class, 'createOrganization']);
+                Route::patch('/cases/{case}/parties/{party}/contact', [AdminCaseController::class, 'updatePartyContact']);
                 Route::post('/cases/{case}/invitations', [AdminCaseController::class, 'invite']);
+                Route::post('/cases/{case}/members/{member}/resend-invitation', [AdminCaseController::class, 'resendInvitation']);
                 Route::delete('/cases/{case}/members/{member}', [AdminCaseController::class, 'revokeMember']);
                 Route::post('/cases/{case}/institution-consent', [AdminCaseController::class, 'recordInstitutionConsent']);
                 Route::post('/cases/{case}/register', [AdminCaseController::class, 'registerCase']);
                 Route::post('/cases/{case}/commence', [AdminCaseController::class, 'commenceMediation']);
                 Route::post('/cases/{case}/outcome', [AdminCaseController::class, 'closeCase']);
-                Route::post('/cases/{case}/mediator-appointments', [AdminCaseController::class, 'appointMediator']);
+            });
+
+            Route::post('/cases/{case}/mediator-invitations', [AdminCaseController::class, 'inviteMediator'])
+                ->middleware('permission:mediators.manage');
+            Route::post('/cases/{case}/mediator-appointments', [AdminCaseController::class, 'appointMediator'])
+                ->middleware('permission:mediators.manage');
+
+            Route::middleware('permission:cases.documents.manage')->group(function (): void {
+                Route::post('/cases/{case}/documents', [AdminCaseController::class, 'uploadDocument']);
+                Route::get('/cases/{case}/documents/{document}/download', [AdminCaseController::class, 'downloadDocument']);
+            });
+
+            Route::middleware('permission:calendar.manage')->group(function (): void {
                 Route::post('/cases/{case}/hearings', [AdminCaseController::class, 'createHearing']);
+                Route::patch('/cases/{case}/hearings/{hearing}', [AdminCaseController::class, 'rescheduleHearing']);
                 Route::patch('/cases/{case}/hearings/{hearing}/status', [AdminCaseController::class, 'updateHearingStatus']);
             });
         });
