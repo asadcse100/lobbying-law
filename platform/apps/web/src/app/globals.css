@@ -3773,13 +3773,13 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
   row-gap:20px;
 }
 .admin-shell .admin-settings-general-form>label{
-  grid-template-columns:minmax(118px,132px) minmax(0,360px)!important;
+  grid-template-columns:minmax(118px,132px) minmax(0,430px)!important;
   column-gap:14px;
   align-items:center;
 }
 .admin-shell .admin-settings-general-form>label>:is(input,select,textarea){
   width:100%;
-  max-width:360px;
+  max-width:430px;
 }
 @media(max-width:1180px){
   .admin-shell .admin-settings-general-form{
