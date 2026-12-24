@@ -4384,3 +4384,151 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
   box-shadow:none!important;
   filter:none!important;
 }
+
+
+/* Shared Admin form branding: keep the main section cards, flatten inner form surfaces. */
+.admin-shell .admin-management-page:not(.admin-settings-page):not(.admin-cases) .admin-management-form{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:start;
+  column-gap:24px!important;
+  row-gap:20px!important;
+  padding:23px!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+.admin-shell .admin-management-page:not(.admin-settings-page):not(.admin-cases) .admin-management-form>label{
+  display:grid!important;
+  grid-template-columns:minmax(118px,132px) minmax(0,430px)!important;
+  align-items:center!important;
+  column-gap:14px!important;
+  row-gap:0!important;
+  min-width:0;
+  color:#354b63!important;
+  font-size:max(13px,var(--site-font-min,12px))!important;
+  font-weight:600!important;
+  line-height:1.45;
+}
+.admin-shell .admin-management-page:not(.admin-settings-page):not(.admin-cases) .admin-management-form>label>:is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){
+  width:100%;
+  max-width:430px;
+  min-width:0;
+}
+.admin-shell .admin-management-page:not(.admin-settings-page):not(.admin-cases) .admin-management-form>label>small{
+  grid-column:2;
+}
+.admin-shell .admin-management-page:not(.admin-settings-page):not(.admin-cases) .admin-management-form>label.admin-form-wide{
+  grid-column:1/-1;
+  grid-template-columns:minmax(118px,132px) minmax(0,1fr)!important;
+}
+.admin-shell .admin-management-page:not(.admin-settings-page):not(.admin-cases) .admin-management-form>label.admin-form-wide>:is(input,select,textarea,.rich-text-editor){
+  width:100%;
+  max-width:none;
+}
+.admin-shell .admin-management-page:not(.admin-settings-page):not(.admin-cases) .admin-management-form>.admin-management-actions,
+.admin-shell .admin-management-page:not(.admin-settings-page):not(.admin-cases) .admin-management-form>.admin-form-wide{
+  grid-column:1/-1;
+}
+.admin-shell .admin-management-page:not(.admin-settings-page):not(.admin-cases) .admin-management-form>.admin-management-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  padding:0!important;
+}
+
+/* Common royal-blue field surface for the remaining Admin workspaces. */
+.admin-shell:not(.admin-theme-dark) :is(
+  .admin-management-page:not(.admin-settings-page):not(.admin-cases),
+  .admin-intake,
+  .admin-ai-page
+) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),select,textarea){
+  background-color:#f0f5ff!important;
+  border-color:#c7d6f0!important;
+  color:#263b5a!important;
+  box-shadow:none!important;
+  filter:none!important;
+  transition:border-color .18s,background-color .18s;
+}
+.admin-shell:not(.admin-theme-dark) :is(
+  .admin-management-page:not(.admin-settings-page):not(.admin-cases),
+  .admin-intake,
+  .admin-ai-page
+) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),textarea)::placeholder{
+  color:#7588a8!important;
+  opacity:1;
+}
+.admin-shell:not(.admin-theme-dark) :is(
+  .admin-management-page:not(.admin-settings-page):not(.admin-cases),
+  .admin-intake,
+  .admin-ai-page
+) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),select,textarea):focus{
+  background-color:#f7f9ff!important;
+  border-color:#5278c7!important;
+  box-shadow:0 0 0 3px rgba(65,105,225,.13)!important;
+  outline:0;
+}
+.admin-shell.admin-theme-dark :is(
+  .admin-management-page:not(.admin-settings-page):not(.admin-cases),
+  .admin-intake,
+  .admin-ai-page
+) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),select,textarea){
+  background-color:#0d1929!important;
+  border-color:#35475e!important;
+  color:#e2ebf6!important;
+  box-shadow:none!important;
+  filter:none!important;
+  background-image:none;
+}
+.admin-shell.admin-theme-dark :is(
+  .admin-management-page:not(.admin-settings-page):not(.admin-cases),
+  .admin-intake,
+  .admin-ai-page
+) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),textarea)::placeholder{
+  color:#8395ab!important;
+  opacity:1;
+}
+.admin-shell.admin-theme-dark :is(
+  .admin-management-page:not(.admin-settings-page):not(.admin-cases),
+  .admin-intake,
+  .admin-ai-page
+) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),select,textarea):focus{
+  border-color:#7398d0!important;
+  box-shadow:0 0 0 3px rgba(115,152,208,.18)!important;
+  outline:0;
+}
+
+/* CMS: preserve the outer content cards; remove decorative inner uploader/editor shadows. */
+.admin-shell .admin-cms-page .admin-cms-image-upload{
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+.admin-shell .admin-cms-page .rich-text-editor{
+  box-shadow:none!important;
+}
+@media(max-width:1180px){
+  .admin-shell .admin-management-page:not(.admin-settings-page):not(.admin-cases) .admin-management-form{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+}
+@media(max-width:760px){
+  .admin-shell .admin-management-page:not(.admin-settings-page):not(.admin-cases) .admin-management-form{
+    padding:18px!important;
+  }
+  .admin-shell .admin-management-page:not(.admin-settings-page):not(.admin-cases) .admin-management-form>label,
+  .admin-shell .admin-management-page:not(.admin-settings-page):not(.admin-cases) .admin-management-form>label.admin-form-wide{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:7px!important;
+  }
+  .admin-shell .admin-management-page:not(.admin-settings-page):not(.admin-cases) .admin-management-form>label>small{
+    grid-column:1;
+  }
+  .admin-shell .admin-management-page:not(.admin-settings-page):not(.admin-cases) .admin-management-form>label>:is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){
+    max-width:100%;
+  }
+}
