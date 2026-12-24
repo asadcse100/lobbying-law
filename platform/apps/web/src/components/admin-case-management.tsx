@@ -105,6 +105,10 @@ function getCaseSegmentServerSnapshot() {
 export default function AdminCaseManagement({ locale }: { locale: Locale }) {
   const bn = locale === "bn";
   const activeSegment = useSyncExternalStore(subscribeToCaseSegment, getCaseSegmentSnapshot, getCaseSegmentServerSnapshot);
+  useEffect(() => {
+    const target = document.getElementById(activeSegment);
+    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [activeSegment]);
   const [cases, setCases] = useState<CaseRow[]>([]);
   const [intake, setIntake] = useState<IntakeRequest[]>([]);
   const [organizations, setOrganizations] = useState<Organization[]>([]);
@@ -333,6 +337,7 @@ export default function AdminCaseManagement({ locale }: { locale: Locale }) {
       setDetail(null);
       setDetailLoading(true);
       setActiveId(result.data.id);
+      window.location.hash = "case-register";
       setNotice(bn ? "খসড়া কেস তৈরি হয়েছে। এখনো নিবন্ধিত বা mediation শুরু হয়নি।" : "Draft case created. It is not registered and mediation has not commenced.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Unable to create the case.");
