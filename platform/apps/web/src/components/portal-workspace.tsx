@@ -2,7 +2,6 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import type { Locale } from "@/lib/locale";
 import { apiRequest, apiUrl } from "@/lib/api-client";
 
@@ -52,7 +51,6 @@ type PortalDetail = CaseSummary & {
 
 export default function PortalWorkspace({ locale }: { locale: Locale }) {
   const bn = locale === "bn";
-  const router = useRouter();
   const [cases, setCases] = useState<CaseSummary[]>([]);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [detail, setDetail] = useState<PortalDetail | null>(null);
@@ -228,14 +226,6 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
     }
   }
 
-  async function signOut() {
-    try {
-      await apiRequest("/api/v1/auth/logout", { method: "POST", csrf: true });
-    } finally {
-      router.push("/" + locale + (accountRole === "mediator" ? "/mediator/login" : "/client/login"));
-    }
-  }
-
   const statusLabel = (value: string) => {
     const words = value.replaceAll("_", " ");
     if (!bn) return words;
@@ -324,7 +314,6 @@ export default function PortalWorkspace({ locale }: { locale: Locale }) {
       </div>
       <div className="portal-workspace-actions">
         {["client", "bank_representative", "finance_company_representative", "borrower", "authorised_representative"].includes(accountRole) && <Link className="button button-outline portal-documents-entry" href={"/" + locale + "/portal/documents"}>{bn ? "আমার ডকুমেন্ট ভল্ট" : "Open my document vault"} ↗</Link>}
-        <button type="button" className="button button-outline" onClick={signOut}>{bn ? "সাইন আউট" : "Sign out"}</button>
       </div>
     </div>
 
