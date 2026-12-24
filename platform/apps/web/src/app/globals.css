@@ -3460,3 +3460,25 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
 .admin-shell.admin-theme-dark .admin-case-empty-state>span{background:#263a53;color:#d6b17c}
 .admin-shell.admin-theme-dark .admin-case-empty-state>strong{color:#e4edf7}
 .admin-shell.admin-theme-dark .admin-case-empty-state>p{color:#a8b9cc}
+
+
+/* Ensure dense case metadata, consent badges and audit data also meet the 16px reading size */
+.admin-cases .admin-case-total,
+.admin-cases .admin-case-reference-row>strong,
+.admin-cases .admin-case-choice-top strong,
+.admin-cases .consent-state,
+.admin-cases .admin-case-appointment strong,
+.admin-cases .admin-case-conflict strong,
+.admin-cases .admin-case-conflict p,
+.admin-cases .admin-case-conflict small,
+.admin-cases .admin-case-outcome strong,
+.admin-cases .admin-case-outcome p,
+.admin-cases .admin-case-outcome small,
+.admin-cases .admin-case-audit article strong,
+.admin-cases .admin-case-audit article span,
+.admin-cases .admin-case-party-card>div>strong,
+.admin-cases .admin-case-party-card>div>span,
+.admin-cases .admin-case-member-list>div>span:last-child{font-size:16px!important;line-height:1.6}
+.admin-cases .admin-case-total{min-width:42px;height:42px}
+.admin-cases .admin-case-metrics article>strong{font-size:28px!important;line-height:1.15}
+.admin-cases .admin-case-metrics article>strong small{font-size:16px!important}
