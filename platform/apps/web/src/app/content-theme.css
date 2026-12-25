@@ -233,3 +233,22 @@
 .site-shell .mission-values-page .legal-document .published-content-card {
   display: contents;
 }
+
+/* Insights journal cards: translucent cool-toned glass treatment. */
+.site-shell .insights-blog-section .insight-blog-card {
+  border: 1px solid rgba(255, 255, 255, .68);
+  background: rgba(225, 235, 237, .42);
+  box-shadow: 0 12px 32px rgba(25, 47, 57, .075);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+}
+
+.site-shell .insights-blog-section .insight-blog-card:hover {
+  border-color: rgba(255, 255, 255, .88);
+  background: rgba(232, 241, 242, .54);
+  box-shadow: 0 17px 38px rgba(25, 47, 57, .11);
+}
+
+.site-shell .insights-blog-section .insight-blog-footer {
+  border-top-color: rgba(255, 255, 255, .48);
+}
