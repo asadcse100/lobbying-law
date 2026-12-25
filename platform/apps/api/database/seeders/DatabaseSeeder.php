@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             OrganogramSampleSeeder::class,
             AdrPanelMemberSampleSeeder::class,
+            ResearchPublicationsSeeder::class,
         ]);
     }
 }
