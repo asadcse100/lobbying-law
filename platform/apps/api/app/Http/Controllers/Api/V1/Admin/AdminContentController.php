@@ -189,10 +189,10 @@ class AdminContentController extends Controller
         $path = $file->store($directory, 'public');
 
         if (! $path || ! Storage::disk('public')->exists($path)) {
-            throw new \\RuntimeException('The uploaded media could not be stored. Check the public storage disk permissions.');
+            throw new \RuntimeException('The uploaded media could not be stored. Check the public storage disk permissions.');
         }
 
-        $originalFilename = basename(str_replace('\\\\', '/', $file->getClientOriginalName()));
+        $originalFilename = basename(str_replace('\\', '/', $file->getClientOriginalName()));
         $sizeBytes = (int) $file->getSize();
 
         AdminAuditLog::query()->create([
