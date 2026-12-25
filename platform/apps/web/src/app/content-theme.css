@@ -1093,36 +1093,3 @@
   text-shadow: 0 1px 1px rgba(22, 42, 54, .12);
 }
 
-
-/* Use the exact More Insights article-card surface for the empty-state message. */
-.site-shell .insight-article-detail-page .insight-related-empty-grid {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.site-shell .insight-article-detail-page .insight-related-empty-card {
-  display: flex;
-  min-height: 150px;
-  align-items: center;
-}
-
-.site-shell .insight-article-detail-page .insight-related-empty-card .insight-related-card-copy {
-  display: flex;
-  width: 100%;
-  min-height: 150px;
-  align-items: center;
-  justify-content: center;
-}
-
-.site-shell .insight-article-detail-page .insight-related-empty {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  color: #293b47;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.8;
-  text-align: center;
-}
