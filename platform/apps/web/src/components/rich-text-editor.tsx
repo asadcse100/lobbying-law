@@ -11,7 +11,7 @@ type Props = {
   locale?: "en" | "bn";
 };
 
-type EditorDialog = "link" | "video" | null;
+type EditorDialog = "link" | "video" | "image" | null;
 
 function escapeHtml(value: string): string {
   const entities: Record<string, string> = {
