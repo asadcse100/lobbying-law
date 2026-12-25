@@ -1037,6 +1037,23 @@
 }
 
 
+/* CMS rich-text editor field label is separate from the interactive toolbar. */
+.admin-shell .admin-cms-rich-text-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.admin-shell .admin-cms-rich-text-label {
+  display: block;
+  margin: 0;
+  color: var(--admin-text, #354b63);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
 /* Professional CMS rich-text editor workspace. */
 .admin-shell .rich-text-editor {
   border: 1px solid var(--admin-border, #d8e1e9);
