@@ -132,16 +132,6 @@ export default function PublishedInsightArticle({ locale, slug }: { locale: Loca
           <div className="insight-article-main-column">
             <div className="insight-article-body rich-content-rendered" dangerouslySetInnerHTML={{ __html: article.body ?? "" }} />
 
-            <section className="insight-article-journal-cta insight-related-card" aria-label={bn ? "আরও প্রকাশনা" : "Explore the Insights journal"}>
-              <div className="insight-article-journal-cta-copy">
-                <span className="insight-sidebar-eyebrow">{bn ? "THE JOURNAL" : "THE JOURNAL"}</span>
-                <p>{bn ? "আরও বিশ্লেষণ ও প্রকাশিত লেখা পড়তে Insights জার্নাল ঘুরে দেখুন।" : "Explore the Insights journal for more published perspectives."}</p>
-              </div>
-              <Link href={"/" + locale + "/insights"}>
-                {bn ? "সব Insights দেখুন" : "Explore all insights"} <span aria-hidden="true">→</span>
-              </Link>
-            </section>
-
             <footer className="insight-article-bottom">
               <span>{bn ? "আরও বিশ্লেষণ" : "More perspectives"}</span>
               <Link href={"/" + locale + "/insights"}>{bn ? "সব প্রবন্ধ দেখুন" : "Explore all articles"} →</Link>
@@ -192,6 +182,16 @@ export default function PublishedInsightArticle({ locale, slug }: { locale: Loca
               </Link>
             </section>
           </aside>
+
+          <section className="insight-article-journal-cta insight-related-card" aria-label={bn ? "আরও প্রকাশনা" : "Explore the Insights journal"}>
+            <div className="insight-article-journal-cta-copy">
+              <span className="insight-sidebar-eyebrow">{bn ? "THE JOURNAL" : "THE JOURNAL"}</span>
+              <p>{bn ? "আরও বিশ্লেষণ ও প্রকাশিত লেখা পড়তে Insights জার্নাল ঘুরে দেখুন।" : "Explore the Insights journal for more published perspectives."}</p>
+            </div>
+            <Link href={"/" + locale + "/insights"}>
+              {bn ? "সব Insights দেখুন" : "Explore all insights"} <span aria-hidden="true">→</span>
+            </Link>
+          </section>
         </div>
       </article>
 
