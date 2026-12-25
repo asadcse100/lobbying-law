@@ -60,54 +60,42 @@ export default function PublishedInsightArticle({ locale, slug }: { locale: Loca
 
   return (
     <div className="inner-page legal-notice-page insight-article-page">
-      <section className="hero-section insight-article-hero">
-        <div className="hero-copy insight-article-hero-copy">
-          <div className="insight-article-back">
-            <Link href={"/" + locale + "/insights"}>← {bn ? "সব প্রকাশনা" : "Back to insights"}</Link>
-          </div>
-          <span className="eyebrow insight-article-eyebrow">{bn ? "প্রকাশনা / বিশ্লেষণ" : "THE JOURNAL / INSIGHTS"}</span>
-          <div className="insight-blog-meta insight-article-meta">
-            <span>{category}</span>
-            {date && (
-              <time dateTime={article.published_at ?? undefined}>
-                {date.toLocaleDateString(bn ? "bn-BD" : "en-GB", { day: "numeric", month: "long", year: "numeric" })}
-              </time>
-            )}
-          </div>
-          <h1>{article.title}</h1>
-          {article.excerpt && <p className="hero-intro insight-article-excerpt">{article.excerpt}</p>}
-          <div className="insight-article-byline">
-            <span>{author}</span>
-            <span>{readTime} {bn ? "মিনিট" : "min read"}</span>
-          </div>
-        </div>
+      <div className="insight-article-back">
+        <Link href={"/" + locale + "/insights"}>← {bn ? "সব প্রকাশনা" : "Back to insights"}</Link>
+      </div>
 
-        <div className="home-hero-visual insight-article-hero-visual">
-          {image ? (
+      <header className="inner-hero insight-article-header">
+        <span className="section-index">{bn ? "প্রকাশনা / বিশ্লেষণ" : "THE JOURNAL / INSIGHTS"}</span>
+        <h1>{article.title}</h1>
+        {article.excerpt && <p className="insight-article-excerpt">{article.excerpt}</p>}
+        <div className="insight-blog-meta insight-article-meta">
+          <span>{category}</span>
+          {date && (
+            <time dateTime={article.published_at ?? undefined}>
+              {date.toLocaleDateString(bn ? "bn-BD" : "en-GB", { day: "numeric", month: "long", year: "numeric" })}
+            </time>
+          )}
+        </div>
+        <div className="insight-article-byline">
+          <span>{author}</span>
+          <span>{readTime} {bn ? "মিনিট" : "min read"}</span>
+        </div>
+      </header>
+
+      <section className="section-block legal-document rich-content-rendered insight-article-document">
+        {image && (
+          <div className="insight-article-cover">
             <Image
               src={image}
               alt={String(meta.cover_image_alt ?? article.title)}
               width={1440}
-              height={1100}
-              sizes="(max-width: 850px) 100vw, 50vw"
+              height={880}
+              sizes="(max-width: 1000px) 100vw, 1200px"
               priority
               unoptimized
             />
-          ) : (
-            <div className="insight-article-hero-placeholder" aria-hidden="true">
-              <span>LL</span>
-              <small>{category}</small>
-            </div>
-          )}
-          <div className="home-hero-seal">LL<small>INSIGHTS</small></div>
-          <div className="home-hero-caption">
-            <span>THE JOURNAL</span>
-            <strong>{category.toUpperCase()}</strong>
           </div>
-        </div>
-      </section>
-
-      <section className="section-block legal-document rich-content-rendered insight-article-document">
+        )}
         <div className="insight-article-body" dangerouslySetInnerHTML={{ __html: article.body ?? "" }} />
         <footer className="insight-article-bottom">
           <span>{bn ? "আরও বিশ্লেষণ" : "More perspectives"}</span>
