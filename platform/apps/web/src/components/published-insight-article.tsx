@@ -183,7 +183,7 @@ export default function PublishedInsightArticle({ locale, slug }: { locale: Loca
             </section>
           </aside>
 
-          <section className="insight-article-journal-cta insight-related-card" aria-label={bn ? "আরও প্রকাশনা" : "Explore the Insights journal"}>
+          <section className="insight-article-journal-cta" aria-label={bn ? "আরও প্রকাশনা" : "Explore the Insights journal"}>
             <div className="insight-article-journal-cta-copy">
               <span className="insight-sidebar-eyebrow">{bn ? "THE JOURNAL" : "THE JOURNAL"}</span>
               <p>{bn ? "আরও বিশ্লেষণ ও প্রকাশিত লেখা পড়তে Insights জার্নাল ঘুরে দেখুন।" : "Explore the Insights journal for more published perspectives."}</p>
