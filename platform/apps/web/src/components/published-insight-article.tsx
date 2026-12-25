@@ -16,23 +16,50 @@ type Article = {
   metadata: Record<string, unknown> | null;
 };
 
+function articleImage(article: Article) {
+  const value = article.metadata?.cover_image;
+  return typeof value === "string" ? value : "";
+}
+
+function articleCategory(article: Article, bn: boolean) {
+  return String(article.metadata?.category ?? (bn ? "বিশ্লেষণ" : "Insights"));
+}
+
 export default function PublishedInsightArticle({ locale, slug }: { locale: Locale; slug: string }) {
   const bn = locale === "bn";
   const [article, setArticle] = useState<Article | null>(null);
+  const [otherArticles, setOtherArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
+
     apiRequest<{ data: Article[] }>(
       "/api/v1/public/content?type=insight&locale=" + locale + "&slug=" + encodeURIComponent(slug)
     )
-      .then((result) => { if (active) setArticle(result.data[0] ?? null); })
+      .then((result) => {
+        if (active) setArticle(result.data[0] ?? null);
+      })
       .catch((caught) => {
         if (active) setError(caught instanceof Error ? caught.message : "Article could not be loaded.");
       })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    // Load the published journal separately so a recommendation failure never blocks the article.
+    apiRequest<{ data: Article[] }>("/api/v1/public/content?type=insight&locale=" + locale)
+      .then((result) => {
+        if (active) setOtherArticles(result.data.filter((item) => item.slug !== slug));
+      })
+      .catch(() => {
+        if (active) setOtherArticles([]);
+      });
+
+    return () => {
+      active = false;
+    };
   }, [locale, slug]);
 
   if (loading) {
@@ -52,11 +79,13 @@ export default function PublishedInsightArticle({ locale, slug }: { locale: Loca
   }
 
   const meta = article.metadata ?? {};
-  const image = typeof meta.cover_image === "string" ? meta.cover_image : "";
-  const category = String(meta.category ?? (bn ? "বিশ্লেষণ" : "Insights"));
+  const image = articleImage(article);
+  const category = articleCategory(article, bn);
   const author = String(meta.author ?? "Lobbying and The Law");
   const readTime = Number(meta.read_time ?? 5);
   const date = article.published_at ? new Date(article.published_at) : null;
+  const sidebarArticles = otherArticles.slice(0, 2);
+  const bottomArticles = otherArticles.slice(2, 5);
 
   return (
     <div className="inner-page insight-article-detail-page">
@@ -99,15 +128,107 @@ export default function PublishedInsightArticle({ locale, slug }: { locale: Loca
           </figure>
         )}
 
-        <div className="insight-article-body rich-content-rendered" dangerouslySetInnerHTML={{ __html: article.body ?? "" }} />
+        <div className="insight-article-content-layout">
+          <div className="insight-article-main-column">
+            <div className="insight-article-body rich-content-rendered" dangerouslySetInnerHTML={{ __html: article.body ?? "" }} />
 
-        <footer className="insight-article-bottom">
-          <span>{bn ? "আরও বিশ্লেষণ" : "More perspectives"}</span>
-          <Link href={"/" + locale + "/insights"}>{bn ? "সব প্রবন্ধ দেখুন" : "Explore all articles"} →</Link>
-        </footer>
+            <footer className="insight-article-bottom">
+              <span>{bn ? "আরও বিশ্লেষণ" : "More perspectives"}</span>
+              <Link href={"/" + locale + "/insights"}>{bn ? "সব প্রবন্ধ দেখুন" : "Explore all articles"} →</Link>
+            </footer>
+          </div>
+
+          <aside className="insight-article-sidebar">
+            <section className="insight-article-ad-slot" aria-label={bn ? "বিজ্ঞাপনের স্থান" : "Advertisement"}>
+              <span className="insight-sidebar-eyebrow">{bn ? "বিজ্ঞাপন" : "ADVERTISEMENT"}</span>
+              <div className="insight-ad-mark" aria-hidden="true">AD</div>
+              <h2>{bn ? "বিজ্ঞাপনের স্থান" : "Advertisement space"}</h2>
+              <p>{bn ? "প্রাসঙ্গিক ব্র্যান্ড ও প্রতিষ্ঠানের জন্য সংরক্ষিত বিজ্ঞাপন স্থান।" : "A reserved placement for relevant brands and organisations."}</p>
+            </section>
+
+            <section className="insight-article-sidebar-list" aria-labelledby="insight-sidebar-list-title">
+              <div className="insight-sidebar-section-heading">
+                <span className="insight-sidebar-eyebrow">{bn ? "আরও পড়ুন" : "KEEP READING"}</span>
+                <h2 id="insight-sidebar-list-title">{bn ? "সাম্প্রতিক বিশ্লেষণ" : "Recent insights"}</h2>
+              </div>
+              {sidebarArticles.length > 0 ? (
+                <div className="insight-sidebar-posts">
+                  {sidebarArticles.map((item) => {
+                    const itemDate = item.published_at ? new Date(item.published_at) : null;
+                    const itemImage = articleImage(item);
+                    return (
+                      <Link className="insight-sidebar-post" href={"/" + locale + "/insights/" + item.slug} key={item.id}>
+                        {itemImage ? (
+                          <span className="insight-sidebar-post-image">
+                            <Image src={itemImage} alt="" width={120} height={90} unoptimized />
+                          </span>
+                        ) : (
+                          <span className="insight-sidebar-post-image insight-sidebar-post-placeholder">LL</span>
+                        )}
+                        <span className="insight-sidebar-post-copy">
+                          <span className="insight-sidebar-post-category">{articleCategory(item, bn)}</span>
+                          <strong>{item.title}</strong>
+                          {itemDate && <time dateTime={item.published_at ?? undefined}>{itemDate.toLocaleDateString(bn ? "bn-BD" : "en-GB", { day: "numeric", month: "short", year: "numeric" })}</time>}
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="insight-sidebar-empty">{bn ? "নতুন বিশ্লেষণ শিগগির প্রকাশিত হবে।" : "More articles will appear here as they are published."}</p>
+              )}
+              <Link className="insight-sidebar-all-link" href={"/" + locale + "/insights"}>
+                {bn ? "সব বিশ্লেষণ দেখুন" : "View all insights"} <span aria-hidden="true">→</span>
+              </Link>
+            </section>
+          </aside>
+        </div>
       </article>
 
+      <section className="insight-article-related" aria-labelledby="insight-related-title">
+        <div className="insight-related-heading">
+          <div>
+            <span className="section-index">{bn ? "প্রকাশনা" : "THE JOURNAL"}</span>
+            <h2 id="insight-related-title">{bn ? "আরও বিশ্লেষণ" : "More insights"}</h2>
+          </div>
+          <Link href={"/" + locale + "/insights"}>{bn ? "সব দেখুন" : "View all"} <span aria-hidden="true">→</span></Link>
+        </div>
 
+        {bottomArticles.length > 0 ? (
+          <div className="insight-related-grid">
+            {bottomArticles.map((item) => {
+              const itemImage = articleImage(item);
+              const itemDate = item.published_at ? new Date(item.published_at) : null;
+              return (
+                <article className="insight-related-card" key={item.id}>
+                  <Link className="insight-related-image" href={"/" + locale + "/insights/" + item.slug}>
+                    {itemImage ? (
+                      <Image src={itemImage} alt={String(item.metadata?.cover_image_alt ?? item.title)} width={720} height={450} sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 33vw" unoptimized />
+                    ) : (
+                      <span className="insight-related-image-placeholder">LL</span>
+                    )}
+                  </Link>
+                  <div className="insight-related-card-copy">
+                    <div className="insight-related-meta">
+                      <span>{articleCategory(item, bn)}</span>
+                      {itemDate && <time dateTime={item.published_at ?? undefined}>{itemDate.toLocaleDateString(bn ? "bn-BD" : "en-GB", { day: "numeric", month: "short", year: "numeric" })}</time>}
+                    </div>
+                    <h3><Link href={"/" + locale + "/insights/" + item.slug}>{item.title}</Link></h3>
+                    {item.excerpt && <p>{item.excerpt}</p>}
+                    <Link className="insight-related-read" href={"/" + locale + "/insights/" + item.slug}>
+                      {bn ? "সম্পূর্ণ পড়ুন" : "Read article"} <span aria-hidden="true">→</span>
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="insight-related-empty">
+            {bn ? "আরও প্রকাশনা দেখতে Insights পেজে যান।" : "Explore the Insights journal for more published perspectives."}
+          </p>
+        )}
+      </section>
     </div>
   );
 }
