@@ -1093,3 +1093,81 @@
   text-shadow: 0 1px 1px rgba(22, 42, 54, .12);
 }
 
+
+
+/* Journal invitation card directly beneath the main Insights article body. */
+.site-shell .insight-article-detail-page .insight-article-journal-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 34px 0 0;
+  padding: 24px 26px;
+  border-color: rgba(255, 255, 255, .88);
+  border-radius: 8px;
+  background: rgba(235, 242, 241, .74);
+  box-shadow: 0 12px 30px rgba(25, 47, 57, .075);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+.site-shell .insight-article-detail-page .insight-article-journal-cta-copy {
+  display: grid;
+  min-width: 0;
+  gap: 9px;
+}
+
+.site-shell .insight-article-detail-page .insight-article-journal-cta-copy .insight-sidebar-eyebrow {
+  color: #765523;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.site-shell .insight-article-detail-page .insight-article-journal-cta-copy p {
+  margin: 0;
+  color: #293b47;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.8;
+}
+
+.site-shell .insight-article-detail-page .insight-article-journal-cta > a {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 11px 15px;
+  border: 1px solid rgba(143, 112, 67, .45);
+  border-radius: 4px;
+  color: #704c1d;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.site-shell .insight-article-detail-page .insight-article-journal-cta > a:hover {
+  transform: translateY(-1px);
+  border-color: rgba(143, 112, 67, .72);
+  background: rgba(255, 255, 255, .42);
+}
+
+@media (max-width: 650px) {
+  .site-shell .insight-article-detail-page .insight-article-journal-cta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 26px;
+    padding: 20px;
+  }
+
+  .site-shell .insight-article-detail-page .insight-article-journal-cta-copy p {
+    font-size: 15px;
+  }
+
+  .site-shell .insight-article-detail-page .insight-article-journal-cta > a {
+    width: 100%;
+  }
+}
