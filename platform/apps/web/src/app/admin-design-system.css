@@ -1272,6 +1272,37 @@
 .rich-text-dialog-head span { color:var(--admin-accent, #967448); font-size:10px; font-weight:800; letter-spacing:.14em; }
 .rich-text-dialog-head h3 { margin:0; color:var(--admin-heading, #18364d); font:700 24px/1.3 var(--serif); }
 .rich-text-dialog-head > button { width:33px; height:33px; border:1px solid var(--admin-border, #dce4eb); border-radius:6px; background:var(--admin-surface-soft, #f5f8fa); color:var(--admin-text, #30485e); font-size:22px; cursor:pointer; }
+.rich-text-dialog-error {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(185, 75, 66, .3);
+  border-radius: 7px;
+  background: rgba(185, 75, 66, .08);
+  color: #a83e36;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.rich-text-dialog-separator {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0;
+  color: var(--admin-muted, #74869a);
+  font-size: 11px;
+  font-weight: 700;
+}
+.rich-text-dialog-separator::before,
+.rich-text-dialog-separator::after {
+  height: 1px;
+  flex: 1;
+  background: var(--admin-border, #dce4eb);
+  content: "";
+}
+.admin-shell.admin-theme-dark .rich-text-dialog-error {
+  border-color: rgba(230, 120, 110, .35);
+  background: rgba(168, 62, 54, .15);
+  color: #ffaaa2;
+}
 .rich-text-dialog-form { display:grid; gap:15px; }
 .rich-text-dialog-form label { display:grid; gap:7px; color:var(--admin-heading, #18364d); font-size:13px; font-weight:700; }
 .rich-text-dialog-form input { width:100%; min-height:43px; padding:10px 12px; border:1px solid var(--admin-border-strong, #d3dde5); border-radius:6px; background:var(--admin-input, #fff); color:var(--admin-text, #30485e); font:400 14px var(--sans); }
