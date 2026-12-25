@@ -143,7 +143,7 @@ class PlatformManagementAccessTest extends TestCase
 
         $response = $this->actingAs($editor)->post('/api/v1/admin/cms/media', [
             'kind' => 'image',
-            'file' => UploadedFile::fake()->image('brief.webp'),
+            'file' => UploadedFile::fake()->image('brief.png'),
         ], ['Accept' => 'application/json']);
 
         $response->assertCreated()->assertJsonPath('data.kind', 'image');
