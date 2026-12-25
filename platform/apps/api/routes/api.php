@@ -46,6 +46,8 @@ Route::prefix('v1')->group(function (): void {
 
     Route::get('/public/mediation-application-documents/{document}/download', [PublicMediationApplicationDocumentController::class, 'download'])
         ->whereNumber('document')->middleware('throttle:60,1');
+    Route::get('/public/mediation-application-documents/{document}/download-word', [PublicMediationApplicationDocumentController::class, 'downloadWord'])
+        ->whereNumber('document')->middleware('throttle:60,1');
 
     Route::prefix('public/payments')->group(function (): void {
         Route::get('/providers', [PublicPaymentController::class, 'providers'])->middleware('throttle:30,1');

@@ -67,6 +67,74 @@ class MediationApplicationDocumentsTest extends TestCase
             ->assertHeader('x-content-type-options', 'nosniff');
     }
 
+    public function test_admin_can_upload_and_download_a_word_version_for_a_mediation_form(): void
+    {
+        Storage::fake('local');
+        $this->mock(ClamAvDocumentScanner::class, function ($mock): void {
+            $mock->shouldReceive('scan')->twice()->andReturn('clean');
+        });
+        $admin = $this->administrator();
+
+        $this->actingAs($admin)->withHeader('Accept', 'application/json')
+            ->post('/api/v1/admin/settings/mediation-documents/application_form', [
+                'title' => 'Mediation Application Form',
+                'title_bn' => 'মধ্যস্থতার আবেদন ফরম',
+                'is_active' => true,
+                'file' => UploadedFile::fake()->createWithContent('mediation-application.pdf', "%PDF-1.4\nApplication form\n%%EOF"),
+                'word_file' => UploadedFile::fake()->create('mediation-application.docx', 24, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.file_name', 'mediation-application.pdf')
+            ->assertJsonPath('data.word_file_name', 'mediation-application.docx');
+
+        $document = MediationApplicationDocument::query()->where('slot', 'application_form')->firstOrFail();
+        $this->assertTrue(Storage::disk('local')->exists($document->storage_path));
+        $this->assertTrue(Storage::disk('local')->exists($document->word_storage_path));
+
+        $this->get('/api/v1/public/mediation-application-documents/'.$document->id.'/download-word')
+            ->assertOk()
+            ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+            ->assertHeader('x-content-type-options', 'nosniff');
+    }
+
+    public function test_admin_can_replace_only_the_word_file_without_changing_the_existing_pdf(): void
+    {
+        Storage::fake('local');
+        $admin = $this->administrator();
+        $pdfPath = 'mediation-application-documents/application_form/current.pdf';
+        Storage::disk('local')->put($pdfPath, "%PDF-1.4\nExisting PDF\n%%EOF");
+        $document = MediationApplicationDocument::query()->create([
+            'slot' => 'application_form',
+            'title' => 'Mediation Application Form',
+            'title_bn' => 'মধ্যস্থতার আবেদন ফরম',
+            'original_filename' => 'current.pdf',
+            'storage_path' => $pdfPath,
+            'mime_type' => 'application/pdf',
+            'size_bytes' => 24,
+            'is_active' => true,
+        ]);
+
+        $this->mock(ClamAvDocumentScanner::class, function ($mock): void {
+            $mock->shouldReceive('scan')->once()->andReturn('clean');
+        });
+
+        $this->actingAs($admin)->withHeader('Accept', 'application/json')
+            ->post('/api/v1/admin/settings/mediation-documents/application_form', [
+                'title' => 'Mediation Application Form',
+                'title_bn' => 'মধ্যস্থতার আবেদন ফরম',
+                'is_active' => true,
+                'word_file' => UploadedFile::fake()->create('updated-form.doc', 24, 'application/msword'),
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.file_name', 'current.pdf')
+            ->assertJsonPath('data.word_file_name', 'updated-form.doc');
+
+        $document->refresh();
+        $this->assertSame($pdfPath, $document->storage_path);
+        $this->assertTrue(Storage::disk('local')->exists($pdfPath));
+        $this->assertTrue(Storage::disk('local')->exists($document->word_storage_path));
+    }
+
     public function test_inactive_document_is_not_listed_or_downloadable(): void
     {
         Storage::fake('local');

@@ -5746,3 +5746,16 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
   border-top-color: rgba(157, 119, 61, .84);
 }
 
+
+
+/* Mediation application downloads: separate PDF and Word actions */
+.mediation-download-card{grid-template-columns:38px minmax(0,1fr);align-items:start}
+.mediation-download-actions{display:flex;grid-column:1/-1;flex-wrap:wrap;gap:9px;margin-top:5px}
+.mediation-download-actions .mediation-download-action{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 12px;border:1px solid rgba(179,138,76,.42);border-radius:8px;background:rgba(255,255,255,.68);color:#73552f;font-size:max(11px,var(--site-font-min,12px));font-weight:800;text-decoration:none;transition:background .18s,border-color .18s,transform .18s}
+.mediation-download-actions .mediation-download-action:hover{border-color:#b38a4c;background:#fff;transform:translateY(-1px)}
+.mediation-download-actions .mediation-download-action>span{display:inline-grid;min-width:38px;min-height:24px;place-items:center;padding:3px 6px;border-radius:5px;background:#f5efe3;color:#8c6738;font-size:10px;letter-spacing:.04em}
+.mediation-download-actions .mediation-download-action>small{color:#77828b;font-size:10px;font-weight:600}
+.mediation-download-actions .mediation-download-action-word{border-color:rgba(70,120,94,.36);color:#315e47}
+.mediation-download-actions .mediation-download-action-word>span{background:#eaf4ed;color:#315e47}
+.admin-mediation-word-current{border-color:#dce7f3;background:#f3f7fc;color:#37556f}
+@media(max-width:540px){.mediation-download-actions{display:grid;grid-template-columns:minmax(0,1fr)}.mediation-download-actions .mediation-download-action{justify-content:flex-start}}
