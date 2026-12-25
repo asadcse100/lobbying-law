@@ -153,7 +153,6 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
   }
 
   function closeDialog() {
-    if (dialogBusy) return;
     setDialog(null);
     setDialogUrl("");
     setDialogTitle("");
