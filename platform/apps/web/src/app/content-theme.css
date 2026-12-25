@@ -220,3 +220,11 @@
     line-height: 1.9;
   }
 }
+
+/* Keep one reading-panel shadow on Mission, Vision & Core Values. */
+.site-shell .mission-values-page .legal-document .published-content-card,
+.site-shell .mission-values-page .legal-document .published-content-card:hover {
+  box-shadow: none !important;
+  filter: none !important;
+  outline: 0 !important;
+}
