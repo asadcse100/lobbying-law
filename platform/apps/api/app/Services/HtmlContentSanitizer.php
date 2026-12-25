@@ -10,7 +10,7 @@ class HtmlContentSanitizer
 {
     private const ALLOWED_TAGS = [
         'p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'del', 'ul', 'ol', 'li',
-        'h2', 'h3', 'h4', 'blockquote', 'a', 'hr', 'div',
+        'h2', 'h3', 'h4', 'blockquote', 'a', 'hr', 'div', 'strike',
         'figure', 'figcaption', 'img', 'iframe', 'video', 'source',
     ];
 
@@ -151,10 +151,9 @@ class HtmlContentSanitizer
         }
 
         if ($element->hasAttribute('style')) {
-            $alignment = strtolower(trim((string) $element->getAttribute('style')));
-            $alignment = preg_replace('/\s+/', '', $alignment) ?? '';
-            if (in_array($alignment, ['text-align:left', 'text-align:center', 'text-align:right', 'text-align:justify'], true)) {
-                $element->setAttribute('style', $alignment);
+            $style = strtolower((string) $element->getAttribute('style'));
+            if (preg_match('/(?:^|;)\s*text-align\s*:\s*(left|center|right|justify)\s*(?:;|$)/', $style, $match)) {
+                $element->setAttribute('style', 'text-align:'.$match[1]);
             } else {
                 $element->removeAttribute('style');
             }

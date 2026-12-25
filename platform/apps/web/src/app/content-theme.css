@@ -1364,3 +1364,52 @@
   .site-shell .resource-download-panel { padding:20px; }
   .site-shell .resource-download-panel .button { width:100%; justify-content:center; }
 }
+
+
+/* Published rich-text media: images and embedded video inserted from the CMS editor. */
+.site-shell .rich-content-rendered figure {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 100%;
+  margin: 28px auto;
+  text-align: center;
+}
+.site-shell .rich-content-rendered figure img {
+  display: block;
+  width: auto;
+  max-width: min(100%, 1040px);
+  max-height: 720px;
+  height: auto;
+  margin: 0 auto;
+  border: 1px solid rgba(255,255,255,.76);
+  border-radius: 9px;
+  box-shadow: 0 13px 34px rgba(25,47,57,.08);
+  object-fit: contain;
+}
+.site-shell .rich-content-rendered figure iframe,
+.site-shell .rich-content-rendered figure video {
+  display: block;
+  width: min(100%, 1040px);
+  aspect-ratio: 16 / 9;
+  min-height: 260px;
+  margin: 0 auto;
+  border: 0;
+  border-radius: 10px;
+  background: #102536;
+  box-shadow: 0 13px 34px rgba(25,47,57,.10);
+}
+.site-shell .rich-content-rendered figure figcaption {
+  max-width: 850px;
+  margin: 0 auto;
+  color: #72818a;
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: center;
+}
+@media (max-width: 650px) {
+  .site-shell .rich-content-rendered figure { margin: 22px auto; }
+  .site-shell .rich-content-rendered figure iframe,
+  .site-shell .rich-content-rendered figure video { min-height: 190px; border-radius: 7px; }
+  .site-shell .rich-content-rendered figure img { border-radius: 7px; }
+}

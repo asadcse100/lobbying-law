@@ -14,13 +14,14 @@ type Props = {
 type EditorDialog = "link" | "video" | null;
 
 function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => ({
+  const entities: Record<string, string> = {
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#39;",
-  })[character] ?? character);
+  };
+  return value.replace(/[&<>"']/g, (character) => entities[character] ?? character);
 }
 
 function safeLink(value: string): string {
@@ -78,7 +79,6 @@ function createVideoMarkup(rawUrl: string, title: string): string {
 
 export default function RichTextEditor({ value, onChange, placeholder, disabled = false, locale = "en" }: Props) {
   const editor = useRef<HTMLDivElement>(null);
-  const imageInput = useRef<HTMLInputElement>(null);
   const savedRange = useRef<Range | null>(null);
   const isComposing = useRef(false);
   const [dialog, setDialog] = useState<EditorDialog>(null);
@@ -87,7 +87,6 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
   const [dialogBusy, setDialogBusy] = useState(false);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imageAlt, setImageAlt] = useState("");
-  const [wordCount, setWordCount] = useState(0);
   const bn = locale === "bn";
 
   useEffect(() => {
@@ -95,13 +94,10 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
     if (!element || isComposing.current) return;
     const nextValue = value || "";
     if (element.innerHTML !== nextValue) element.innerHTML = nextValue;
-    updateWordCount();
-  }, [value]);
+    }, [value]);
 
-  function updateWordCount() {
-    const text = editor.current?.innerText?.trim() ?? "";
-    setWordCount(text ? text.split(/\s+/).length : 0);
-  }
+  const plainText = (value || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;|&#160;/gi, " ").replace(/&(?:amp|lt|gt|quot|#39);/gi, " ").trim();
+  const wordCount = plainText ? plainText.split(/\s+/).length : 0;
 
   function rememberSelection() {
     const selection = window.getSelection();
@@ -123,7 +119,6 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
   function sync() {
     const html = editor.current?.innerHTML ?? "";
     onChange(html);
-    updateWordCount();
     rememberSelection();
   }
 
@@ -388,15 +383,6 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
         onBlur={() => {
           if (!isComposing.current) sync();
         }}
-      />
-
-      <input
-        ref={imageInput}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        hidden
-        aria-hidden="true"
-        tabIndex={-1}
       />
 
       <div className="rich-text-editor-footer">
