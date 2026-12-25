@@ -60,10 +60,6 @@ export default function PublishedInsightArticle({ locale, slug }: { locale: Loca
 
   return (
     <div className="inner-page legal-notice-page insight-article-page">
-      <div className="insight-article-back">
-        <Link href={"/" + locale + "/insights"}>← {bn ? "সব প্রকাশনা" : "Back to insights"}</Link>
-      </div>
-
       <header className="inner-hero insight-article-header">
         <span className="section-index">{bn ? "প্রকাশনা / বিশ্লেষণ" : "THE JOURNAL / INSIGHTS"}</span>
         <h1>{article.title}</h1>
@@ -102,6 +98,12 @@ export default function PublishedInsightArticle({ locale, slug }: { locale: Loca
           <Link href={"/" + locale + "/insights"}>{bn ? "সব প্রবন্ধ দেখুন" : "Explore all articles"} →</Link>
         </footer>
       </section>
+
+      <div className="insight-article-back insight-article-back-bottom">
+        <Link className="button button-outline" href={"/" + locale + "/insights"}>
+          ← {bn ? "সব প্রকাশনা" : "Back to insights"}
+        </Link>
+      </div>
     </div>
   );
 }
