@@ -228,3 +228,8 @@
   filter: none !important;
   outline: 0 !important;
 }
+
+/* Remove the inner CMS card wrapper; retain the single outer reading panel. */
+.site-shell .mission-values-page .legal-document .published-content-card {
+  display: contents;
+}
