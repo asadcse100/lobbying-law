@@ -1171,3 +1171,25 @@
     width: 100%;
   }
 }
+
+
+/* Soft glass panel and shadow behind the complete Insights article text. */
+.site-shell .insight-article-detail-page .insight-article-body.rich-content-rendered {
+  padding: clamp(24px, 3.2vw, 42px);
+  border: 1px solid rgba(255, 255, 255, .78);
+  border-radius: 10px;
+  background: rgba(235, 242, 241, .48);
+  box-shadow:
+    0 16px 42px rgba(25, 47, 57, .085),
+    0 3px 10px rgba(25, 47, 57, .035),
+    inset 0 1px 0 rgba(255, 255, 255, .58);
+  backdrop-filter: blur(15px) saturate(135%);
+  -webkit-backdrop-filter: blur(15px) saturate(135%);
+}
+
+@media (max-width: 650px) {
+  .site-shell .insight-article-detail-page .insight-article-body.rich-content-rendered {
+    padding: 21px 18px;
+    border-radius: 8px;
+  }
+}
