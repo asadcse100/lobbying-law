@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiRequest } from "@/lib/api-client";
 
 type Props = {
@@ -86,7 +86,9 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
   const [dialogTitle, setDialogTitle] = useState("");
   const [dialogBusy, setDialogBusy] = useState(false);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [videoFile, setVideoFile] = useState<File | null>(null);
   const [imageAlt, setImageAlt] = useState("");
+  const [dialogError, setDialogError] = useState("");
   const [blockMenuOpen, setBlockMenuOpen] = useState(false);
   const [blockLabel, setBlockLabel] = useState("Paragraph");
   const bn = locale === "bn";
@@ -142,21 +144,30 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
   function openDialog(kind: Exclude<EditorDialog, null>) {
     rememberSelection();
     setBlockMenuOpen(false);
+    setDialogError("");
     setDialogUrl("");
     setDialogTitle("");
+    setImageFile(null);
+    setVideoFile(null);
     setDialog(kind);
   }
 
   function closeDialog() {
+    if (dialogBusy) return;
     setDialog(null);
     setDialogUrl("");
     setDialogTitle("");
+    setImageFile(null);
+    setVideoFile(null);
+    setDialogError("");
   }
 
-  function insertLink(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function insertLink() {
     const url = safeLink(dialogUrl);
-    if (!url) return;
+    if (!url) {
+      setDialogError("Enter a valid HTTPS, mailto, tel or local link.");
+      return;
+    }
     restoreSelection();
     const selection = window.getSelection();
     if (selection && !selection.isCollapsed && editor.current?.contains(selection.anchorNode)) {
@@ -168,46 +179,74 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
     closeDialog();
   }
 
-  function insertVideo(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function insertVideoUrl() {
     try {
       const markup = createVideoMarkup(dialogUrl, dialogTitle);
       insertHtml(markup);
       closeDialog();
     } catch (caught) {
-      window.alert(caught instanceof Error ? caught.message : "The video could not be inserted.");
+      setDialogError(caught instanceof Error ? caught.message : "The video URL could not be inserted.");
     }
   }
 
-  async function insertImage(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!imageFile) return;
+  async function uploadEditorMedia(file: File, kind: "image" | "video"): Promise<string> {
+    const body = new FormData();
+    body.set("file", file);
+    body.set("kind", kind);
+    const result = await apiRequest<{ data: { url: string } }>("/api/v1/admin/cms/media", {
+      method: "POST",
+      csrf: true,
+      body,
+    });
+    if (!result.data?.url) throw new Error("The server did not return a media URL.");
+    return result.data.url;
+  }
+
+  async function insertImage() {
+    if (!imageFile || dialogBusy) return;
+    setDialogError("");
     if (!["image/jpeg", "image/png", "image/webp"].includes(imageFile.type)) {
-      window.alert("Choose a JPG, PNG or WebP image.");
+      setDialogError("Choose a JPG, PNG or WebP image.");
       return;
     }
     if (imageFile.size > 8 * 1024 * 1024) {
-      window.alert("The image must be 8 MB or smaller.");
+      setDialogError("The image must be 8 MB or smaller.");
       return;
     }
 
     setDialogBusy(true);
-    const body = new FormData();
-    body.set("image", imageFile);
-    body.set("purpose", "editor");
     try {
-      const result = await apiRequest<{ data: { url: string } }>("/api/v1/admin/cms/images", {
-        method: "POST",
-        csrf: true,
-        body,
-      });
+      const url = await uploadEditorMedia(imageFile, "image");
       const alt = imageAlt.trim() || imageFile.name.replace(/\.[^.]+$/, "");
-      insertHtml('<figure><img src="' + escapeHtml(result.data.url) + '" alt="' + escapeHtml(alt) + '" loading="lazy"><figcaption>' + escapeHtml(alt) + '</figcaption></figure>');
-      setImageFile(null);
-      setImageAlt("");
+      insertHtml('<figure><img src="' + escapeHtml(url) + '" alt="' + escapeHtml(alt) + '" loading="lazy"><figcaption>' + escapeHtml(alt) + '</figcaption></figure>');
       closeDialog();
     } catch (caught) {
-      window.alert(caught instanceof Error ? caught.message : "The image could not be uploaded.");
+      setDialogError(caught instanceof Error ? caught.message : "The image could not be uploaded.");
+    } finally {
+      setDialogBusy(false);
+    }
+  }
+
+  async function insertVideoFile() {
+    if (!videoFile || dialogBusy) return;
+    setDialogError("");
+    if (!["video/mp4", "video/webm", "video/ogg", "application/ogg"].includes(videoFile.type)) {
+      setDialogError("Choose an MP4, WebM or OGG video file.");
+      return;
+    }
+    if (videoFile.size > 100 * 1024 * 1024) {
+      setDialogError("The video file must be 100 MB or smaller.");
+      return;
+    }
+
+    setDialogBusy(true);
+    try {
+      const url = await uploadEditorMedia(videoFile, "video");
+      const title = escapeHtml(dialogTitle.trim() || videoFile.name.replace(/\.[^.]+$/, ""));
+      insertHtml('<figure><video controls playsinline preload="metadata" src="' + escapeHtml(url) + '"></video><figcaption>' + title + '</figcaption></figure>');
+      closeDialog();
+    } catch (caught) {
+      setDialogError(caught instanceof Error ? caught.message : "The video could not be uploaded.");
     } finally {
       setDialogBusy(false);
     }
@@ -317,12 +356,7 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
         <span className="rich-text-toolbar-divider" />
         <div className="rich-text-toolbar-group">
           {toolbarButton("Link", "Insert or edit link", () => openDialog("link"))}
-          {toolbarButton("Image", "Upload and insert image", () => {
-            rememberSelection();
-            setImageFile(null);
-            setImageAlt("");
-            setDialog("image");
-          }, "is-media")}
+          {toolbarButton("Image", "Upload and insert image", () => openDialog("image"), "is-media")}
           {toolbarButton("Video", "Embed a video", () => openDialog("video"), "is-media")}
         </div>
         <span className="rich-text-toolbar-divider" />
@@ -335,7 +369,16 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
 
       {dialog && (
         <div className="rich-text-dialog-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !dialogBusy) closeDialog(); }}>
-          <section className="rich-text-dialog" role="dialog" aria-modal="true" aria-labelledby="rich-text-dialog-title">
+          <section
+            className="rich-text-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="rich-text-dialog-title"
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && (event.target instanceof HTMLInputElement)) event.preventDefault();
+              if (event.key === "Escape" && !dialogBusy) closeDialog();
+            }}
+          >
             <div className="rich-text-dialog-head">
               <div>
                 <span>{bn ? "মিডিয়া ও লিংক" : "EDITOR INSERT"}</span>
@@ -348,11 +391,12 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
               <button type="button" onClick={closeDialog} disabled={dialogBusy} aria-label="Close dialog">×</button>
             </div>
 
+            {dialogError && <p className="rich-text-dialog-error" role="alert">{dialogError}</p>}
             {dialog === "image" ? (
-              <form onSubmit={(event) => void insertImage(event)} className="rich-text-dialog-form">
+              <div className="rich-text-dialog-form">
                 <label>
                   {bn ? "ছবি নির্বাচন করুন" : "Choose image"}
-                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setImageFile(event.target.files?.[0] ?? null)} required />
+                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setImageFile(event.target.files?.[0] ?? null)} />
                 </label>
                 <label>
                   {bn ? "ছবির বিকল্প লেখা / ক্যাপশন" : "Alternative text / caption"}
@@ -361,30 +405,38 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
                 <p>{bn ? "JPG, PNG বা WebP · সর্বোচ্চ ৮ MB" : "JPG, PNG or WebP · maximum 8 MB"}</p>
                 <div className="rich-text-dialog-actions">
                   <button type="button" className="button button-outline button-small" onClick={closeDialog} disabled={dialogBusy}>{bn ? "বাতিল" : "Cancel"}</button>
-                  <button type="submit" className="button button-small" disabled={!imageFile || dialogBusy}>{dialogBusy ? (bn ? "আপলোড হচ্ছে…" : "Uploading…") : (bn ? "ছবি যুক্ত করুন" : "Upload & insert")}</button>
+                  <button type="button" className="button button-small" onClick={() => void insertImage()} disabled={!imageFile || dialogBusy}>{dialogBusy ? (bn ? "আপলোড হচ্ছে…" : "Uploading…") : (bn ? "ছবি আপলোড ও যুক্ত করুন" : "Upload & insert image")}</button>
                 </div>
-              </form>
+              </div>
             ) : dialog === "video" ? (
-              <form onSubmit={insertVideo} className="rich-text-dialog-form">
+              <div className="rich-text-dialog-form">
                 <label>
-                  {bn ? "ভিডিও URL" : "Video URL"}
-                  <input type="url" inputMode="url" value={dialogUrl} onChange={(event) => setDialogUrl(event.target.value)} placeholder="https://youtu.be/… or https://vimeo.com/…" required />
+                  {bn ? "ভিডিও ফাইল নির্বাচন করুন" : "Choose video file"}
+                  <input type="file" accept="video/mp4,video/webm,video/ogg,application/ogg,.mp4,.webm,.ogg,.ogv" onChange={(event) => setVideoFile(event.target.files?.[0] ?? null)} />
                 </label>
                 <label>
                   {bn ? "ভিডিও শিরোনাম / ক্যাপশন" : "Video title / caption"}
                   <input value={dialogTitle} maxLength={180} onChange={(event) => setDialogTitle(event.target.value)} placeholder="Video title" />
                 </label>
-                <p>{bn ? "YouTube, Vimeo অথবা HTTPS MP4 / WebM / OGG লিংক সমর্থিত।" : "Supports YouTube, Vimeo and HTTPS MP4 / WebM / OGG links."}</p>
+                <p>{bn ? "MP4, WebM বা OGG · সর্বোচ্চ ১০০ MB" : "MP4, WebM or OGG · maximum 100 MB"}</p>
                 <div className="rich-text-dialog-actions">
-                  <button type="button" className="button button-outline button-small" onClick={closeDialog}>{bn ? "বাতিল" : "Cancel"}</button>
-                  <button type="submit" className="button button-small">{bn ? "ভিডিও যুক্ত করুন" : "Insert video"}</button>
+                  <button type="button" className="button button-outline button-small" onClick={closeDialog} disabled={dialogBusy}>{bn ? "বাতিল" : "Cancel"}</button>
+                  <button type="button" className="button button-small" onClick={() => void insertVideoFile()} disabled={!videoFile || dialogBusy}>{dialogBusy ? (bn ? "আপলোড হচ্ছে…" : "Uploading…") : (bn ? "ভিডিও আপলোড ও যুক্ত করুন" : "Upload & insert video")}</button>
                 </div>
-              </form>
+                <div className="rich-text-dialog-separator"><span>{bn ? "অথবা অনলাইন ভিডিও URL" : "Or embed an online video URL"}</span></div>
+                <label>
+                  {bn ? "YouTube / Vimeo / ভিডিও URL" : "YouTube / Vimeo / video URL"}
+                  <input type="url" inputMode="url" value={dialogUrl} onChange={(event) => setDialogUrl(event.target.value)} placeholder="https://youtu.be/… or https://vimeo.com/…" />
+                </label>
+                <div className="rich-text-dialog-actions">
+                  <button type="button" className="button button-small" onClick={insertVideoUrl} disabled={!dialogUrl.trim() || dialogBusy}>{bn ? "URL যুক্ত করুন" : "Insert video URL"}</button>
+                </div>
+              </div>
             ) : (
-              <form onSubmit={insertLink} className="rich-text-dialog-form">
+              <div className="rich-text-dialog-form">
                 <label>
                   {bn ? "লিংক URL" : "Link URL"}
-                  <input type="text" value={dialogUrl} onChange={(event) => setDialogUrl(event.target.value)} placeholder="https://…" required />
+                  <input type="text" value={dialogUrl} onChange={(event) => setDialogUrl(event.target.value)} placeholder="https://…" />
                 </label>
                 <label>
                   {bn ? "লিংকের লেখা (নির্বাচিত লেখা না থাকলে)" : "Link text (when no text is selected)"}
@@ -392,9 +444,9 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
                 </label>
                 <div className="rich-text-dialog-actions">
                   <button type="button" className="button button-outline button-small" onClick={closeDialog}>{bn ? "বাতিল" : "Cancel"}</button>
-                  <button type="submit" className="button button-small">{bn ? "লিংক যুক্ত করুন" : "Insert link"}</button>
+                  <button type="button" className="button button-small" onClick={insertLink}>{bn ? "লিংক যুক্ত করুন" : "Insert link"}</button>
                 </div>
-              </form>
+              </div>
             )}
           </section>
         </div>
