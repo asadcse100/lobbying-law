@@ -106,6 +106,7 @@ Route::prefix('v1')->group(function (): void {
 
             Route::get('/cms/entries', [AdminContentController::class, 'index']);
             Route::post('/cms/images', [AdminContentController::class, 'uploadImage']);
+            Route::post('/cms/media', [AdminContentController::class, 'uploadEditorMedia']);
             Route::post('/cms/entries', [AdminContentController::class, 'store']);
             Route::patch('/cms/entries/{entry}', [AdminContentController::class, 'update']);
             Route::delete('/cms/entries/{entry}', [AdminContentController::class, 'destroy']);
