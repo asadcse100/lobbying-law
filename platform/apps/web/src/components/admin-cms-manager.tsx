@@ -208,7 +208,17 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
         <label>Title<input required minLength={2} maxLength={220} value={form.title} onChange={(event) => set("title", event.target.value)} /></label>
         <label>Slug<input maxLength={160} value={form.slug} onChange={(event) => set("slug", event.target.value)} /></label>
         <label>Short description / excerpt<textarea maxLength={500} value={form.excerpt} onChange={(event) => set("excerpt", event.target.value)} /></label>
-        <label className="admin-form-wide">{["privacy_policy", "terms_of_use", "disclaimer", "cookie_notice"].includes(form.content_type) ? "Document content" : form.content_type === "insight" ? "Full article content" : "Published content"}<RichTextEditor value={form.body} onChange={(value) => set("body", value)} placeholder={form.content_type === "insight" ? "Write the full article…" : "Write the approved content here…"} locale={form.locale as "en" | "bn"} /></label>
+        <div className="admin-form-wide admin-cms-rich-text-field">
+          <span className="admin-cms-rich-text-label">
+            {["privacy_policy", "terms_of_use", "disclaimer", "cookie_notice"].includes(form.content_type) ? "Document content" : form.content_type === "insight" ? "Full article content" : "Published content"}
+          </span>
+          <RichTextEditor
+            value={form.body}
+            onChange={(value) => set("body", value)}
+            placeholder={form.content_type === "insight" ? "Write the full article…" : "Write the approved content here…"}
+            locale={form.locale as "en" | "bn"}
+          />
+        </div>
         {form.content_type === "insight" ? <>
           <label>Article category<input value={insightFields.category} onChange={(event) => setInsightFields((current) => ({ ...current, category: event.target.value }))} placeholder="e.g. Corporate Advisory & Regulatory Compliance" /></label>
           <label>Author / editorial desk<input value={insightFields.author} onChange={(event) => setInsightFields((current) => ({ ...current, author: event.target.value }))} placeholder="Editorial Team" /></label>
