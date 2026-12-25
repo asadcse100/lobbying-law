@@ -123,3 +123,100 @@
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
 }
+
+/* Mission, Vision & Values: match the Privacy page's formal reading layout. */
+.site-shell .mission-values-page .legal-document .published-content-grid {
+  display: block;
+}
+
+.site-shell .mission-values-page .legal-document .published-content-card {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.site-shell .mission-values-page .legal-document .published-content-card + .published-content-card {
+  margin-top: 38px;
+  padding-top: 30px;
+  border-top: 1px solid rgba(179, 138, 76, .27);
+}
+
+.site-shell .mission-values-page .legal-document .published-content-type,
+.site-shell .mission-values-page .legal-document .published-content-card time {
+  display: none;
+}
+
+.site-shell .mission-values-page .legal-document .published-content-card h3 {
+  margin: 0 0 13px;
+  color: var(--navy);
+  font: 600 22px/1.45 var(--serif);
+  text-align: left;
+}
+
+.site-shell .mission-values-page .legal-document .published-content-excerpt {
+  margin: 0 0 17px;
+  color: #4f5d65;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.95;
+  text-align: justify;
+  text-justify: inter-word;
+}
+
+.site-shell .mission-values-page .legal-document .published-content-body {
+  max-width: none;
+  margin: 0;
+  color: #4f5d65;
+  font-size: 16px;
+  line-height: 1.95;
+  text-align: justify;
+  text-justify: inter-word;
+}
+
+.site-shell .mission-values-page .legal-document .published-content-body p,
+.site-shell .mission-values-page .legal-document .published-content-body li {
+  color: #4f5d65;
+  font-size: 16px;
+  line-height: 1.95;
+  text-align: justify;
+  text-justify: inter-word;
+}
+
+.site-shell .mission-values-page .legal-document .published-empty {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.site-shell .mission-values-page .legal-document .published-empty p {
+  margin: 0;
+}
+
+@media (max-width: 650px) {
+  .site-shell .mission-values-page .legal-document .published-content-card + .published-content-card {
+    margin-top: 30px;
+    padding-top: 24px;
+  }
+
+  .site-shell .mission-values-page .legal-document .published-content-card h3 {
+    font-size: 20px;
+  }
+
+  .site-shell .mission-values-page .legal-document .published-content-excerpt,
+  .site-shell .mission-values-page .legal-document .published-content-body,
+  .site-shell .mission-values-page .legal-document .published-content-body p,
+  .site-shell .mission-values-page .legal-document .published-content-body li {
+    font-size: 15px;
+    line-height: 1.9;
+  }
+}
