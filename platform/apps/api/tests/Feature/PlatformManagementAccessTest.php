@@ -10,7 +10,9 @@ use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PlatformManagementAccessTest extends TestCase
@@ -132,6 +134,38 @@ class PlatformManagementAccessTest extends TestCase
             'content_type' => 'insight', 'locale' => 'en', 'slug' => 'staff-insight',
             'title' => 'Staff insight', 'body' => 'Insight body', 'status' => 'draft',
         ])->assertForbidden();
+    }
+
+    public function test_content_manager_can_upload_cms_editor_images(): void
+    {
+        Storage::fake('public');
+        $editor = $this->user('content_manager', 'cms-media-image@example.test');
+
+        $response = $this->actingAs($editor)->post('/api/v1/admin/cms/media', [
+            'kind' => 'image',
+            'file' => UploadedFile::fake()->image('brief.webp'),
+        ], ['Accept' => 'application/json']);
+
+        $response->assertCreated()->assertJsonPath('data.kind', 'image');
+        $path = ltrim(str_replace('/storage/', '', (string) $response->json('data.url')), '/');
+        $this->assertStringStartsWith('cms/editor/images/', $path);
+        Storage::disk('public')->assertExists($path);
+    }
+
+    public function test_content_manager_can_upload_cms_editor_videos(): void
+    {
+        Storage::fake('public');
+        $editor = $this->user('content_manager', 'cms-media-video@example.test');
+
+        $response = $this->actingAs($editor)->post('/api/v1/admin/cms/media', [
+            'kind' => 'video',
+            'file' => UploadedFile::fake()->create('brief.mp4', 1024, 'video/mp4'),
+        ], ['Accept' => 'application/json']);
+
+        $response->assertCreated()->assertJsonPath('data.kind', 'video');
+        $path = ltrim(str_replace('/storage/', '', (string) $response->json('data.url')), '/');
+        $this->assertStringStartsWith('cms/editor/videos/', $path);
+        Storage::disk('public')->assertExists($path);
     }
 
     public function test_cms_rejects_duplicate_slugs_for_the_same_type_and_locale(): void
