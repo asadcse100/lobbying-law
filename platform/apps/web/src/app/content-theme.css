@@ -422,3 +422,22 @@
     flex-direction: column;
   }
 }
+
+/* Place the Back to Insights action beneath the article reading section. */
+.site-shell .insight-article-page .insight-article-back-bottom {
+  display: flex;
+  justify-content: flex-start;
+  width: min(100% - 40px, 1000px);
+  margin: 24px auto 70px;
+}
+
+.site-shell .insight-article-page .insight-article-back-bottom a {
+  text-decoration: none;
+}
+
+@media (max-width: 650px) {
+  .site-shell .insight-article-page .insight-article-back-bottom {
+    width: min(100% - 24px, 1000px);
+    margin: 20px auto 48px;
+  }
+}
