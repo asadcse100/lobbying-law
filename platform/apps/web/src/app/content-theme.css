@@ -1080,7 +1080,7 @@
 }
 
 
-/* Subtle text shadow beneath lettering to improve legibility on translucent surfaces. */
+/* Glass-like text relief: a soft light edge with a diffused shadow beneath the lettering. */
 .site-shell .insight-article-detail-page .insight-article-header h1,
 .site-shell .insight-article-detail-page .insight-article-excerpt,
 .site-shell .insight-article-detail-page .insight-article-byline,
@@ -1090,5 +1090,7 @@
 .site-shell .insight-article-detail-page .insight-article-sidebar,
 .site-shell .insight-article-detail-page .insight-related-heading,
 .site-shell .insight-article-detail-page .insight-related-card-copy {
-  text-shadow: 0 1px 1px rgba(22, 42, 54, .12);
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, .72),
+    0 2px 5px rgba(23, 45, 58, .16);
 }
