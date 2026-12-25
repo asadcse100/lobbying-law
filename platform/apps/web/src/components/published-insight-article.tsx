@@ -224,9 +224,15 @@ export default function PublishedInsightArticle({ locale, slug }: { locale: Loca
             })}
           </div>
         ) : (
-          <p className="insight-related-empty">
-            {bn ? "আরও প্রকাশনা দেখতে Insights পেজে যান।" : "Explore the Insights journal for more published perspectives."}
-          </p>
+          <div className="insight-related-grid insight-related-empty-grid">
+            <article className="insight-related-card insight-related-empty-card">
+              <div className="insight-related-card-copy">
+                <p className="insight-related-empty">
+                  {bn ? "আরও প্রকাশনা দেখতে Insights পেজে যান।" : "Explore the Insights journal for more published perspectives."}
+                </p>
+              </div>
+            </article>
+          </div>
         )}
       </section>
     </div>
