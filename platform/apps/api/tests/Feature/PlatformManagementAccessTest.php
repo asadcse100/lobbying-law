@@ -150,6 +150,11 @@ class PlatformManagementAccessTest extends TestCase
         $path = ltrim(str_replace('/storage/', '', (string) $response->json('data.url')), '/');
         $this->assertStringStartsWith('cms/editor/images/', $path);
         Storage::disk('public')->assertExists($path);
+        $this->assertDatabaseHas('admin_audit_logs', [
+            'action' => 'cms.editor_image.uploaded',
+            'subject_type' => null,
+            'subject_id' => null,
+        ]);
     }
 
     public function test_content_manager_can_upload_cms_editor_videos(): void
@@ -166,6 +171,11 @@ class PlatformManagementAccessTest extends TestCase
         $path = ltrim(str_replace('/storage/', '', (string) $response->json('data.url')), '/');
         $this->assertStringStartsWith('cms/editor/videos/', $path);
         Storage::disk('public')->assertExists($path);
+        $this->assertDatabaseHas('admin_audit_logs', [
+            'action' => 'cms.editor_video.uploaded',
+            'subject_type' => null,
+            'subject_id' => null,
+        ]);
     }
 
     public function test_cms_rejects_duplicate_slugs_for_the_same_type_and_locale(): void
