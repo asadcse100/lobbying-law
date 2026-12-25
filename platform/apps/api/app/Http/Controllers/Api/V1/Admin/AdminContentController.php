@@ -101,14 +101,18 @@ class AdminContentController extends Controller
 
     public function uploadImage(Request $request): JsonResponse
     {
-        $this->ensureCanManage($request->user(), 'specialist_capability');
+        $purpose = $request->validate([
+            'purpose' => ['nullable', Rule::in(['ll-cure', 'resource'])],
+        ])['purpose'] ?? 'll-cure';
+        $this->ensureCanManage($request->user(), $purpose === 'resource' ? 'resource' : 'specialist_capability');
 
         $request->validate([
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
         ]);
 
         $file = $request->file('image');
-        $path = $file->store('cms/ll-cure', 'public');
+        $directory = $purpose === 'resource' ? 'cms/resources' : 'cms/ll-cure';
+        $path = $file->store($directory, 'public');
 
         if (! $path) {
             throw new \RuntimeException('The image could not be stored.');
@@ -116,7 +120,7 @@ class AdminContentController extends Controller
 
         AdminAuditLog::query()->create([
             'user_id' => $request->user()->id,
-            'action' => 'cms.cover_image.uploaded',
+            'action' => $purpose === 'resource' ? 'cms.resource_image.uploaded' : 'cms.cover_image.uploaded',
             'subject_type' => ContentEntry::class,
             'subject_id' => null,
             'before_payload' => null,
@@ -131,7 +135,7 @@ class AdminContentController extends Controller
         ]);
 
         return response()->json([
-            'message' => 'LL-CURE cover image uploaded.',
+            'message' => $purpose === 'resource' ? 'Resource image uploaded.' : 'LL-CURE cover image uploaded.',
             'data' => [
                 'url' => '/storage/'.$path,
                 'original_filename' => basename(str_replace('\\', '/', $file->getClientOriginalName())),
@@ -189,6 +193,16 @@ class AdminContentController extends Controller
                 'cover_image' => ['nullable', 'string', 'max:2048', $this->safeProfileImageRule()],
                 'cover_image_alt' => ['nullable', 'string', 'max:180'],
             ];
+        } elseif ($data['content_type'] === 'resource') {
+            $rules = [
+                'resource_type' => ['nullable', Rule::in(['photo', 'video', 'ebook'])],
+                'category' => ['nullable', 'string', 'max:80'],
+                'display_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
+                'cover_image' => ['nullable', 'string', 'max:2048', $this->safeProfileImageRule()],
+                'cover_image_alt' => ['nullable', 'string', 'max:180'],
+                'video_url' => ['nullable', 'string', 'max:2048', $this->safeResourceUrlRule()],
+                'download_url' => ['nullable', 'string', 'max:2048', $this->safeResourceUrlRule()],
+            ];
         } elseif (in_array($data['content_type'], ['privacy_policy', 'terms_of_use', 'disclaimer', 'cookie_notice'], true)) {
             $rules = [
                 'effective_date' => ['nullable', 'date'],
@@ -238,6 +252,23 @@ class AdminContentController extends Controller
         return $data;
     }
 
+
+    private function safeResourceUrlRule(): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail): void {
+            if ($value === null || $value === '') return;
+            $scheme = strtolower((string) parse_url($value, PHP_URL_SCHEME));
+            $validRemote = filter_var($value, FILTER_VALIDATE_URL) && $scheme === 'https';
+            $validLocal = is_string($value)
+                && str_starts_with($value, '/')
+                && ! str_starts_with($value, '//')
+                && ! str_contains($value, '\\')
+                && ! preg_match('/[\x00-\x20]/', $value);
+            if (! $validRemote && ! $validLocal) {
+                $fail('The resource URL must be an HTTPS URL or a local path beginning with a single slash.');
+            }
+        };
+    }
 
     private function safeProfileImageRule(): \Closure
     {

@@ -51,6 +51,22 @@ class PublicContentController extends Controller
                 unset($metadata['cover_image']);
             }
 
+            foreach (['video_url', 'youtube_url', 'embed_url', 'download_url', 'file_url', 'link_url'] as $urlKey) {
+                $candidateUrl = trim((string) ($metadata[$urlKey] ?? ''));
+                if ($candidateUrl === '') {
+                    continue;
+                }
+                $scheme = strtolower((string) parse_url($candidateUrl, PHP_URL_SCHEME));
+                $validRemote = $scheme === 'https' && filter_var($candidateUrl, FILTER_VALIDATE_URL);
+                $validLocal = str_starts_with($candidateUrl, '/')
+                    && ! str_starts_with($candidateUrl, '//')
+                    && ! str_contains($candidateUrl, '\\')
+                    && ! preg_match('/[\x00-\x20]/', $candidateUrl);
+                if (! $validRemote && ! $validLocal) {
+                    unset($metadata[$urlKey]);
+                }
+            }
+
             $linkedin = trim((string) ($metadata['linkedin_url'] ?? ''));
             $linkedinHost = strtolower((string) parse_url($linkedin, PHP_URL_HOST));
             $linkedinIsSafe = filter_var($linkedin, FILTER_VALIDATE_URL)

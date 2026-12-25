@@ -29,6 +29,9 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
   const [profileFields, setProfileFields] = useState({ position: "", photo_url: "", linkedin_url: "", display_order: "0", panel_number: "1" });
   const [insightFields, setInsightFields] = useState({ category: "", author: "Editorial Team", read_time: "5", cover_image: "", cover_image_alt: "" });
   const [capabilityFields, setCapabilityFields] = useState({ category: "", cover_image: "", cover_image_alt: "", display_order: "0" });
+  const [resourceFields, setResourceFields] = useState({ resource_type: "photo", category: "", cover_image: "", cover_image_alt: "", video_url: "", download_url: "", display_order: "0" });
+  const [resourceImageFile, setResourceImageFile] = useState<File | null>(null);
+  const [uploadingResourceImage, setUploadingResourceImage] = useState(false);
   const [capabilityImageFile, setCapabilityImageFile] = useState<File | null>(null);
   const [uploadingCapabilityImage, setUploadingCapabilityImage] = useState(false);
   const [legalFields, setLegalFields] = useState({ effective_date: "", version: "1.0", review_status: "draft" });
@@ -73,6 +76,8 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
     setInsightFields({ category: String(metadata.category ?? ""), author: String(metadata.author ?? "Editorial Team"), read_time: String(metadata.read_time ?? "5"), cover_image: String(metadata.cover_image ?? ""), cover_image_alt: String(metadata.cover_image_alt ?? "") });
     setCapabilityFields({ category: String(metadata.category ?? ""), cover_image: String(metadata.cover_image ?? ""), cover_image_alt: String(metadata.cover_image_alt ?? ""), display_order: String(metadata.display_order ?? "0") });
     setCapabilityImageFile(null);
+    setResourceFields({ resource_type: String(metadata.resource_type ?? metadata.resource_kind ?? (metadata.video_url ? "video" : metadata.download_url ? "ebook" : "photo")), category: String(metadata.category ?? ""), cover_image: String(metadata.cover_image ?? metadata.photo_url ?? ""), cover_image_alt: String(metadata.cover_image_alt ?? ""), video_url: String(metadata.video_url ?? metadata.youtube_url ?? ""), download_url: String(metadata.download_url ?? metadata.file_url ?? ""), display_order: String(metadata.display_order ?? "0") });
+    setResourceImageFile(null);
     setLegalFields({ effective_date: String(metadata.effective_date ?? ""), version: String(metadata.version ?? "1.0"), review_status: String(metadata.review_status ?? "draft") });
     setOrgFields({
       position: String(metadata.position ?? ""),
@@ -94,11 +99,15 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
     setBusy(true); setError(""); setNotice("");
     try {
       if (form.content_type === "specialist_capability" && capabilityImageFile) throw new Error("Upload the selected cover image before saving this capability.");
+      if (form.content_type === "resource" && resourceImageFile) throw new Error("Upload the selected resource image before saving this entry.");
       let metadata: Record<string, unknown>;
       if (form.content_type === "insight") {
         metadata = { category: insightFields.category.trim() || "Insights", author: insightFields.author.trim() || "Editorial Team", read_time: Number(insightFields.read_time) || 5, cover_image: insightFields.cover_image.trim() || null, cover_image_alt: insightFields.cover_image_alt.trim() || null };
       } else if (form.content_type === "specialist_capability") {
         metadata = { category: capabilityFields.category.trim() || "Specialist capability", cover_image: capabilityFields.cover_image.trim() || null, cover_image_alt: capabilityFields.cover_image_alt.trim() || null, display_order: Number(capabilityFields.display_order) || 0 };
+      } else if (form.content_type === "resource") {
+        const existingMetadata = JSON.parse(form.metadata || "{}") as Record<string, unknown>;
+        metadata = { ...existingMetadata, resource_type: resourceFields.resource_type, category: resourceFields.category.trim() || null, cover_image: resourceFields.cover_image.trim() || null, cover_image_alt: resourceFields.cover_image_alt.trim() || null, video_url: resourceFields.video_url.trim() || null, download_url: resourceFields.download_url.trim() || null, display_order: Number(resourceFields.display_order) || 0 };
       } else if (["privacy_policy", "terms_of_use", "disclaimer", "cookie_notice"].includes(form.content_type)) {
         metadata = { effective_date: legalFields.effective_date || null, version: legalFields.version.trim() || "1.0", review_status: legalFields.review_status };
       } else if (form.content_type === "board_member" || form.content_type === "team_member" || form.content_type === "panel_member") {
@@ -124,7 +133,7 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
         method: editing ? "PATCH" : "POST", csrf: true, body: requestBody,
       });
       setNotice(bn ? "কনটেন্ট সংরক্ষণ হয়েছে।" : "Content saved.");
-      setEditing(null); setForm({ ...empty, content_type: type || empty.content_type }); setOrgFields({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" }); setProfileFields({ position: "", photo_url: "", linkedin_url: "", display_order: "0", panel_number: "1" }); setInsightFields({ category: "", author: "Editorial Team", read_time: "5", cover_image: "", cover_image_alt: "" }); setCapabilityFields({ category: "", cover_image: "", cover_image_alt: "", display_order: "0" }); setCapabilityImageFile(null); setLegalFields({ effective_date: "", version: "1.0", review_status: "draft" }); await load();
+      setEditing(null); setForm({ ...empty, content_type: type || empty.content_type }); setOrgFields({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" }); setProfileFields({ position: "", photo_url: "", linkedin_url: "", display_order: "0", panel_number: "1" }); setInsightFields({ category: "", author: "Editorial Team", read_time: "5", cover_image: "", cover_image_alt: "" }); setCapabilityFields({ category: "", cover_image: "", cover_image_alt: "", display_order: "0" }); setCapabilityImageFile(null); setResourceFields({ resource_type: "photo", category: "", cover_image: "", cover_image_alt: "", video_url: "", download_url: "", display_order: "0" }); setResourceImageFile(null); setLegalFields({ effective_date: "", version: "1.0", review_status: "draft" }); await load();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not save content.");
     } finally { setBusy(false); }
@@ -154,6 +163,26 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
       setError(caught instanceof Error ? caught.message : "Could not upload image.");
     } finally {
       setUploadingCapabilityImage(false);
+    }
+  }
+
+  async function uploadResourceImage() {
+    if (!resourceImageFile) return;
+    setUploadingResourceImage(true);
+    setError("");
+    setNotice("");
+    const body = new FormData();
+    body.set("image", resourceImageFile);
+    body.set("purpose", "resource");
+    try {
+      const result = await apiRequest<{ data: { url: string } }>("/api/v1/admin/cms/images", { method: "POST", csrf: true, body });
+      setResourceFields((current) => ({ ...current, cover_image: result.data.url, cover_image_alt: current.cover_image_alt || resourceImageFile.name.replace(/\.[^.]+$/, "") }));
+      setResourceImageFile(null);
+      setNotice(bn ? "রিসোর্সের ছবি আপলোড হয়েছে। সংরক্ষণ করলে এটি কনটেন্টের সঙ্গে যুক্ত হবে।" : "Resource image uploaded. Save the entry to attach it.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not upload the resource image.");
+    } finally {
+      setUploadingResourceImage(false);
     }
   }
 
@@ -205,6 +234,20 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
               {uploadingCapabilityImage ? "Uploading…" : "Upload image"}
             </button>
           </div>
+        </> : form.content_type === "resource" ? <>
+          <label>Library type<select value={resourceFields.resource_type} onChange={(event) => setResourceFields((current) => ({ ...current, resource_type: event.target.value }))}><option value="photo">Photo / image</option><option value="video">Video</option><option value="ebook">E-book / guide / document</option></select></label>
+          <label>Collection / category<input value={resourceFields.category} onChange={(event) => setResourceFields((current) => ({ ...current, category: event.target.value }))} placeholder="e.g. Conferences, Mediation guides, Webinars" /></label>
+          <label>Cover / thumbnail image URL<input type="text" inputMode="url" value={resourceFields.cover_image} onChange={(event) => setResourceFields((current) => ({ ...current, cover_image: event.target.value }))} placeholder="/storage/cms/resources/cover.webp or https://…" /></label>
+          <label>Image alt text<input maxLength={180} value={resourceFields.cover_image_alt} onChange={(event) => setResourceFields((current) => ({ ...current, cover_image_alt: event.target.value }))} placeholder="Describe the image for accessibility" /></label>
+          {resourceFields.resource_type === "video" && <label className="admin-form-wide">Video URL (HTTPS)<input type="url" inputMode="url" value={resourceFields.video_url} onChange={(event) => setResourceFields((current) => ({ ...current, video_url: event.target.value }))} placeholder="https://youtu.be/… or https://…/video.mp4" /></label>}
+          {resourceFields.resource_type === "ebook" && <label className="admin-form-wide">Download / file URL<input type="text" inputMode="url" value={resourceFields.download_url} onChange={(event) => setResourceFields((current) => ({ ...current, download_url: event.target.value }))} placeholder="/storage/resources/guide.pdf or https://…" /></label>}
+          <label>Display order<input type="number" min="0" max="9999" value={resourceFields.display_order} onChange={(event) => setResourceFields((current) => ({ ...current, display_order: event.target.value }))} /></label>
+          <div className="admin-cms-image-upload admin-form-wide">
+            <label>Upload cover image (JPG, PNG or WebP; maximum 8 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setResourceImageFile(event.target.files?.[0] ?? null)} /></label>
+            {resourceImageFile && <small className="admin-cms-image-help">Selected: {resourceImageFile.name}. Upload it before saving the entry.</small>}
+            {resourceFields.cover_image && <div className="admin-cms-image-preview"><img src={resourceFields.cover_image} alt={resourceFields.cover_image_alt || "Resource cover preview"} /><div><strong>Current image</strong><small>{resourceFields.cover_image}</small></div><button type="button" className="button button-outline button-small" onClick={() => setResourceFields((current) => ({ ...current, cover_image: "", cover_image_alt: "" }))}>Remove image</button></div>}
+            <button type="button" className="button button-outline button-small" disabled={!resourceImageFile || uploadingResourceImage || busy} onClick={() => void uploadResourceImage()}>{uploadingResourceImage ? "Uploading…" : "Upload image"}</button>
+          </div>
         </> : ["privacy_policy", "terms_of_use", "disclaimer", "cookie_notice"].includes(form.content_type) ? <>
           <label>Effective date<input type="date" value={legalFields.effective_date} onChange={(event) => setLegalFields((current) => ({ ...current, effective_date: event.target.value }))} /></label>
           <label>Document version<input maxLength={40} value={legalFields.version} onChange={(event) => setLegalFields((current) => ({ ...current, version: event.target.value }))} placeholder="1.0" /></label>
@@ -226,7 +269,7 @@ export default function AdminCmsManager({ locale, initialType = "" }: { locale: 
         <label>SEO title<input maxLength={220} value={form.seo_title} onChange={(event) => set("seo_title", event.target.value)} /></label>
         <label>SEO description<textarea maxLength={320} value={form.seo_description} onChange={(event) => set("seo_description", event.target.value)} /></label>
         <label>Status<select value={form.status} onChange={(event) => set("status", event.target.value)}><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label>
-        <div className="admin-management-actions admin-form-wide"><button className="button" disabled={busy}>{busy ? "Saving…" : editing ? "Update" : "Create"}</button>{editing && <button type="button" className="button button-outline" onClick={() => { setEditing(null); setForm({ ...empty, content_type: type || empty.content_type }); setOrgFields({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" }); setProfileFields({ position: "", photo_url: "", linkedin_url: "", display_order: "0", panel_number: "1" }); setCapabilityFields({ category: "", cover_image: "", cover_image_alt: "", display_order: "0" }); setCapabilityImageFile(null); }}>Cancel</button>}</div>
+        <div className="admin-management-actions admin-form-wide"><button className="button" disabled={busy}>{busy ? "Saving…" : editing ? "Update" : "Create"}</button>{editing && <button type="button" className="button button-outline" onClick={() => { setEditing(null); setForm({ ...empty, content_type: type || empty.content_type }); setOrgFields({ position: "", department: "", parent_slug: "", display_order: "0", photo_url: "" }); setProfileFields({ position: "", photo_url: "", linkedin_url: "", display_order: "0", panel_number: "1" }); setCapabilityFields({ category: "", cover_image: "", cover_image_alt: "", display_order: "0" }); setCapabilityImageFile(null); setResourceFields({ resource_type: "photo", category: "", cover_image: "", cover_image_alt: "", video_url: "", download_url: "", display_order: "0" }); setResourceImageFile(null); }}>Cancel</button>}</div>
       </form>
       <p className="admin-management-note">Publishing a record makes it available on the matching public page for the selected language. Keep drafts unpublished until approved.</p>
     </section>
