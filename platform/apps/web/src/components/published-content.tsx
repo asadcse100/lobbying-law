@@ -43,6 +43,10 @@ export default function PublishedContent({
   if (error) return <div className="published-empty" role="status">{locale === "bn" ? "এই মুহূর্তে কনটেন্ট লোড করা যাচ্ছে না।" : "Published content is temporarily unavailable."}</div>;
   if (entries.length === 0) return <div className="published-empty"><strong>{emptyTitle}</strong><p>{emptyDescription}</p></div>;
 
+  const orderedEntries = type === "publication"
+    ? entries.slice().sort((a, b) => Number(a.metadata?.display_order ?? 999) - Number(b.metadata?.display_order ?? 999))
+    : entries;
+
   function renderEntry(entry: ContentEntry) {
     const candidate = entry.metadata?.photo_url ?? entry.metadata?.cover_image;
     const imageUrl = typeof candidate === "string" ? candidate.trim() : "";
@@ -96,5 +100,5 @@ export default function PublishedContent({
     );
   }
 
-  return <div className="published-content-grid">{entries.map(renderEntry)}</div>;
+  return <div className="published-content-grid">{orderedEntries.map(renderEntry)}</div>;
 }
