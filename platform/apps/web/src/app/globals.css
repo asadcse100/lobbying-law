@@ -779,7 +779,7 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
 }
 .admin-auth-card-area .auth-card h2{font:700 max(clamp(27px,3vw,35px), var(--site-font-min, 12px))/1.2 var(--sans);letter-spacing:-.035em;color:#1d3048}
 .admin-auth-card-area .auth-card>p{font-size:max(13px, var(--site-font-min, 12px));line-height:1.75;color:#68788b}
-.admin-auth-card-area .auth-form{margin-top:24px;padding:0;background:transparent;gap:18px}
+.admin-auth-card-area .auth-form{margin-top:24px;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;gap:18px}
 .admin-auth-card-area .request-form label{font-size:max(12px, var(--site-font-min, 12px));color:#34485f}
 .admin-auth-card-area .request-form input{min-height:48px;border-radius:9px;font-size:max(14px, var(--site-font-min, 12px))}
 .admin-auth-card-area .request-form .button{width:100%;margin-top:3px;min-height:48px;border-radius:9px;background:#1d3854}
@@ -5746,12 +5746,3 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
   border-top-color: rgba(157, 119, 61, .84);
 }
 
-
-/* Client login only: remove the extra card surface around the form fields. */
-.admin-auth-card-area .auth-form-client {
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
