@@ -1078,3 +1078,17 @@
     font-size: 20px;
   }
 }
+
+
+/* Subtle text shadow beneath lettering to improve legibility on translucent surfaces. */
+.site-shell .insight-article-detail-page .insight-article-header h1,
+.site-shell .insight-article-detail-page .insight-article-excerpt,
+.site-shell .insight-article-detail-page .insight-article-byline,
+.site-shell .insight-article-detail-page .insight-article-body.rich-content-rendered,
+.site-shell .insight-article-detail-page .insight-article-body.rich-content-rendered :is(p, li, h2, h3, strong, b, blockquote, a, td, th),
+.site-shell .insight-article-detail-page .insight-article-bottom,
+.site-shell .insight-article-detail-page .insight-article-sidebar,
+.site-shell .insight-article-detail-page .insight-related-heading,
+.site-shell .insight-article-detail-page .insight-related-card-copy {
+  text-shadow: 0 1px 1px rgba(22, 42, 54, .12);
+}
