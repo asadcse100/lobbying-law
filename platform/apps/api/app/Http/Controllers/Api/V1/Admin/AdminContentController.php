@@ -102,16 +102,29 @@ class AdminContentController extends Controller
     public function uploadImage(Request $request): JsonResponse
     {
         $purpose = $request->validate([
-            'purpose' => ['nullable', Rule::in(['ll-cure', 'resource'])],
+            'purpose' => ['nullable', Rule::in(['ll-cure', 'resource', 'editor'])],
         ])['purpose'] ?? 'll-cure';
-        $this->ensureCanManage($request->user(), $purpose === 'resource' ? 'resource' : 'specialist_capability');
+        if ($purpose === 'editor') {
+            abort_unless(
+                $request->user()->hasPermissionTo('cms.content.manage')
+                || $request->user()->hasPermissionTo('cms.pages.manage'),
+                403,
+                'You do not have permission to upload CMS media.'
+            );
+        } else {
+            $this->ensureCanManage($request->user(), $purpose === 'resource' ? 'resource' : 'specialist_capability');
+        }
 
         $request->validate([
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
         ]);
 
         $file = $request->file('image');
-        $directory = $purpose === 'resource' ? 'cms/resources' : 'cms/ll-cure';
+        $directory = match ($purpose) {
+            'resource' => 'cms/resources',
+            'editor' => 'cms/editor',
+            default => 'cms/ll-cure',
+        };
         $path = $file->store($directory, 'public');
 
         if (! $path) {
@@ -120,7 +133,11 @@ class AdminContentController extends Controller
 
         AdminAuditLog::query()->create([
             'user_id' => $request->user()->id,
-            'action' => $purpose === 'resource' ? 'cms.resource_image.uploaded' : 'cms.cover_image.uploaded',
+            'action' => match ($purpose) {
+                'resource' => 'cms.resource_image.uploaded',
+                'editor' => 'cms.editor_media.uploaded',
+                default => 'cms.cover_image.uploaded',
+            },
             'subject_type' => ContentEntry::class,
             'subject_id' => null,
             'before_payload' => null,
@@ -135,7 +152,11 @@ class AdminContentController extends Controller
         ]);
 
         return response()->json([
-            'message' => $purpose === 'resource' ? 'Resource image uploaded.' : 'LL-CURE cover image uploaded.',
+            'message' => match ($purpose) {
+                'resource' => 'Resource image uploaded.',
+                'editor' => 'CMS editor image uploaded.',
+                default => 'LL-CURE cover image uploaded.',
+            },
             'data' => [
                 'url' => '/storage/'.$path,
                 'original_filename' => basename(str_replace('\\', '/', $file->getClientOriginalName())),

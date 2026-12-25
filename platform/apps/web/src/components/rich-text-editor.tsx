@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { apiRequest } from "@/lib/api-client";
 
 type Props = {
   value: string;
@@ -10,81 +11,398 @@ type Props = {
   locale?: "en" | "bn";
 };
 
-const commands = [
-  { command: "bold", label: "B", title: "Bold" },
-  { command: "italic", label: "I", title: "Italic" },
-  { command: "underline", label: "U", title: "Underline" },
-  { command: "insertUnorderedList", label: "• List", title: "Bullet list" },
-  { command: "insertOrderedList", label: "1. List", title: "Numbered list" },
-] as const;
+type EditorDialog = "link" | "video" | null;
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[character] ?? character);
+}
+
+function safeLink(value: string): string {
+  const url = value.trim();
+  if (!url || url.startsWith("//") || url.includes("\\")) return "";
+  if (url.startsWith("/") || url.startsWith("#")) return url;
+  try {
+    const parsed = new URL(url);
+    return ["https:", "mailto:", "tel:"].includes(parsed.protocol) ? url : "";
+  } catch {
+    return "";
+  }
+}
+
+function createVideoMarkup(rawUrl: string, title: string): string {
+  const value = rawUrl.trim();
+  if (!value) throw new Error("Enter a video URL.");
+
+  const safeTitle = escapeHtml(title.trim() || "Embedded video");
+  const directVideo = /\.(?:mp4|webm|ogg)(?:$|\?)/i.test(value);
+
+  if (value.startsWith("/") && !value.startsWith("//") && directVideo && !value.includes("\\")) {
+    return '<figure><video controls playsinline preload="metadata" src="' + escapeHtml(value) + '"></video><figcaption>' + safeTitle + '</figcaption></figure>';
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    throw new Error("Enter a valid HTTPS video URL.");
+  }
+  if (parsed.protocol !== "https:") throw new Error("Video links must use HTTPS.");
+
+  const host = parsed.hostname.toLowerCase();
+  let embed = "";
+
+  if (host === "youtu.be") {
+    const id = parsed.pathname.split("/").filter(Boolean)[0] ?? "";
+    if (/^[A-Za-z0-9_-]{6,}$/.test(id)) embed = "https://www.youtube-nocookie.com/embed/" + id;
+  } else if (["youtube.com", "www.youtube.com", "m.youtube.com"].includes(host)) {
+    const id = parsed.searchParams.get("v") || parsed.pathname.match(/^\/(?:embed|shorts)\/([A-Za-z0-9_-]{6,})/)?.[1] || "";
+    if (/^[A-Za-z0-9_-]{6,}$/.test(id)) embed = "https://www.youtube-nocookie.com/embed/" + id;
+  } else if (["vimeo.com", "www.vimeo.com"].includes(host)) {
+    const id = parsed.pathname.split("/").filter(Boolean).pop() ?? "";
+    if (/^\d+$/.test(id)) embed = "https://player.vimeo.com/video/" + id;
+  } else if (directVideo && ["video/mp4", "video/webm", "video/ogg"].some((mime) => value.toLowerCase().includes(mime.split("/")[1]))) {
+    return '<figure><video controls playsinline preload="metadata" src="' + escapeHtml(value) + '"></video><figcaption>' + safeTitle + '</figcaption></figure>';
+  } else if (directVideo) {
+    return '<figure><video controls playsinline preload="metadata" src="' + escapeHtml(value) + '"></video><figcaption>' + safeTitle + '</figcaption></figure>';
+  }
+
+  if (!embed) throw new Error("Use a YouTube, Vimeo or direct MP4/WebM/OGG video URL.");
+  return '<figure><iframe src="' + embed + '" title="' + safeTitle + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption>' + safeTitle + '</figcaption></figure>';
+}
 
 export default function RichTextEditor({ value, onChange, placeholder, disabled = false, locale = "en" }: Props) {
   const editor = useRef<HTMLDivElement>(null);
+  const imageInput = useRef<HTMLInputElement>(null);
+  const savedRange = useRef<Range | null>(null);
   const isComposing = useRef(false);
+  const [dialog, setDialog] = useState<EditorDialog>(null);
+  const [dialogUrl, setDialogUrl] = useState("");
+  const [dialogTitle, setDialogTitle] = useState("");
+  const [dialogBusy, setDialogBusy] = useState(false);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imageAlt, setImageAlt] = useState("");
+  const [wordCount, setWordCount] = useState(0);
+  const bn = locale === "bn";
 
   useEffect(() => {
     const element = editor.current;
-    // Do not replace the editable DOM while a Bengali/IME composition is in progress.
     if (!element || isComposing.current) return;
     const nextValue = value || "";
-    if (element.innerHTML !== nextValue) {
-      element.innerHTML = nextValue;
-    }
+    if (element.innerHTML !== nextValue) element.innerHTML = nextValue;
+    updateWordCount();
   }, [value]);
+
+  function updateWordCount() {
+    const text = editor.current?.innerText?.trim() ?? "";
+    setWordCount(text ? text.split(/\s+/).length : 0);
+  }
+
+  function rememberSelection() {
+    const selection = window.getSelection();
+    if (!editor.current || !selection || selection.rangeCount === 0) return;
+    const range = selection.getRangeAt(0);
+    if (editor.current.contains(range.commonAncestorContainer)) {
+      savedRange.current = range.cloneRange();
+    }
+  }
+
+  function restoreSelection() {
+    editor.current?.focus();
+    const selection = window.getSelection();
+    if (!selection || !savedRange.current) return;
+    selection.removeAllRanges();
+    selection.addRange(savedRange.current);
+  }
+
+  function sync() {
+    const html = editor.current?.innerHTML ?? "";
+    onChange(html);
+    updateWordCount();
+    rememberSelection();
+  }
 
   function run(command: string, commandValue?: string) {
     if (!editor.current || disabled) return;
-    editor.current.focus();
+    restoreSelection();
     document.execCommand(command, false, commandValue);
-    onChange(editor.current.innerHTML);
+    sync();
   }
 
-  function addLink() {
-    const url = window.prompt("Enter a website URL (https://…), email (mailto:…) or phone (tel:…):");
+  function insertHtml(html: string) {
+    if (!editor.current || disabled) return;
+    restoreSelection();
+    document.execCommand("insertHTML", false, html);
+    sync();
+  }
+
+  function openDialog(kind: Exclude<EditorDialog, null>) {
+    rememberSelection();
+    setDialogUrl("");
+    setDialogTitle("");
+    setDialog(kind);
+  }
+
+  function closeDialog() {
+    setDialog(null);
+    setDialogUrl("");
+    setDialogTitle("");
+  }
+
+  function insertLink(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const url = safeLink(dialogUrl);
     if (!url) return;
-    run("createLink", url.trim());
+    restoreSelection();
+    const selection = window.getSelection();
+    if (selection && !selection.isCollapsed && editor.current?.contains(selection.anchorNode)) {
+      document.execCommand("createLink", false, url);
+    } else {
+      insertHtml('<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(dialogTitle.trim() || url) + '</a>');
+    }
+    sync();
+    closeDialog();
   }
 
-  return <div className={"rich-text-editor" + (disabled ? " is-disabled" : "")}>
-    <div className="rich-text-toolbar" role="toolbar" aria-label="Text formatting">
-      {commands.map((item) => <button
-        key={item.command}
-        type="button"
-        title={item.title}
-        aria-label={item.title}
-        disabled={disabled}
-        onMouseDown={(event) => event.preventDefault()}
-        onClick={() => run(item.command)}
-      >{item.label}</button>)}
-      <span className="rich-text-toolbar-divider" />
-      <button type="button" disabled={disabled} onMouseDown={(event) => event.preventDefault()} onClick={() => run("formatBlock", "h2")}>H2</button>
-      <button type="button" disabled={disabled} onMouseDown={(event) => event.preventDefault()} onClick={() => run("formatBlock", "h3")}>H3</button>
-      <button type="button" disabled={disabled} onMouseDown={(event) => event.preventDefault()} onClick={() => run("formatBlock", "p")}>¶</button>
-      <button type="button" disabled={disabled} onMouseDown={(event) => event.preventDefault()} onClick={addLink}>Link</button>
-      <button type="button" disabled={disabled} onMouseDown={(event) => event.preventDefault()} onClick={() => run("removeFormat")}>Clear</button>
+  function insertVideo(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    try {
+      const markup = createVideoMarkup(dialogUrl, dialogTitle);
+      insertHtml(markup);
+      closeDialog();
+    } catch (caught) {
+      window.alert(caught instanceof Error ? caught.message : "The video could not be inserted.");
+    }
+  }
+
+  async function insertImage(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!imageFile) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(imageFile.type)) {
+      window.alert("Choose a JPG, PNG or WebP image.");
+      return;
+    }
+    if (imageFile.size > 8 * 1024 * 1024) {
+      window.alert("The image must be 8 MB or smaller.");
+      return;
+    }
+
+    setDialogBusy(true);
+    const body = new FormData();
+    body.set("image", imageFile);
+    body.set("purpose", "editor");
+    try {
+      const result = await apiRequest<{ data: { url: string } }>("/api/v1/admin/cms/images", {
+        method: "POST",
+        csrf: true,
+        body,
+      });
+      const alt = imageAlt.trim() || imageFile.name.replace(/\.[^.]+$/, "");
+      insertHtml('<figure><img src="' + escapeHtml(result.data.url) + '" alt="' + escapeHtml(alt) + '" loading="lazy"><figcaption>' + escapeHtml(alt) + '</figcaption></figure>');
+      setImageFile(null);
+      setImageAlt("");
+      closeDialog();
+    } catch (caught) {
+      window.alert(caught instanceof Error ? caught.message : "The image could not be uploaded.");
+    } finally {
+      setDialogBusy(false);
+    }
+  }
+
+  const toolbarButton = (
+    label: string,
+    title: string,
+    action: () => void,
+    extraClass = "",
+  ) => (
+    <button
+      className={"rich-text-tool-button " + extraClass}
+      type="button"
+      title={title}
+      aria-label={title}
+      disabled={disabled}
+      onMouseDown={(event) => { event.preventDefault(); rememberSelection(); }}
+      onClick={action}
+    >
+      {label}
+    </button>
+  );
+
+  return (
+    <div className={"rich-text-editor" + (disabled ? " is-disabled" : "")}>
+      <div className="rich-text-editor-topbar">
+        <div className="rich-text-editor-heading">
+          <strong>{bn ? "কনটেন্ট এডিটর" : "Content editor"}</strong>
+          <span>{bn ? "ফরম্যাট, মিডিয়া ও লেআউট" : "Formatting, media & layout"}</span>
+        </div>
+        <span className="rich-text-editor-mode">{bn ? "সমৃদ্ধ টেক্সট" : "RICH TEXT"}</span>
+      </div>
+
+      <div className="rich-text-toolbar" role="toolbar" aria-label={bn ? "কনটেন্ট ফরম্যাটিং" : "Content formatting"}>
+        <div className="rich-text-toolbar-group">
+          <select
+            aria-label="Text style"
+            defaultValue="p"
+            disabled={disabled}
+            onMouseDown={rememberSelection}
+            onChange={(event) => run("formatBlock", event.target.value)}
+          >
+            <option value="p">Paragraph</option>
+            <option value="h2">Heading 2</option>
+            <option value="h3">Heading 3</option>
+            <option value="h4">Heading 4</option>
+            <option value="blockquote">Quote</option>
+          </select>
+        </div>
+        <span className="rich-text-toolbar-divider" />
+        <div className="rich-text-toolbar-group">
+          {toolbarButton("B", "Bold", () => run("bold"), "is-emphasis")}
+          {toolbarButton("I", "Italic", () => run("italic"), "is-italic")}
+          {toolbarButton("U", "Underline", () => run("underline"), "is-underline")}
+          {toolbarButton("S", "Strikethrough", () => run("strikeThrough"), "is-strike")}
+        </div>
+        <span className="rich-text-toolbar-divider" />
+        <div className="rich-text-toolbar-group">
+          {toolbarButton("• List", "Bulleted list", () => run("insertUnorderedList"))}
+          {toolbarButton("1. List", "Numbered list", () => run("insertOrderedList"))}
+          {toolbarButton("❝", "Block quote", () => run("formatBlock", "blockquote"))}
+        </div>
+        <span className="rich-text-toolbar-divider" />
+        <div className="rich-text-toolbar-group">
+          {toolbarButton("Left", "Align left", () => run("justifyLeft"))}
+          {toolbarButton("Centre", "Align centre", () => run("justifyCenter"))}
+          {toolbarButton("Right", "Align right", () => run("justifyRight"))}
+          {toolbarButton("Justify", "Justify text", () => run("justifyFull"))}
+        </div>
+        <span className="rich-text-toolbar-divider" />
+        <div className="rich-text-toolbar-group">
+          {toolbarButton("Link", "Insert or edit link", () => openDialog("link"))}
+          {toolbarButton("Image", "Upload and insert image", () => {
+            rememberSelection();
+            setImageFile(null);
+            setImageAlt("");
+            setDialog("image");
+          }, "is-media")}
+          {toolbarButton("Video", "Embed a video", () => openDialog("video"), "is-media")}
+        </div>
+        <span className="rich-text-toolbar-divider" />
+        <div className="rich-text-toolbar-group">
+          {toolbarButton("↶", "Undo", () => run("undo"))}
+          {toolbarButton("↷", "Redo", () => run("redo"))}
+          {toolbarButton("Clear", "Clear formatting", () => run("removeFormat"))}
+        </div>
+      </div>
+
+      {dialog && (
+        <div className="rich-text-dialog-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !dialogBusy) closeDialog(); }}>
+          <section className="rich-text-dialog" role="dialog" aria-modal="true" aria-labelledby="rich-text-dialog-title">
+            <div className="rich-text-dialog-head">
+              <div>
+                <span>{bn ? "মিডিয়া ও লিংক" : "EDITOR INSERT"}</span>
+                <h3 id="rich-text-dialog-title">
+                  {dialog === "image" ? (bn ? "ছবি যুক্ত করুন" : "Insert image")
+                    : dialog === "video" ? (bn ? "ভিডিও যুক্ত করুন" : "Embed video")
+                    : (bn ? "লিংক যুক্ত করুন" : "Insert link")}
+                </h3>
+              </div>
+              <button type="button" onClick={closeDialog} disabled={dialogBusy} aria-label="Close dialog">×</button>
+            </div>
+
+            {dialog === "image" ? (
+              <form onSubmit={(event) => void insertImage(event)} className="rich-text-dialog-form">
+                <label>
+                  {bn ? "ছবি নির্বাচন করুন" : "Choose image"}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setImageFile(event.target.files?.[0] ?? null)} required />
+                </label>
+                <label>
+                  {bn ? "ছবির বিকল্প লেখা / ক্যাপশন" : "Alternative text / caption"}
+                  <input value={imageAlt} maxLength={180} onChange={(event) => setImageAlt(event.target.value)} placeholder="Describe the image" />
+                </label>
+                <p>{bn ? "JPG, PNG বা WebP · সর্বোচ্চ ৮ MB" : "JPG, PNG or WebP · maximum 8 MB"}</p>
+                <div className="rich-text-dialog-actions">
+                  <button type="button" className="button button-outline button-small" onClick={closeDialog} disabled={dialogBusy}>{bn ? "বাতিল" : "Cancel"}</button>
+                  <button type="submit" className="button button-small" disabled={!imageFile || dialogBusy}>{dialogBusy ? (bn ? "আপলোড হচ্ছে…" : "Uploading…") : (bn ? "ছবি যুক্ত করুন" : "Upload & insert")}</button>
+                </div>
+              </form>
+            ) : dialog === "video" ? (
+              <form onSubmit={insertVideo} className="rich-text-dialog-form">
+                <label>
+                  {bn ? "ভিডিও URL" : "Video URL"}
+                  <input type="url" inputMode="url" value={dialogUrl} onChange={(event) => setDialogUrl(event.target.value)} placeholder="https://youtu.be/… or https://vimeo.com/…" required />
+                </label>
+                <label>
+                  {bn ? "ভিডিও শিরোনাম / ক্যাপশন" : "Video title / caption"}
+                  <input value={dialogTitle} maxLength={180} onChange={(event) => setDialogTitle(event.target.value)} placeholder="Video title" />
+                </label>
+                <p>{bn ? "YouTube, Vimeo অথবা HTTPS MP4 / WebM / OGG লিংক সমর্থিত।" : "Supports YouTube, Vimeo and HTTPS MP4 / WebM / OGG links."}</p>
+                <div className="rich-text-dialog-actions">
+                  <button type="button" className="button button-outline button-small" onClick={closeDialog}>{bn ? "বাতিল" : "Cancel"}</button>
+                  <button type="submit" className="button button-small">{bn ? "ভিডিও যুক্ত করুন" : "Insert video"}</button>
+                </div>
+              </form>
+            ) : (
+              <form onSubmit={insertLink} className="rich-text-dialog-form">
+                <label>
+                  {bn ? "লিংক URL" : "Link URL"}
+                  <input type="text" value={dialogUrl} onChange={(event) => setDialogUrl(event.target.value)} placeholder="https://…" required />
+                </label>
+                <label>
+                  {bn ? "লিংকের লেখা (নির্বাচিত লেখা না থাকলে)" : "Link text (when no text is selected)"}
+                  <input value={dialogTitle} maxLength={180} onChange={(event) => setDialogTitle(event.target.value)} placeholder="Read more" />
+                </label>
+                <div className="rich-text-dialog-actions">
+                  <button type="button" className="button button-outline button-small" onClick={closeDialog}>{bn ? "বাতিল" : "Cancel"}</button>
+                  <button type="submit" className="button button-small">{bn ? "লিংক যুক্ত করুন" : "Insert link"}</button>
+                </div>
+              </form>
+            )}
+          </section>
+        </div>
+      )}
+
+      <div
+        ref={editor}
+        className="rich-text-editor-canvas"
+        contentEditable={!disabled}
+        suppressContentEditableWarning
+        role="textbox"
+        aria-multiline="true"
+        aria-label={bn ? "সমৃদ্ধ কনটেন্ট এডিটর" : "Rich content editor"}
+        data-placeholder={placeholder ?? (bn ? "এখানে কনটেন্ট লিখুন…" : "Start writing your content…")}
+        lang={locale}
+        onCompositionStart={() => { isComposing.current = true; }}
+        onCompositionEnd={() => {
+          isComposing.current = false;
+          sync();
+        }}
+        onInput={() => {
+          if (!isComposing.current) sync();
+        }}
+        onKeyUp={rememberSelection}
+        onMouseUp={rememberSelection}
+        onBlur={() => {
+          if (!isComposing.current) sync();
+        }}
+      />
+
+      <input
+        ref={imageInput}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        hidden
+        aria-hidden="true"
+        tabIndex={-1}
+      />
+
+      <div className="rich-text-editor-footer">
+        <span>{wordCount.toLocaleString(bn ? "bn-BD" : "en-GB")} {bn ? "শব্দ" : "words"} · HTML content</span>
+        <span>{bn ? "ছবি ও ভিডিও embed সমর্থিত। সংরক্ষণের সময় নিরাপদ HTML যাচাই হয়।" : "Images and video embeds supported · HTML is sanitised on save."}</span>
+      </div>
     </div>
-    <div
-      ref={editor}
-      className="rich-text-editor-canvas"
-      contentEditable={!disabled}
-      suppressContentEditableWarning
-      role="textbox"
-      aria-multiline="true"
-      aria-label="Rich text content"
-      data-placeholder={placeholder ?? "Write content…"}
-      lang={locale}
-      onCompositionStart={() => { isComposing.current = true; }}
-      onCompositionEnd={() => {
-        isComposing.current = false;
-        onChange(editor.current?.innerHTML ?? "");
-      }}
-      onInput={() => {
-        if (!isComposing.current) onChange(editor.current?.innerHTML ?? "");
-      }}
-      onBlur={() => {
-        if (!isComposing.current) onChange(editor.current?.innerHTML ?? "");
-      }}
-    />
-    <div className="rich-text-editor-footer"><span>Formatting is supported in the published content.</span><span>HTML is sanitised on save.</span></div>
-  </div>;
+  );
 }
