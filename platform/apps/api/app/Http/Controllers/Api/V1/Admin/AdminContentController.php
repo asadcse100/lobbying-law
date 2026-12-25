@@ -165,6 +165,66 @@ class AdminContentController extends Controller
         ], 201);
     }
 
+    public function uploadEditorMedia(Request $request): JsonResponse
+    {
+        abort_unless(
+            $request->user()->hasPermissionTo('cms.content.manage')
+            || $request->user()->hasPermissionTo('cms.pages.manage'),
+            403,
+            'You do not have permission to upload CMS media.'
+        );
+
+        $kind = $request->validate([
+            'kind' => ['required', Rule::in(['image', 'video'])],
+        ])['kind'];
+
+        $rules = $kind === 'image'
+            ? ['file' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192']]
+            : ['file' => ['required', 'file', 'mimetypes:video/mp4,video/webm,video/ogg,application/ogg', 'max:102400']];
+
+        $request->validate($rules);
+
+        $file = $request->file('file');
+        $directory = $kind === 'image' ? 'cms/editor/images' : 'cms/editor/videos';
+        $path = $file->store($directory, 'public');
+
+        if (! $path || ! Storage::disk('public')->exists($path)) {
+            throw new \\RuntimeException('The uploaded media could not be stored. Check the public storage disk permissions.');
+        }
+
+        $originalFilename = basename(str_replace('\\\\', '/', $file->getClientOriginalName()));
+        $sizeBytes = (int) $file->getSize();
+
+        AdminAuditLog::query()->create([
+            'user_id' => $request->user()->id,
+            'action' => $kind === 'image' ? 'cms.editor_image.uploaded' : 'cms.editor_video.uploaded',
+            'subject_type' => ContentEntry::class,
+            'subject_id' => null,
+            'before_payload' => null,
+            'after_payload' => [
+                'kind' => $kind,
+                'path' => $path,
+                'original_filename' => $originalFilename,
+                'mime_type' => $file->getMimeType(),
+                'size_bytes' => $sizeBytes,
+            ],
+            'ip_address' => $request->ip(),
+            'user_agent' => substr((string) $request->userAgent(), 0, 500),
+            'created_at' => now(),
+        ]);
+
+        return response()->json([
+            'message' => $kind === 'image' ? 'CMS image uploaded.' : 'CMS video uploaded.',
+            'data' => [
+                'url' => '/storage/'.$path,
+                'kind' => $kind,
+                'original_filename' => $originalFilename,
+                'mime_type' => $file->getMimeType(),
+                'size_bytes' => $sizeBytes,
+            ],
+        ], 201);
+    }
+
     private function validated(Request $request, ?ContentEntry $entry = null): array
     {
         $candidate = trim((string) ($request->input('slug') ?: $request->input('title')));
