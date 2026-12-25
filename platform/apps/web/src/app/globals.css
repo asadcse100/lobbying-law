@@ -5745,3 +5745,13 @@ body{font-family:var(--sans);font-size:max(16px, var(--site-font-min, 12px));lin
   border-color: rgba(153, 120, 69, .38);
   border-top-color: rgba(157, 119, 61, .84);
 }
+
+
+/* Client login only: remove the extra card surface around the form fields. */
+.admin-auth-card-area .auth-form-client {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
