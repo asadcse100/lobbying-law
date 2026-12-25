@@ -138,7 +138,7 @@ class AdminContentController extends Controller
                 'editor' => 'cms.editor_media.uploaded',
                 default => 'cms.cover_image.uploaded',
             },
-            'subject_type' => ContentEntry::class,
+            'subject_type' => null,
             'subject_id' => null,
             'before_payload' => null,
             'after_payload' => [
@@ -198,7 +198,7 @@ class AdminContentController extends Controller
         AdminAuditLog::query()->create([
             'user_id' => $request->user()->id,
             'action' => $kind === 'image' ? 'cms.editor_image.uploaded' : 'cms.editor_video.uploaded',
-            'subject_type' => ContentEntry::class,
+            'subject_type' => null,
             'subject_id' => null,
             'before_payload' => null,
             'after_payload' => [
