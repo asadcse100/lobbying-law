@@ -87,6 +87,8 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
   const [dialogBusy, setDialogBusy] = useState(false);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imageAlt, setImageAlt] = useState("");
+  const [blockMenuOpen, setBlockMenuOpen] = useState(false);
+  const [blockLabel, setBlockLabel] = useState("Paragraph");
   const bn = locale === "bn";
 
   useEffect(() => {
@@ -124,6 +126,7 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
 
   function run(command: string, commandValue?: string) {
     if (!editor.current || disabled) return;
+    setBlockMenuOpen(false);
     restoreSelection();
     document.execCommand(command, false, commandValue);
     sync();
@@ -138,6 +141,7 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
 
   function openDialog(kind: Exclude<EditorDialog, null>) {
     rememberSelection();
+    setBlockMenuOpen(false);
     setDialogUrl("");
     setDialogTitle("");
     setDialog(kind);
@@ -239,20 +243,56 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
       </div>
 
       <div className="rich-text-toolbar" role="toolbar" aria-label={bn ? "কনটেন্ট ফরম্যাটিং" : "Content formatting"}>
-        <div className="rich-text-toolbar-group">
-          <select
-            aria-label="Text style"
-            defaultValue="p"
+        <div
+          className="rich-text-toolbar-group rich-text-block-menu"
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+              setBlockMenuOpen(false);
+            }
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setBlockMenuOpen(false);
+          }}
+        >
+          <button
+            type="button"
+            className="rich-text-tool-button rich-text-block-trigger"
+            aria-label={bn ? "লেখার ধরন নির্বাচন করুন" : "Choose text style"}
+            aria-haspopup="menu"
+            aria-expanded={blockMenuOpen}
             disabled={disabled}
             onMouseDown={rememberSelection}
-            onChange={(event) => run("formatBlock", event.target.value)}
+            onClick={() => setBlockMenuOpen((open) => !open)}
           >
-            <option value="p">Paragraph</option>
-            <option value="h2">Heading 2</option>
-            <option value="h3">Heading 3</option>
-            <option value="h4">Heading 4</option>
-            <option value="blockquote">Quote</option>
-          </select>
+            <span>{blockLabel}</span>
+            <span className={"rich-text-block-chevron" + (blockMenuOpen ? " is-open" : "")}>⌄</span>
+          </button>
+          {blockMenuOpen && (
+            <div className="rich-text-block-options" role="menu" aria-label={bn ? "লেখার ধরন" : "Text style"}>
+              {[
+                { value: "p", label: "Paragraph" },
+                { value: "h2", label: "Heading 2" },
+                { value: "h3", label: "Heading 3" },
+                { value: "h4", label: "Heading 4" },
+                { value: "blockquote", label: "Quote" },
+              ].map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="menuitem"
+                  className="rich-text-block-option"
+                  onMouseDown={(event) => { event.preventDefault(); rememberSelection(); }}
+                  onClick={() => {
+                    run("formatBlock", option.value);
+                    setBlockLabel(option.label);
+                    setBlockMenuOpen(false);
+                  }}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <span className="rich-text-toolbar-divider" />
         <div className="rich-text-toolbar-group">
@@ -378,6 +418,7 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled 
         onInput={() => {
           if (!isComposing.current) sync();
         }}
+        onMouseDown={() => setBlockMenuOpen(false)}
         onKeyUp={rememberSelection}
         onMouseUp={rememberSelection}
         onBlur={() => {
