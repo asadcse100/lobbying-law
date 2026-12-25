@@ -153,7 +153,7 @@ export default function AdminLoginForm({ locale, audience = "staff" }: Props) {
     <p>{challenge
       ? (bn ? "আপনার authenticator app-এর code বা একটি recovery code দিন।" : "Enter a code from your authenticator app or one of your recovery codes.")
       : copy.description}</p>
-    <form className={`request-form auth-form${audience === "client" ? " auth-form-client" : ""}`} onSubmit={challenge ? submitChallenge : submit}>
+    <form className="request-form auth-form" onSubmit={challenge ? submitChallenge : submit}>
       {!challenge ? <>
         <label>{bn ? "ইমেইল" : "Email"}<input type="email" name="email" required autoComplete="username" maxLength={190} /></label>
         <label>{bn ? "পাসওয়ার্ড" : "Password"}<input type="password" name="password" required autoComplete="current-password" /></label>
