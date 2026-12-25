@@ -59,45 +59,47 @@ export default function PublishedInsightArticle({ locale, slug }: { locale: Loca
   const date = article.published_at ? new Date(article.published_at) : null;
 
   return (
-    <div className="inner-page legal-notice-page insight-article-page">
-      <header className="inner-hero insight-article-header">
-        <span className="section-index">{bn ? "প্রকাশনা / বিশ্লেষণ" : "THE JOURNAL / INSIGHTS"}</span>
-        <h1>{article.title}</h1>
-        {article.excerpt && <p className="insight-article-excerpt">{article.excerpt}</p>}
-        <div className="insight-blog-meta insight-article-meta">
-          <span>{category}</span>
-          {date && (
-            <time dateTime={article.published_at ?? undefined}>
-              {date.toLocaleDateString(bn ? "bn-BD" : "en-GB", { day: "numeric", month: "long", year: "numeric" })}
-            </time>
-          )}
-        </div>
-        <div className="insight-article-byline">
-          <span>{author}</span>
-          <span>{readTime} {bn ? "মিনিট" : "min read"}</span>
-        </div>
-      </header>
+    <div className="inner-page insight-article-detail-page">
+      <article className="insight-article">
+        <header className="insight-article-header">
+          <span className="section-index">{bn ? "প্রকাশনা / বিশ্লেষণ" : "THE JOURNAL / INSIGHTS"}</span>
+          <div className="insight-blog-meta insight-article-meta">
+            <span>{category}</span>
+            {date && (
+              <time dateTime={article.published_at ?? undefined}>
+                {date.toLocaleDateString(bn ? "bn-BD" : "en-GB", { day: "numeric", month: "long", year: "numeric" })}
+              </time>
+            )}
+          </div>
+          <h1>{article.title}</h1>
+          {article.excerpt && <p className="insight-article-excerpt">{article.excerpt}</p>}
+          <div className="insight-article-byline">
+            <span>{author}</span>
+            <span>{readTime} {bn ? "মিনিট" : "min read"}</span>
+          </div>
+        </header>
 
-      <section className="section-block legal-document rich-content-rendered insight-article-document">
         {image && (
-          <div className="insight-article-cover">
+          <figure className="insight-article-cover">
             <Image
               src={image}
               alt={String(meta.cover_image_alt ?? article.title)}
               width={1440}
               height={880}
-              sizes="(max-width: 1000px) 100vw, 1200px"
+              sizes="(max-width: 1000px) 100vw, 1040px"
               priority
               unoptimized
             />
-          </div>
+          </figure>
         )}
-        <div className="insight-article-body" dangerouslySetInnerHTML={{ __html: article.body ?? "" }} />
+
+        <div className="insight-article-body rich-content-rendered" dangerouslySetInnerHTML={{ __html: article.body ?? "" }} />
+
         <footer className="insight-article-bottom">
           <span>{bn ? "আরও বিশ্লেষণ" : "More perspectives"}</span>
           <Link href={"/" + locale + "/insights"}>{bn ? "সব প্রবন্ধ দেখুন" : "Explore all articles"} →</Link>
         </footer>
-      </section>
+      </article>
 
       <div className="insight-article-back insight-article-back-bottom">
         <Link className="button button-outline" href={"/" + locale + "/insights"}>
