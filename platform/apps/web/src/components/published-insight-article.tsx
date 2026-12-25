@@ -235,7 +235,7 @@ export default function PublishedInsightArticle({ locale, slug }: { locale: Loca
           </div>
         ) : (
           <p className="insight-related-empty">
-            {bn ? "আরও প্রকাশনা দেখতে Insights পেজে যান।" : "Explore the Insights journal for more published perspectives."}
+            {bn ? "নতুন প্রকাশনা যুক্ত হলে এখানে দেখা যাবে।" : "More published insights will appear here as they become available."}
           </p>
         )}
       </section>
