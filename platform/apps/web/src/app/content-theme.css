@@ -253,191 +253,220 @@
   border-top-color: rgba(255, 255, 255, .48);
 }
 
-/* Long-form Insights articles use the same centered hero and single reading panel as Privacy. */
-.site-shell .insight-article-page .insight-article-back {
-  width: min(100% - 40px, 1000px);
-  margin: 24px auto 0;
+/* Professional editorial layout for Insights article details, aligned with LL-CURE detail pages. */
+.site-shell .insight-article-detail-page {
+  padding: 0 0 12px;
 }
 
-.site-shell .insight-article-page .insight-article-header {
+.site-shell .insight-article-detail-page .insight-article {
+  width: min(100% - 48px, 1120px);
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(52px, 6vw, 78px) 0 0;
+}
+
+.site-shell .insight-article-detail-page .insight-article-header {
+  max-width: 900px;
+  margin: 0 auto 38px;
   text-align: center;
-  padding-top: clamp(54px, 6vw, 82px);
-  padding-bottom: clamp(42px, 5vw, 64px);
 }
 
-.site-shell .insight-article-page .insight-article-header > p {
-  max-width: 820px;
-  margin: 18px auto 0;
-  line-height: 1.9;
+.site-shell .insight-article-detail-page .insight-article-header > .section-index {
+  display: block;
+  margin-bottom: 16px;
+  color: #967448;
 }
 
-.site-shell .insight-article-page .insight-article-meta {
-  justify-content: center;
-  margin-top: 18px;
-}
-
-.site-shell .insight-article-page .insight-article-byline {
+.site-shell .insight-article-detail-page .insight-article-meta {
   display: flex;
   justify-content: center;
-  gap: 18px;
-  margin-top: 14px;
+  gap: 9px 16px;
+  margin-bottom: 18px;
+  color: #8d7957;
+  font-size: 13px;
+}
+
+.site-shell .insight-article-detail-page .insight-article-header h1 {
+  max-width: 880px;
+  margin: 0 auto;
+  color: var(--navy);
+  font: 500 clamp(36px, 4.2vw, 58px)/1.14 var(--serif);
+  letter-spacing: -.025em;
+}
+
+.site-shell .insight-article-detail-page .insight-article-excerpt {
+  max-width: 790px;
+  margin: 20px auto 0;
+  color: #5e6d76;
+  font-size: 17px;
+  line-height: 1.85;
+}
+
+.site-shell .insight-article-detail-page .insight-article-byline {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-top: 22px;
   color: #8b7a5d;
-  font-size: max(12px, var(--site-font-min, 12px));
+  font-size: 13px;
 }
 
-.site-shell .insight-article-page .insight-article-byline span + span {
+.site-shell .insight-article-detail-page .insight-article-byline span + span {
   padding-left: 18px;
-  border-left: 1px solid rgba(179, 138, 76, .32);
+  border-left: 1px solid rgba(179, 138, 76, .38);
 }
 
-.site-shell .insight-article-page .insight-article-document {
-  padding-top: clamp(28px, 4vw, 48px);
-}
-
-.site-shell .insight-article-page .insight-article-cover {
+.site-shell .insight-article-detail-page .insight-article-cover {
+  width: min(100%, 1040px);
+  aspect-ratio: 16 / 9;
+  max-height: 560px;
   overflow: hidden;
-  margin: 0 0 38px;
-  border: 1px solid rgba(21, 43, 59, .10);
-  border-radius: 3px;
-  background: rgba(224, 232, 230, .24);
-  box-shadow: none;
+  margin: 0 auto 44px;
+  border: 1px solid rgba(255, 255, 255, .78);
+  border-radius: 10px;
+  background: rgba(225, 235, 237, .34);
+  box-shadow: 0 16px 42px rgba(25, 47, 57, .09);
 }
 
-.site-shell .insight-article-page .insight-article-cover img {
+.site-shell .insight-article-detail-page .insight-article-cover img {
   display: block;
   width: 100%;
-  max-height: 520px;
+  height: 100%;
   object-fit: cover;
 }
 
-.site-shell .insight-article-page .insight-article-body {
-  max-width: none;
-  margin: 0;
-  color: #4f5d65;
+.site-shell .insight-article-detail-page .insight-article-body {
+  width: min(100%, 820px);
+  max-width: 820px;
+  margin: 0 auto;
+  color: #40515b;
   font-size: 16px;
   line-height: 1.95;
-  text-align: left;
+  overflow-wrap: anywhere;
+  text-align: justify;
+  text-justify: inter-word;
 }
 
-.site-shell .insight-article-page .insight-article-body h2 {
+.site-shell .insight-article-detail-page .insight-article-body h2 {
   margin: 38px 0 13px;
-  padding: 17px 0 0;
-  border-top: 1px solid rgba(179, 138, 76, .27);
+  padding-top: 16px;
+  border-top: 1px solid rgba(179, 138, 76, .28);
   color: var(--navy);
-  font: 600 22px/1.45 var(--serif);
+  font: 600 25px/1.4 var(--serif);
   text-align: left;
 }
 
-.site-shell .insight-article-page .insight-article-body h3 {
+.site-shell .insight-article-detail-page .insight-article-body h3 {
   margin: 28px 0 10px;
   color: #273d4b;
   font: 600 19px/1.4 var(--serif);
+  text-align: left;
 }
 
-.site-shell .insight-article-page .insight-article-body p,
-.site-shell .insight-article-page .insight-article-body li {
-  color: #4f5d65;
+.site-shell .insight-article-detail-page .insight-article-body p,
+.site-shell .insight-article-detail-page .insight-article-body li,
+.site-shell .insight-article-detail-page .insight-article-body td,
+.site-shell .insight-article-detail-page .insight-article-body th {
+  color: #40515b;
   font-size: 16px;
   line-height: 1.95;
   text-align: justify;
   text-justify: inter-word;
 }
 
-.site-shell .insight-article-page .insight-article-body p {
-  margin: 0 0 18px;
+.site-shell .insight-article-detail-page .insight-article-body p {
+  margin: 0 0 19px;
 }
 
-.site-shell .insight-article-page .insight-article-body ul,
-.site-shell .insight-article-page .insight-article-body ol {
-  margin: 5px 0 22px;
+.site-shell .insight-article-detail-page .insight-article-body ul,
+.site-shell .insight-article-detail-page .insight-article-body ol {
+  margin: 0 0 22px;
   padding-left: 26px;
 }
 
-.site-shell .insight-article-page .insight-article-body li {
+.site-shell .insight-article-detail-page .insight-article-body li {
   padding: 4px 0 4px 3px;
 }
 
-.site-shell .insight-article-page .insight-article-body blockquote {
-  margin: 25px 0;
-  padding: 17px 22px;
+.site-shell .insight-article-detail-page .insight-article-body blockquote {
+  margin: 26px 0;
+  padding: 18px 22px;
   border-left: 3px solid #b38a4c;
   background: rgba(225, 232, 230, .42);
   color: #60707a;
 }
 
-.site-shell .insight-article-page .insight-article-bottom {
-  display: flex;
-  justify-content: space-between;
-  gap: 18px;
-  max-width: none;
-  margin: 42px 0 0;
+.site-shell .insight-article-detail-page .insight-article-body a {
+  color: #8f7043;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.site-shell .insight-article-detail-page .insight-article-bottom {
+  width: min(100%, 820px);
+  max-width: 820px;
+  margin: 44px auto 0;
   padding-top: 22px;
-  border-top: 1px solid rgba(179, 138, 76, .27);
+  border-top: 1px solid rgba(179, 138, 76, .28);
 }
 
-.site-shell .insight-article-page .insight-article-bottom span {
-  color: #78838a;
-  font-size: max(12px, var(--site-font-min, 12px));
+.site-shell .insight-article-detail-page .insight-article-back-bottom {
+  display: flex;
+  justify-content: flex-start;
+  width: min(100% - 48px, 820px);
+  margin: 26px auto 68px;
 }
 
-.site-shell .insight-article-page .insight-article-bottom a {
-  color: #8d744d;
-  font-size: max(12px, var(--site-font-min, 12px));
-  font-weight: 800;
+.site-shell .insight-article-detail-page .insight-article-back-bottom a {
   text-decoration: none;
 }
 
 @media (max-width: 650px) {
-  .site-shell .insight-article-page .insight-article-back {
-    width: min(100% - 24px, 1000px);
-    margin-top: 18px;
+  .site-shell .insight-article-detail-page .insight-article {
+    width: min(100% - 32px, 1120px);
+    padding-top: 42px;
   }
 
-  .site-shell .insight-article-page .insight-article-byline {
-    flex-wrap: wrap;
-    gap: 10px;
+  .site-shell .insight-article-detail-page .insight-article-header {
+    margin-bottom: 28px;
   }
 
-  .site-shell .insight-article-page .insight-article-document {
-    padding-top: 25px;
+  .site-shell .insight-article-detail-page .insight-article-header h1 {
+    font-size: 34px;
+    line-height: 1.18;
   }
 
-  .site-shell .insight-article-page .insight-article-cover {
-    margin-bottom: 26px;
+  .site-shell .insight-article-detail-page .insight-article-excerpt {
+    font-size: 15px;
+    line-height: 1.85;
   }
 
-  .site-shell .insight-article-page .insight-article-body,
-  .site-shell .insight-article-page .insight-article-body p,
-  .site-shell .insight-article-page .insight-article-body li {
+  .site-shell .insight-article-detail-page .insight-article-cover {
+    margin-bottom: 28px;
+    border-radius: 7px;
+  }
+
+  .site-shell .insight-article-detail-page .insight-article-body,
+  .site-shell .insight-article-detail-page .insight-article-body p,
+  .site-shell .insight-article-detail-page .insight-article-body li,
+  .site-shell .insight-article-detail-page .insight-article-body td,
+  .site-shell .insight-article-detail-page .insight-article-body th {
     font-size: 15px;
     line-height: 1.9;
   }
 
-  .site-shell .insight-article-page .insight-article-body h2 {
+  .site-shell .insight-article-detail-page .insight-article-body h2 {
     margin-top: 30px;
-    font-size: 20px;
+    font-size: 21px;
   }
 
-  .site-shell .insight-article-page .insight-article-bottom {
-    flex-direction: column;
+  .site-shell .insight-article-detail-page .insight-article-bottom {
+    margin-top: 32px;
   }
-}
 
-/* Place the Back to Insights action beneath the article reading section. */
-.site-shell .insight-article-page .insight-article-back-bottom {
-  display: flex;
-  justify-content: flex-start;
-  width: min(100% - 40px, 1000px);
-  margin: 24px auto 70px;
-}
-
-.site-shell .insight-article-page .insight-article-back-bottom a {
-  text-decoration: none;
-}
-
-@media (max-width: 650px) {
-  .site-shell .insight-article-page .insight-article-back-bottom {
-    width: min(100% - 24px, 1000px);
-    margin: 20px auto 48px;
+  .site-shell .insight-article-detail-page .insight-article-back-bottom {
+    width: min(100% - 32px, 820px);
+    margin: 22px auto 48px;
   }
 }
